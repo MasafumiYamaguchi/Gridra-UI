@@ -1,5 +1,7 @@
+// 未指定時の初期ページ番号(1始まり)。
 export const DEFAULT_PAGE = 1;
 
+// 未指定時の1ページあたりの件数。
 export const DEFAULT_PAGE_SIZE = 25;
 
 const DEFAULT_PAGE_SIZE_OPTIONS = Object.freeze([10, 25, 50, 100] as const);
