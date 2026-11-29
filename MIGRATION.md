@@ -445,3 +445,13 @@ The component documentation includes a live custom-markup example.
 `@gridra-ui/headless`: `{ type: "item"; item; index }` or `{ type: "ellipsis"; index }`. Check
 `entry.type === "item"` before reading `entry.item`; the ellipsis entry has no `item` and its
 `index` is `-1`.
+
+## Headless GridraInspectorPanel
+
+Import `useGridraInspectorPanel` from `@gridra-ui/headless` for custom markup. The existing
+`GridraInspectorPanel` export keeps the Gridra design and delegates to the same behavior.
+The component documentation includes a live custom-markup example.
+
+`useGridraInspectorPanel` also returns `selectedNode`, the `selectedNode` option normalized to
+`GridraInspectorValue | null` (`undefined` becomes `null`). Read the selected value from it after
+checking `selectedNode != null`, instead of re-reading the option with a non-null assertion.
