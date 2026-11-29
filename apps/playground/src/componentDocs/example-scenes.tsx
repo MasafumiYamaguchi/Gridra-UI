@@ -172,6 +172,16 @@ const treeItems = [
   },
 ];
 
+const TOAST_ACTION_LABELS: Record<
+  "basic" | "duration" | "queue" | "top",
+  string
+> = {
+  basic: "Show toast",
+  duration: "Show 5-second toast",
+  queue: "Show queued toasts",
+  top: "Show top toast",
+};
+
 function ExampleToastAction({
   variant,
 }: {
@@ -191,13 +201,7 @@ function ExampleToastAction({
         else show("File saved successfully");
       }}
     >
-      {variant === "queue"
-        ? "Show queued toasts"
-        : variant === "duration"
-          ? "Show 5-second toast"
-          : variant === "top"
-            ? "Show top toast"
-            : "Show toast"}
+      {TOAST_ACTION_LABELS[variant]}
     </GridraButton>
   );
 }

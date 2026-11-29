@@ -1,6 +1,7 @@
 import type { GridraSnapGuideOrientation } from "@gridra-ui/headless";
 import type { CSSProperties, HTMLAttributes } from "react";
 import { clampNumber, normalizeGridLine, normalizeGridSpan } from "@gridra-ui/core";
+import { cx } from "../../internal/classNames";
 
 export type { GridraSnapGuideOrientation } from "@gridra-ui/headless";
 
@@ -42,14 +43,12 @@ export function GridraSnapGuide({
     return null;
   }
 
-  const snapGuideClassName = [
+  const snapGuideClassName = cx(
     "gridra-snap-guide",
     `gridra-snap-guide--${orientation}`,
     placement ? "gridra-snap-guide--placement" : "gridra-snap-guide--position",
     className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
   // placementはGrid配置、positionは絶対座標としてstyleへ変換する。
   const snapGuideStyle = {
     ...style,

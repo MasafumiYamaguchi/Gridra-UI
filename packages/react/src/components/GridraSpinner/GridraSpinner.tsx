@@ -1,4 +1,5 @@
 import type { CSSProperties, HTMLAttributes } from "react";
+import { cx } from "../../internal/classNames";
 
 export type GridraSpinnerSize = "sm" | "md" | "lg" | number | string;
 export type GridraSpinnerSpeed = "slow" | "normal" | "fast";
@@ -21,15 +22,13 @@ export function GridraSpinner({
   ...props
 }: GridraSpinnerProps) {
   // preset名はmodifier class、それ以外のサイズはCSS変数で表現する。
-  const spinnerClassName = [
+  const spinnerClassName = cx(
     "gridra-spinner",
-    typeof size === "string" && isPresetSize(size) ? `gridra-spinner--${size}` : null,
+    typeof size === "string" && isPresetSize(size) && `gridra-spinner--${size}`,
     `gridra-spinner--${tone}`,
     `gridra-spinner--${speed}`,
-    className
-  ]
-    .filter(Boolean)
-    .join(" ");
+    className,
+  );
   const spinnerStyle = {
     ...style,
     ...getCustomSizeStyle(size)

@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { cx } from "../../internal/classNames";
 
 export type GridraStatAlign = "start" | "center" | "end";
 export type GridraStatSize = "sm" | "md" | "lg";
@@ -24,15 +25,13 @@ export function GridraStat({
   ...props
 }: GridraStatProps) {
   // size・tone・alignを独立したmodifierにし、表示内容と見た目の指定を分離する。
-  const rootClassName = [
+  const rootClassName = cx(
     "gridra-stat",
     `gridra-stat--${size}`,
     `gridra-stat--${tone}`,
     `gridra-stat--align-${align}`,
     className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
 
   return (
     <div className={rootClassName} {...props}>

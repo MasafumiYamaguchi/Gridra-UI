@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { cx } from "../../internal/classNames";
 
 export type GridraStatusIndicatorTone =
   | "neutral"
@@ -26,15 +27,13 @@ export function GridraStatusIndicator({
   ...props
 }: GridraStatusIndicatorProps) {
   // pulseは状態値ではなく、注意を促す視覚的なアニメーションmodifierとして扱う。
-  const rootClassName = [
+  const rootClassName = cx(
     "gridra-status-indicator",
     `gridra-status-indicator--${tone}`,
     `gridra-status-indicator--${size}`,
-    pulse ? "gridra-status-indicator--pulse" : null,
+    pulse && "gridra-status-indicator--pulse",
     className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
 
   return (
     <span className={rootClassName} {...props}>

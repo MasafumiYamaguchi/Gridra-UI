@@ -739,7 +739,11 @@ function Playground({
         <section {...canvas.getContainerProps({ className: "playground-canvas" })}>
           {nodes.map((node) => {
             const values = nodePropertiesById[node.id];
-            const detail = String(values?.[node.type === "transform" ? "mode" : node.type === "input" ? "sourceName" : "targetName"] ?? "");
+            // 詳細欄に出すプロパティ名はノード種別ごとに決まる。
+            let detailKey = "targetName";
+            if (node.type === "transform") detailKey = "mode";
+            else if (node.type === "input") detailKey = "sourceName";
+            const detail = String(values?.[detailKey] ?? "");
             const selected = selectedIds.includes(node.id);
             return (
               <GridraNode key={node.id} {...canvas.getNodeProps(node.id)}
