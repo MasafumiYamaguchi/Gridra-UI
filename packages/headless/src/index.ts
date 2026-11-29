@@ -45,3 +45,5 @@ export * from "./menu/menuItems";
 export * from "./overlays/useGridraDropdownMenu";
 
 export * from "./overlays/useGridraContextMenu";
+
+export * from "./overlays/useGridraCommandPalette";

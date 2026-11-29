@@ -368,3 +368,15 @@ Behavior changes in `GridraContextMenu`:
   Because of this, changing `size`, `minWidth`, or `maxWidth` no longer triggers the
   recalculation directly. Without `ResizeObserver`, the menu is repositioned on the next window
   resize or scroll.
+
+## Headless GridraCommandPalette
+
+Import `useGridraCommandPalette` from `@gridra-ui/headless` for custom markup. The existing
+`GridraCommandPalette` export keeps the Gridra design and delegates to the same behavior.
+The component documentation includes a live custom-markup example.
+
+Render the backdrop with `getBackdropProps()`. `useGridraCommandPalette` does not return
+`dialogRef`, `inputRef`, `listRef`, `handleKeyDown`, `handleBackdropPointerDown`, or `setQuery`;
+`getDialogProps()` and `getInputProps()` attach the refs and handlers, and the query is changed
+through `getInputProps()` or the controlled `query` option. `setOpen` is still returned for
+opening the palette from custom markup.
