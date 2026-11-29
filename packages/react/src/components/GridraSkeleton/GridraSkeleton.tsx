@@ -1,4 +1,5 @@
 import type { CSSProperties, HTMLAttributes } from "react";
+import { cx } from "../../internal/classNames";
 
 export type GridraSkeletonVariant = "block" | "text" | "circle";
 export type GridraSkeletonSize = "sm" | "md" | "lg";
@@ -28,16 +29,14 @@ export function GridraSkeleton({
   width,
   ...props
 }: GridraSkeletonProps) {
-  const rootClassName = [
+  const rootClassName = cx(
     "gridra-skeleton",
     `gridra-skeleton--${variant}`,
     `gridra-skeleton--${size}`,
     // circleは専用の見た目を保つため、共通のアニメーションmodifierを付けない。
-    animated && variant !== "circle" ? "gridra-skeleton--animated" : null,
+    animated && variant !== "circle" && "gridra-skeleton--animated",
     className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
 
   // widthとheightはCSS変数に渡し、variantごとのCSSから共通利用する。
   const style: CSSProperties = {

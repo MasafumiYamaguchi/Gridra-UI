@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { cx } from "../../internal/classNames";
 
 export type GridraResizeHandlePosition =
   | "right"
@@ -18,13 +19,11 @@ export function GridraResizeHandle({
   position = "bottom-right",
   ...props
 }: GridraResizeHandleProps) {
-  const handleClassName = [
+  const handleClassName = cx(
     "gridra-resize-handle",
     `gridra-resize-handle--${position}`,
     className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
 
   // 装飾だけの場合は支援技術から隠し、childrenがあれば内容を読めるようにする。
   return (

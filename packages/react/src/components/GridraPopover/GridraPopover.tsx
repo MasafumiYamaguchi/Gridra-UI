@@ -1,3 +1,4 @@
+import { useGridraPopover } from "@gridra-ui/headless";
 import {
   cloneElement,
   isValidElement,
@@ -5,28 +6,21 @@ import {
   type HTMLAttributes,
   type ReactElement,
   type ReactNode,
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { useControllableValue } from "@gridra-ui/headless";
 import { cx } from "../../internal/classNames";
-import { composeHandlers } from "@gridra-ui/headless";
-import { mergeRefs } from "@gridra-ui/headless";
+import { getChildRef } from "../../internal/getChildRef";
 import { getPortalTarget } from "../../internal/theme";
 import { useGridraPortalTheme } from "../../internal/portalTheme";
-import { useDocumentEvent } from "../../internal/useDocumentEvent";
-import { useFloatingPosition } from "../../internal/useFloatingPosition";
 
 export type GridraPopoverPlacement = "top" | "right" | "bottom" | "left";
+
 export type GridraPopoverSize = "sm" | "md" | "lg";
 
-export interface GridraPopoverProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, "content" | "children" | "onChange"> {
+export interface GridraPopoverProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "content" | "children" | "onChange"
+> {
   children: ReactElement<Record<string, unknown>>;
   content: ReactNode;
   placement?: GridraPopoverPlacement;
@@ -58,85 +52,34 @@ export function GridraPopover({
   style,
   ...props
 }: GridraPopoverProps) {
-  // childrenは表示内容ではなく、クリックで開閉するアンカー要素として扱う。
-  const anchorElement = children as ReactElement<Record<string, unknown>>;
-  const anchorRef = useRef<HTMLElement | null>(null);
-  const popoverRef = useRef<HTMLDivElement | null>(null);
-  const [currentOpen, setCurrentOpen] = useControllableValue(open, defaultOpen, onOpenChange);
-  const [portalMounted, setPortalMounted] = useState(false);
-  const popoverId = useId();
-
-  useEffect(() => {
-    // documentが存在するクライアント側でのみPortalを描画する。
-    setPortalMounted(true);
-  }, []);
-
-  // アンカーとPopoverの実寸から、はみ出しを考慮した座標・向きを求める。
-  const { coords, resolvedPlacement } = useFloatingPosition({
+  const {
+    currentOpen,
+    portalMounted,
     anchorRef,
+    resolvedPlacement,
+    getTriggerProps,
+    getContentProps,
+  } = useGridraPopover({
+    open,
+    defaultOpen,
+    onOpenChange,
     disabled,
-    floatingRef: popoverRef,
-    offset: POPOVER_OFFSET,
-    open: currentOpen,
+    closeOnEscape,
+    closeOnOutsidePointerDown,
     placement,
+    offset: POPOVER_OFFSET,
   });
-
-  const handleEscape = useCallback(
-    (event: KeyboardEvent) => {
-      if (event.key === "Escape" && closeOnEscape && currentOpen) {
-        event.preventDefault();
-        setCurrentOpen(false);
-      }
-    },
-    [closeOnEscape, currentOpen, setCurrentOpen],
+  const anchorProps = getTriggerProps<HTMLElement>(
+    isValidElement(children)
+      ? { ...children.props, ref: getChildRef<HTMLElement>(children) }
+      : {},
   );
-
-  useDocumentEvent("keydown", handleEscape, currentOpen);
-
-  const handleOutsidePointerDown = useCallback(
-    (event: PointerEvent) => {
-      if (!closeOnOutsidePointerDown || !currentOpen) {
-        return;
-      }
-      const target = event.target as Node | null;
-      // アンカーまたはPopover内部の操作では閉じない。
-      if (
-        target &&
-        !popoverRef.current?.contains(target) &&
-        !anchorRef.current?.contains(target)
-      ) {
-        setCurrentOpen(false);
-      }
-    },
-    [closeOnOutsidePointerDown, currentOpen, setCurrentOpen],
+  // Portal化してもテーマが揃うよう、アンカー側のテーマclassを引き継ぐ。
+  const portalTheme = useGridraPortalTheme(
+    anchorRef,
+    undefined,
+    currentOpen && !disabled && portalMounted,
   );
-
-  useDocumentEvent("pointerdown", handleOutsidePointerDown, currentOpen, true);
-
-  const toggleOpen = () => {
-    if (disabled) {
-      return;
-    }
-    setCurrentOpen(!currentOpen);
-  };
-
-  // 元のイベントやrefを壊さず、Popover用の処理をアンカーへ合成する。
-  const anchorProps = {
-    "aria-controls": !disabled && currentOpen ? popoverId : undefined,
-    "aria-expanded": !disabled ? currentOpen : undefined,
-    onClick: composeHandlers(
-      anchorElement.props.onClick as ((event: MouseEvent) => void) | undefined,
-      toggleOpen,
-    ),
-    ref: mergeRefs(
-      (anchorElement as ReactElement & { ref?: unknown }).ref,
-      (node: HTMLElement | null) => {
-        anchorRef.current = node;
-      },
-    ),
-  };
-
-  const portalTheme = useGridraPortalTheme(anchorRef, undefined, currentOpen && !disabled && portalMounted);
   const popoverClassName = cx(
     "gridra-portal-root",
     portalTheme.className,
@@ -146,22 +89,20 @@ export function GridraPopover({
     className,
   );
 
-  const popoverStyle = useMemo(
-    () =>
-      ({
-        ...portalTheme.style,
-        ...style,
-        top: `${coords.top}px`,
-        left: `${coords.left}px`,
-        "--gridra-popover-max-width":
-          maxWidth === undefined
-            ? undefined
-            : typeof maxWidth === "number"
-              ? `${maxWidth}px`
-              : maxWidth,
-      }) as CSSProperties,
-    [portalTheme.style, coords.left, coords.top, maxWidth, style],
-  );
+  // 数値はpxへ変換し、未指定と文字列指定はそのまま使う。
+  const maxWidthValue =
+    typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth;
+
+  // 座標(top / left)と位置指定はgetContentPropsが付与する。
+  const contentProps = getContentProps({
+    ...props,
+    className: popoverClassName,
+    style: {
+      ...portalTheme.style,
+      ...style,
+      "--gridra-popover-max-width": maxWidthValue,
+    } as CSSProperties,
+  });
   const portalTarget = getPortalTarget();
 
   // cloneElementできないchildrenはアンカーとして成立しないため描画しない。
@@ -171,24 +112,14 @@ export function GridraPopover({
 
   return (
     <>
+      {/* アンカーは元のDOM位置に残し、浮動部分だけをPortal先へ分離する。 */}
       {cloneElement(children, anchorProps)}
-      {/* Portal化してもテーマが揃うよう、アンカー側のテーマclassを引き継ぐ。 */}
       {currentOpen && !disabled && portalMounted && portalTarget
         ? createPortal(
-            <div
-              {...props}
-              className={popoverClassName}
-              id={popoverId}
-              ref={popoverRef}
-              style={popoverStyle}
-            >
-              {content}
-            </div>,
+            <div {...contentProps}>{content}</div>,
             portalTarget,
           )
         : null}
     </>
   );
 }
-
-// アンカーは元のDOM位置に残し、浮動部分だけをPortal先へ分離する。

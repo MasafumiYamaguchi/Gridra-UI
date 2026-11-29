@@ -1,11 +1,13 @@
+import { getGridraSwitchProps } from "@gridra-ui/headless";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames";
-import { resolveAriaInvalid } from "../../internal/formControl";
 
 export type GridraSwitchSize = "sm" | "md" | "lg";
 
-export interface GridraSwitchProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "role"> {
+export interface GridraSwitchProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "role"
+> {
   checked?: boolean;
   description?: ReactNode;
   invalid?: boolean;
@@ -37,19 +39,15 @@ export function GridraSwitch({
 
   return (
     <button
-      aria-checked={checked}
-      aria-invalid={resolveAriaInvalid(undefined, invalid)}
+      {...getGridraSwitchProps({
+        checked,
+        invalid,
+        onCheckedChange,
+        onClick,
+        type,
+        ...props,
+      })}
       className={switchClassName}
-      onClick={(event) => {
-        // 利用側のonClickがpreventDefaultした場合は、状態変更通知を行わない。
-        onClick?.(event);
-        if (!event.defaultPrevented) {
-          onCheckedChange?.(!checked);
-        }
-      }}
-      role="switch"
-      type={type}
-      {...props}
     >
       {/* trackとthumbは装飾として隠し、状態はroleとaria-checkedで伝える。 */}
       <span className="gridra-switch__track" aria-hidden="true">
@@ -58,7 +56,9 @@ export function GridraSwitch({
       {label || description ? (
         <span className="gridra-switch__content">
           {label ? <span className="gridra-switch__label">{label}</span> : null}
-          {description ? <span className="gridra-switch__description">{description}</span> : null}
+          {description ? (
+            <span className="gridra-switch__description">{description}</span>
+          ) : null}
         </span>
       ) : null}
     </button>

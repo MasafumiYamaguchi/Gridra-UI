@@ -1,38 +1,20 @@
-import { useCallback, useMemo, useState, type ChangeEvent, type HTMLAttributes } from "react";
-import { GridraSelect } from "../GridraSelect";
+import type { HTMLAttributes } from "react";
 import {
-  generatePages,
-  normalizePage,
-  normalizePageSize,
-  normalizePageSizeOptions,
-  normalizeSiblingOrBoundaryCount,
-  normalizeTotalItems,
-} from "./paginationUtils";
+  useGridraPagination,
+  type UseGridraPaginationOptions,
+} from "@gridra-ui/headless";
+import { cx } from "../../internal/classNames";
+import { GridraSelect } from "../GridraSelect";
 
 export type GridraPaginationSize = "sm" | "md" | "lg";
 
-export interface GridraPaginationProps extends HTMLAttributes<HTMLElement> {
-  page?: number;
-  defaultPage?: number;
-  onPageChange?: (next: number, previous: number) => void;
-  pageSize?: number;
-  defaultPageSize?: number;
-  onPageSizeChange?: (next: number, previous: number) => void;
-  totalItems?: number;
-  pageSizeOptions?: number[];
-  siblingCount?: number;
-  boundaryCount?: number;
+export interface GridraPaginationProps
+  extends HTMLAttributes<HTMLElement>, UseGridraPaginationOptions {
   size?: GridraPaginationSize;
   showFirstLast?: boolean;
   showPageSize?: boolean;
   showSummary?: boolean;
-  disabled?: boolean;
 }
-
-const DEFAULT_PAGE = 1;
-const DEFAULT_PAGE_SIZE = 25;
-const DEFAULT_SIBLING_COUNT = 1;
-const DEFAULT_BOUNDARY_COUNT = 1;
 
 export function GridraPagination({
   "aria-label": ariaLabel = "Pagination",
@@ -54,100 +36,39 @@ export function GridraPagination({
   disabled = false,
   ...props
 }: GridraPaginationProps) {
-  // 外部入力を先に正規化し、以降のページ計算を有限の正数だけで行う。
-  const totalItems = normalizeTotalItems(totalItemsRaw);
-  const pageSizeOptions = normalizePageSizeOptions(pageSizeOptionsRaw);
-  const siblingCount = normalizeSiblingOrBoundaryCount(siblingCountRaw, DEFAULT_SIBLING_COUNT);
-  const boundaryCount = normalizeSiblingOrBoundaryCount(boundaryCountRaw, DEFAULT_BOUNDARY_COUNT);
-
-  const [uncontrolledPageSize, setUncontrolledPageSize] = useState(() =>
-    normalizePageSize(defaultPageSizeProp ?? DEFAULT_PAGE_SIZE),
-  );
-  // propが渡された場合はcontrolled、未指定なら内部stateを現在値として使う。
-  const rawPageSize = pageSizeProp ?? uncontrolledPageSize;
-  const currentPageSize = normalizePageSize(rawPageSize);
-
-  const pageCount = Math.max(1, Math.ceil(totalItems / currentPageSize));
-
-  const [uncontrolledPage, setUncontrolledPage] = useState(() =>
-    normalizePage(defaultPageProp ?? DEFAULT_PAGE, pageCount),
-  );
-  // 総件数やページサイズが変わった場合も、現在ページを有効範囲へ収める。
-  const rawPage = pageProp ?? uncontrolledPage;
-  const currentPage = normalizePage(rawPage, pageCount);
-
-  const isFirstPage = currentPage <= 1;
-  const isLastPage = currentPage >= pageCount;
-
-  const handlePageSizeChange = useCallback(
-    (event: ChangeEvent<HTMLSelectElement>) => {
-      if (disabled) return;
-
-      const nextSize = normalizePageSize(Number(event.target.value));
-      if (Object.is(nextSize, currentPageSize)) return;
-
-      if (pageSizeProp === undefined) {
-        setUncontrolledPageSize(nextSize);
-      }
-
-      onPageSizeChange?.(nextSize, currentPageSize);
-
-      // ページサイズ変更後の項目範囲を予測しやすくするため、ページは先頭へ戻す。
-      if (currentPage !== 1) {
-        if (pageProp === undefined) {
-          setUncontrolledPage(1);
-        }
-
-        onPageChange?.(1, currentPage);
-      }
-    },
-    [
-      currentPage,
-      currentPageSize,
-      disabled,
-      onPageChange,
-      onPageSizeChange,
-      pageProp,
-      pageSizeProp,
-    ],
-  );
-
-  const goToPage = useCallback(
-    (nextPage: number) => {
-      if (disabled) return;
-      const next = normalizePage(nextPage, pageCount);
-      if (Object.is(next, currentPage)) return;
-
-      if (pageProp === undefined) {
-        setUncontrolledPage(next);
-      }
-
-      onPageChange?.(next, currentPage);
-    },
-    [currentPage, disabled, onPageChange, pageCount, pageProp],
-  );
-
-  // 全ページを並べず、境界・兄弟ページとellipsisからなる表示列を生成する。
-  const pages = useMemo(
-    () => generatePages(currentPage, pageCount, siblingCount, boundaryCount),
-    [currentPage, pageCount, siblingCount, boundaryCount],
-  );
-
-  const rootClassName = [
+  const {
+    currentPage,
+    currentPageSize,
+    totalItems,
+    pageCount,
+    isFirstPage,
+    isLastPage,
+    handlePageSizeChange,
+    goToPage,
+    pages,
+    startItem,
+    endItem,
+    pageSizeOptionValues,
+  } = useGridraPagination({
+    page: pageProp,
+    defaultPage: defaultPageProp,
+    onPageChange,
+    pageSize: pageSizeProp,
+    defaultPageSize: defaultPageSizeProp,
+    onPageSizeChange,
+    totalItems: totalItemsRaw,
+    pageSizeOptions: pageSizeOptionsRaw,
+    siblingCount: siblingCountRaw,
+    boundaryCount: boundaryCountRaw,
+    disabled,
+  });
+  const rootClassName = cx(
     "gridra-pagination",
     `gridra-pagination--${size}`,
     className,
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  const startItem = totalItems === 0 ? 0 : (currentPage - 1) * currentPageSize + 1;
-  const endItem = Math.min(currentPage * currentPageSize, totalItems);
-
-  // controlledな値が候補にない場合も、selectの現在値として表示できるよう補完する。
-  const pageSizeOptionValues = pageSizeOptions.includes(currentPageSize)
-    ? pageSizeOptions
-    : [...pageSizeOptions, currentPageSize].sort((a, b) => a - b);
+  );
+  const isPrevDisabled = isFirstPage || disabled;
+  const isNextDisabled = isLastPage || disabled;
 
   return (
     <nav {...props} aria-label={ariaLabel} className={rootClassName}>
@@ -155,13 +76,8 @@ export function GridraPagination({
         {showFirstLast ? (
           <button
             aria-label="First page"
-            className={[
-              "gridra-pagination__button",
-              isFirstPage || disabled ? "gridra-pagination__button--disabled" : null,
-            ]
-              .filter(Boolean)
-              .join(" ")}
-            disabled={isFirstPage || disabled}
+            className={cx("gridra-pagination__button", isPrevDisabled && "gridra-pagination__button--disabled")}
+            disabled={isPrevDisabled}
             onClick={() => goToPage(1)}
             type="button"
           >
@@ -171,13 +87,8 @@ export function GridraPagination({
 
         <button
           aria-label="Previous page"
-          className={[
-            "gridra-pagination__button",
-            isFirstPage || disabled ? "gridra-pagination__button--disabled" : null,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          disabled={isFirstPage || disabled}
+          className={cx("gridra-pagination__button", isPrevDisabled && "gridra-pagination__button--disabled")}
+          disabled={isPrevDisabled}
           onClick={() => goToPage(currentPage - 1)}
           type="button"
         >
@@ -204,13 +115,7 @@ export function GridraPagination({
               key={item}
               aria-current={isCurrent ? "page" : undefined}
               aria-label={`Page ${item}`}
-              className={[
-                "gridra-pagination__button",
-                isCurrent ? "gridra-pagination__button--active" : null,
-                disabled ? "gridra-pagination__button--disabled" : null,
-              ]
-                .filter(Boolean)
-                .join(" ")}
+              className={cx("gridra-pagination__button", isCurrent && "gridra-pagination__button--active", disabled && "gridra-pagination__button--disabled")}
               disabled={disabled}
               onClick={() => goToPage(item)}
               type="button"
@@ -222,13 +127,8 @@ export function GridraPagination({
 
         <button
           aria-label="Next page"
-          className={[
-            "gridra-pagination__button",
-            isLastPage || disabled ? "gridra-pagination__button--disabled" : null,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          disabled={isLastPage || disabled}
+          className={cx("gridra-pagination__button", isNextDisabled && "gridra-pagination__button--disabled")}
+          disabled={isNextDisabled}
           onClick={() => goToPage(currentPage + 1)}
           type="button"
         >
@@ -238,13 +138,8 @@ export function GridraPagination({
         {showFirstLast ? (
           <button
             aria-label="Last page"
-            className={[
-              "gridra-pagination__button",
-              isLastPage || disabled ? "gridra-pagination__button--disabled" : null,
-            ]
-              .filter(Boolean)
-              .join(" ")}
-            disabled={isLastPage || disabled}
+            className={cx("gridra-pagination__button", isNextDisabled && "gridra-pagination__button--disabled")}
+            disabled={isNextDisabled}
             onClick={() => goToPage(pageCount)}
             type="button"
           >

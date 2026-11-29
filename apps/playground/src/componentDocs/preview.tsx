@@ -25,7 +25,10 @@ export function DocsPreview({ preview, code, theme }: {
           tabIndex={tab === name ? 0 : -1} onClick={() => setTab(name)} onKeyDown={(event) => {
             if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
               event.preventDefault();
-              const next = event.key === "Home" ? "preview" : event.key === "End" ? "code" : tab === "preview" ? "code" : "preview";
+              // Home/End は端のタブへ、左右キーは現在と反対のタブへ移る。
+              let next: "preview" | "code" = tab === "preview" ? "code" : "preview";
+              if (event.key === "Home") next = "preview";
+              else if (event.key === "End") next = "code";
               setTab(next);
               document.getElementById(`${id}-${next}-tab`)?.focus();
             }

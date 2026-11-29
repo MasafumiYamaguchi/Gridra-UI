@@ -1,12 +1,18 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from "react";
+import {
+  resolveAriaInvalid,
+  useControlDescriptionIds,
+} from "@gridra-ui/headless";
+import type { InputHTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames";
-import { resolveAriaInvalid } from "../../internal/formControl";
 import { GridraField } from "../GridraField";
 
 export type GridraInputSize = "sm" | "md" | "lg";
 
 // HTML属性とぶつかるため、InputHTMLAttributesからsizeを除外して独自定義する
-export interface GridraInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
+export interface GridraInputProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "size"
+> {
   invalid?: boolean;
   label?: ReactNode;
   size?: GridraInputSize;
@@ -21,8 +27,7 @@ export function GridraInput({
   type = "text",
   ...props
 }: GridraInputProps) {
-  const generatedId = useId();
-  const controlId = props.id ?? generatedId;
+  const { controlId } = useControlDescriptionIds(props.id, false);
   const input = (
     <input
       aria-invalid={resolveAriaInvalid(ariaInvalid, invalid)}

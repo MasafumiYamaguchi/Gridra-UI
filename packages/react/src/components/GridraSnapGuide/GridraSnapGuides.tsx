@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from "react";
+import { cx } from "../../internal/classNames";
 import { GridraSnapGuide, type GridraSnapGuideProps } from "./GridraSnapGuide";
 
 export interface GridraSnapGuidesProps extends HTMLAttributes<HTMLDivElement> {
@@ -10,9 +11,7 @@ export function GridraSnapGuides({
   guides,
   ...props
 }: GridraSnapGuidesProps) {
-  const snapGuidesClassName = ["gridra-snap-guides", className]
-    .filter(Boolean)
-    .join(" ");
+  const snapGuidesClassName = cx("gridra-snap-guides", className);
 
   return (
     <div className={snapGuidesClassName} {...props}>

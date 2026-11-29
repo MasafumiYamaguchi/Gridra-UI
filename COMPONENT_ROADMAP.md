@@ -20,17 +20,82 @@ Migrate one component per PR after the shared package foundation; do not add
 Radix or another behavior library as part of this separation.
 
 - [x] Package foundation, shared controllable state, DOM subscriptions, event/ref composition, and pure numeric helpers.
-- [ ] Canvas: move the existing controlled hook and geometry out of the styled package.
-- [ ] Tabs: expose state, keyboard/focus handling, and ARIA prop getters.
-- [ ] Accordion: expose state, keyboard/focus handling, and ARIA prop getters.
-- [ ] Collections: Tree View, persistent Menu, Selectable Grid, Pagination, and Stepper.
-- [ ] Overlays: Dialog, Popover, Tooltip, Hover Card, Dropdown Menu, Context Menu, and Command Palette.
-- [ ] Layout interactions: Split Pane, Sidebar, and Sidebar Toggle.
-- [ ] Feedback/forms: Toast lifecycle, Avatar image state, and control/field attribute associations where useful.
+- [x] Canvas: move the existing controlled hook and geometry out of the styled package.
+- [x] Tabs: expose state, keyboard/focus handling, and ARIA prop getters.
+- [x] Accordion: expose state, keyboard/focus handling, and ARIA prop getters.
+- [x] Collections: Tree View, persistent Menu, Selectable Grid, Pagination, and Stepper.
+- [x] Overlays: Dialog, Popover, Tooltip, Hover Card, Dropdown Menu, Context Menu, and Command Palette.
+- [x] Layout interactions: Split Pane, Sidebar, and Sidebar Toggle.
+- [x] Feedback/forms: Toast lifecycle, Avatar semantics, Progress and control/field attribute associations.
+- [x] Breadcrumb, inspector/property editing, Toolbar action bindings and Minimap layout.
+
+All existing components have been audited. See [the complete API/coverage matrix](./HEADLESS.md).
 
 Presentational/native components such as Box, Card, Badge, Input, and Textarea
 stay in the styled package. Extract reusable behavior only where it exists;
 do not create a matching headless component for every styled component.
+
+- [x] GridraSelectableGrid: useGridraSelectableGrid and styled integration.
+
+- [x] GridraPagination: useGridraPagination and styled integration.
+
+- [x] GridraStepper: useGridraStepper and styled integration.
+
+- [x] GridraMenu: useGridraMenu and styled integration.
+
+- [x] GridraTreeView: useGridraTreeView and styled integration.
+
+- [x] GridraSidebarToggle: useGridraSidebarToggle and styled integration.
+
+- [x] GridraSidebar: useGridraSidebar and styled integration.
+
+- [x] GridraSplitPane: useGridraSplitPane and styled integration.
+
+- [x] GridraPopover: useGridraPopover and styled integration.
+
+- [x] GridraTooltip: useGridraTooltip and styled integration.
+
+- [x] GridraHoverCard: useGridraHoverCard and styled integration.
+
+- [x] GridraDialog: useGridraDialog and styled integration.
+
+- [x] GridraDropdownMenu: useGridraDropdownMenu and styled integration.
+
+- [x] GridraContextMenu: useGridraContextMenu and styled integration.
+
+- [x] GridraCommandPalette: useGridraCommandPalette and styled integration.
+
+- [x] GridraToast: useGridraToastQueue and styled integration.
+
+- [x] GridraField: useGridraField and styled integration.
+
+- [x] GridraCheckbox: useGridraCheckbox and styled integration.
+
+- [x] GridraRadio: useGridraRadio and styled integration.
+
+- [x] GridraSwitch: getGridraSwitchProps and styled integration.
+
+- [x] GridraSlider: useGridraSlider and styled integration.
+
+- [x] GridraButton: getGridraButtonProps and styled integration.
+
+- [x] GridraIconButton: getGridraIconButtonProps and styled integration.
+
+- [x] GridraBreadcrumb: useGridraBreadcrumb and styled integration.
+
+- [x] GridraInspectorPanel: useGridraInspectorPanel and styled integration.
+
+- [x] GridraPropertiesPanel: useGridraPropertiesPanel and styled integration.
+
+- [x] GridraProgress: getGridraProgress and styled integration.
+
+- [x] GridraAvatar: getGridraAvatar and styled integration.
+
+- [x] GridraMinimap: getGridraMinimap and styled integration.
+
+- [x] GridraInput: useControlDescriptionIds and styled integration.
+
+- [x] GridraToolbar: getGridraToolbar and styled integration.
 
 ## Current Implemented Surface
 
