@@ -11,6 +11,7 @@ import {
   useGridraSplitPane,
   type GridraSplitPaneOrientation,
 } from "@gridra-ui/headless";
+import { cx } from "../../internal/classNames";
 
 export type { GridraSplitPaneOrientation } from "@gridra-ui/headless";
 
@@ -89,14 +90,7 @@ export function GridraSplitPane({
     } as CSSProperties;
   }, [currentSizes, effectiveSizes, isThreePane, style]);
 
-  const splitPaneClassName = [
-    "gridra-split-pane",
-    `gridra-split-pane--${orientation}`,
-    isThreePane ? "gridra-split-pane--three" : null,
-    className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const splitPaneClassName = cx("gridra-split-pane", `gridra-split-pane--${orientation}`, isThreePane && "gridra-split-pane--three", className);
 
   return (
     <div

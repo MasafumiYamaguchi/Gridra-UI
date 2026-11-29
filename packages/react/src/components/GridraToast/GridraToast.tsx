@@ -1,4 +1,5 @@
 import { useGridraToastQueue, GridraToastContext } from "@gridra-ui/headless";
+import { cx } from "../../internal/classNames";
 import type { GridraThemeName } from "../../theme";
 import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
@@ -34,15 +35,13 @@ export function GridraToastProvider({
     theme,
     currentToast !== null,
   );
-  const viewportClassName = [
+  const viewportClassName = cx(
     "gridra-portal-root",
     "gridra-toast__portal",
     portalTheme.className,
     "gridra-toast__viewport",
     position === "top" && "gridra-toast__viewport--top",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
 
   return (
     <GridraToastContext.Provider value={{ show }}>
@@ -52,13 +51,7 @@ export function GridraToastProvider({
         createPortal(
           <div className={viewportClassName} style={portalTheme.style}>
             <div
-              className={[
-                "gridra-toast",
-                exiting && "gridra-toast--exiting",
-                currentToast.options.className,
-              ]
-                .filter(Boolean)
-                .join(" ")}
+              className={cx("gridra-toast", exiting && "gridra-toast--exiting", currentToast.options.className)}
               role={currentToast.options.role}
             >
               {currentToast.message}
