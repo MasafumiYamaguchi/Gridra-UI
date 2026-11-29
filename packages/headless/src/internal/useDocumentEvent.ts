@@ -1,3 +1,4 @@
+/* コンポーネントの有効期間に合わせてdocumentのイベント購読を管理するヘルパー。 */
 import { useEffect } from "react";
 
 /**
