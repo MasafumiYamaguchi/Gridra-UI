@@ -89,6 +89,10 @@ export function GridraPopover({
     className,
   );
 
+  // 数値はpxへ変換し、未指定と文字列指定はそのまま使う。
+  const maxWidthValue =
+    typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth;
+
   // 座標(top / left)と位置指定はgetContentPropsが付与する。
   const contentProps = getContentProps({
     ...props,
@@ -96,12 +100,7 @@ export function GridraPopover({
     style: {
       ...portalTheme.style,
       ...style,
-      "--gridra-popover-max-width":
-        maxWidth === undefined
-          ? undefined
-          : typeof maxWidth === "number"
-            ? `${maxWidth}px`
-            : maxWidth,
+      "--gridra-popover-max-width": maxWidthValue,
     } as CSSProperties,
   });
   const portalTarget = getPortalTarget();
