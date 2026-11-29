@@ -1,5 +1,5 @@
 import type { HTMLAttributes } from "react";
-import type { GridraId, GridraRect } from "@gridra-ui/core";
+import type { GridraId, GridraMinimapPlacement, GridraRect } from "@gridra-ui/core";
 
 export interface GridraCanvasNode {
   id: GridraId;
@@ -64,11 +64,6 @@ export interface GridraCanvasOverlayProps extends HTMLAttributes<HTMLDivElement>
 }
 
 /** 空間操作で共有する型。描画コンポーネントへの依存を持たせない。 */
-export interface GridraNodePlacement {
-  column: number;
-  row: number;
-  columnSpan?: number;
-  rowSpan?: number;
-}
+export type GridraNodePlacement = GridraMinimapPlacement;
 export type GridraSnapGuideOrientation = "vertical" | "horizontal";
 export type GridraConnectionHandleKind = "input" | "output";
