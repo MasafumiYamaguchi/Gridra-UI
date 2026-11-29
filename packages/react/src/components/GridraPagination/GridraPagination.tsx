@@ -3,6 +3,7 @@ import {
   useGridraPagination,
   type UseGridraPaginationOptions,
 } from "@gridra-ui/headless";
+import { cx } from "../../internal/classNames";
 import { GridraSelect } from "../GridraSelect";
 
 export type GridraPaginationSize = "sm" | "md" | "lg";
@@ -61,13 +62,13 @@ export function GridraPagination({
     boundaryCount: boundaryCountRaw,
     disabled,
   });
-  const rootClassName = [
+  const rootClassName = cx(
     "gridra-pagination",
     `gridra-pagination--${size}`,
     className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
+  const isPrevDisabled = isFirstPage || disabled;
+  const isNextDisabled = isLastPage || disabled;
 
   return (
     <nav {...props} aria-label={ariaLabel} className={rootClassName}>
@@ -75,15 +76,8 @@ export function GridraPagination({
         {showFirstLast ? (
           <button
             aria-label="First page"
-            className={[
-              "gridra-pagination__button",
-              isFirstPage || disabled
-                ? "gridra-pagination__button--disabled"
-                : null,
-            ]
-              .filter(Boolean)
-              .join(" ")}
-            disabled={isFirstPage || disabled}
+            className={cx("gridra-pagination__button", isPrevDisabled && "gridra-pagination__button--disabled")}
+            disabled={isPrevDisabled}
             onClick={() => goToPage(1)}
             type="button"
           >
@@ -93,15 +87,8 @@ export function GridraPagination({
 
         <button
           aria-label="Previous page"
-          className={[
-            "gridra-pagination__button",
-            isFirstPage || disabled
-              ? "gridra-pagination__button--disabled"
-              : null,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          disabled={isFirstPage || disabled}
+          className={cx("gridra-pagination__button", isPrevDisabled && "gridra-pagination__button--disabled")}
+          disabled={isPrevDisabled}
           onClick={() => goToPage(currentPage - 1)}
           type="button"
         >
@@ -128,13 +115,7 @@ export function GridraPagination({
               key={item}
               aria-current={isCurrent ? "page" : undefined}
               aria-label={`Page ${item}`}
-              className={[
-                "gridra-pagination__button",
-                isCurrent ? "gridra-pagination__button--active" : null,
-                disabled ? "gridra-pagination__button--disabled" : null,
-              ]
-                .filter(Boolean)
-                .join(" ")}
+              className={cx("gridra-pagination__button", isCurrent && "gridra-pagination__button--active", disabled && "gridra-pagination__button--disabled")}
               disabled={disabled}
               onClick={() => goToPage(item)}
               type="button"
@@ -146,15 +127,8 @@ export function GridraPagination({
 
         <button
           aria-label="Next page"
-          className={[
-            "gridra-pagination__button",
-            isLastPage || disabled
-              ? "gridra-pagination__button--disabled"
-              : null,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          disabled={isLastPage || disabled}
+          className={cx("gridra-pagination__button", isNextDisabled && "gridra-pagination__button--disabled")}
+          disabled={isNextDisabled}
           onClick={() => goToPage(currentPage + 1)}
           type="button"
         >
@@ -164,15 +138,8 @@ export function GridraPagination({
         {showFirstLast ? (
           <button
             aria-label="Last page"
-            className={[
-              "gridra-pagination__button",
-              isLastPage || disabled
-                ? "gridra-pagination__button--disabled"
-                : null,
-            ]
-              .filter(Boolean)
-              .join(" ")}
-            disabled={isLastPage || disabled}
+            className={cx("gridra-pagination__button", isNextDisabled && "gridra-pagination__button--disabled")}
+            disabled={isNextDisabled}
             onClick={() => goToPage(pageCount)}
             type="button"
           >
