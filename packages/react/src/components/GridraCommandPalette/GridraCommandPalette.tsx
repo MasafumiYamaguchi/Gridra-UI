@@ -119,6 +119,53 @@ export function GridraCommandPalette({
 
   const hasGrouping = groups.some(([key]) => key !== "");
 
+  const renderItem = (item: GridraCommandPaletteCommandItem) => {
+    const isActive = enabledIds[safeActiveIndex] === item.id;
+
+    return (
+      <button
+        {...getItemProps(item.id)}
+        className={cx(
+          "gridra-command-palette__item",
+          item.disabled ? "gridra-command-palette__item--disabled" : null,
+          item.destructive ? "gridra-command-palette__item--destructive" : null,
+          isActive ? "gridra-command-palette__item--active" : null,
+        )}
+        key={item.id}
+      >
+        <span className="gridra-command-palette__item-label">{item.label}</span>
+        {item.description ? (
+          <span className="gridra-command-palette__item-desc">
+            {item.description}
+          </span>
+        ) : null}
+      </button>
+    );
+  };
+
+  // 結果なし、グループ表示、フラット表示の順に判定して一覧の中身を決める。
+  const renderList = () => {
+    if (filteredCommands.length === 0) {
+      return <div className="gridra-command-palette__empty">{emptyLabel}</div>;
+    }
+
+    if (!hasGrouping) {
+      return filteredCommands.map(renderItem);
+    }
+
+    return groups.map(([group, groupItems]) => (
+      <div
+        className="gridra-command-palette__group"
+        key={group || "__ungrouped"}
+      >
+        {group ? (
+          <div className="gridra-command-palette__group-label">{group}</div>
+        ) : null}
+        {groupItems.map(renderItem)}
+      </div>
+    ));
+  };
+
   return currentOpen && portalMounted && portalTarget
     ? createPortal(
         <div
@@ -153,91 +200,7 @@ export function GridraCommandPalette({
                 className="gridra-command-palette__input"
               />
             </div>
-            <div className="gridra-command-palette__list">
-              {filteredCommands.length === 0 ? (
-                <div className="gridra-command-palette__empty">
-                  {emptyLabel}
-                </div>
-              ) : hasGrouping ? (
-                groups.map(([group, groupItems]) => (
-                  <div
-                    className="gridra-command-palette__group"
-                    key={group || "__ungrouped"}
-                  >
-                    {group ? (
-                      <div className="gridra-command-palette__group-label">
-                        {group}
-                      </div>
-                    ) : null}
-                    {groupItems.map((item) => {
-                      const isActive = enabledIds[safeActiveIndex] === item.id;
-
-                      return (
-                        <button
-                          {...getItemProps(item.id)}
-                          className={cx(
-                            "gridra-command-palette__item",
-                            item.disabled
-                              ? "gridra-command-palette__item--disabled"
-                              : null,
-                            item.destructive
-                              ? "gridra-command-palette__item--destructive"
-                              : null,
-                            isActive
-                              ? "gridra-command-palette__item--active"
-                              : null,
-                          )}
-
-                          key={item.id}
-                        >
-                          <span className="gridra-command-palette__item-label">
-                            {item.label}
-                          </span>
-                          {item.description ? (
-                            <span className="gridra-command-palette__item-desc">
-                              {item.description}
-                            </span>
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))
-              ) : (
-                filteredCommands.map((item) => {
-                  const isActive = enabledIds[safeActiveIndex] === item.id;
-
-                  return (
-                    <button
-                      {...getItemProps(item.id)}
-                      className={cx(
-                        "gridra-command-palette__item",
-                        item.disabled
-                          ? "gridra-command-palette__item--disabled"
-                          : null,
-                        item.destructive
-                          ? "gridra-command-palette__item--destructive"
-                          : null,
-                        isActive
-                          ? "gridra-command-palette__item--active"
-                          : null,
-                      )}
-
-                      key={item.id}
-                    >
-                      <span className="gridra-command-palette__item-label">
-                        {item.label}
-                      </span>
-                      {item.description ? (
-                        <span className="gridra-command-palette__item-desc">
-                          {item.description}
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })
-              )}
-            </div>
+            <div className="gridra-command-palette__list">{renderList()}</div>
           </div>
         </div>,
         portalTarget,
