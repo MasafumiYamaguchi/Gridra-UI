@@ -80,12 +80,13 @@ export function useGridraSplitPane({
     : 2;
   const isThreePane = paneCount === 3;
   // 初期比率はpane数に合わせ、合計が100%になるよう正規化する。
+  const fallbackDefaultSizes = isThreePane
+    ? [30, 40, 30]
+    : [defaultSize, 100 - defaultSize];
   const normalizedDefaultSizes = normalizePaneSizes(
     defaultSizes && defaultSizes.length >= paneCount
       ? defaultSizes.slice(0, paneCount)
-      : isThreePane
-        ? [30, 40, 30]
-        : [defaultSize, 100 - defaultSize],
+      : fallbackDefaultSizes,
     paneCount,
     minSize,
     maxSize,
@@ -242,14 +243,15 @@ export function useGridraSplitPane({
           : 100;
 
         const delta = KEYBOARD_DELTA_BY_KEY[event.key];
-        const requested =
-          event.key === "Home"
-            ? minSize
-            : event.key === "End"
-              ? maxSize
-              : delta === undefined
-                ? undefined
-                : current + delta;
+        // Home/End は端へ、矢印キーは現在値からの相対移動で目標値を決める。
+        let requested: number | undefined;
+        if (event.key === "Home") {
+          requested = minSize;
+        } else if (event.key === "End") {
+          requested = maxSize;
+        } else if (delta !== undefined) {
+          requested = current + delta;
+        }
         if (requested === undefined) {
           return;
         }
