@@ -6,6 +6,7 @@ import {
   type GridraPropertyFieldSchema,
 } from "@gridra-ui/headless";
 import type { HTMLAttributes } from "react";
+import { cx } from "../../internal/classNames";
 import { GridraField } from "../GridraField";
 import { GridraInput } from "../GridraInput";
 import { GridraPanel } from "../GridraPanel";
@@ -61,9 +62,7 @@ export function GridraPropertiesPanel({
 
   return (
     <GridraPanel
-      className={["gridra-properties-panel", className]
-        .filter(Boolean)
-        .join(" ")}
+      className={cx("gridra-properties-panel", className)}
       heading="Properties"
       {...props}
     >
