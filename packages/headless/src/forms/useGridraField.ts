@@ -79,11 +79,18 @@ export function useGridraField({
       ? required
       : ariaRequired === true || ariaRequired === "true");
   const resolvedInvalid = controlProps?.invalid ?? hasError;
+  // error と hint は同時に参照させず、error を優先する。
+  let messageId: string | undefined;
+  if (hasError) {
+    messageId = resolvedErrorId;
+  } else if (hasHint) {
+    messageId = resolvedHintId;
+  }
   // 明示値・コントロールの説明・error/hint の順に並べ、空白区切りの複数 id も個別に分解する。
   const descriptionIds = [
     controlProps?.["aria-describedby"],
     hasControlDescription ? controlId + "-description" : undefined,
-    hasError ? resolvedErrorId : hasHint ? resolvedHintId : undefined,
+    messageId,
   ]
     .filter(Boolean)
     .join(" ")
