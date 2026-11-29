@@ -19,11 +19,14 @@ export interface UseGridraHoverCardOptions {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
+  /** hover/focusしてからカードを表示するまでの待ち時間(ミリ秒)。既定値は120。 */
   showDelay?: number;
+  /** leave/blurしてからカードを閉じるまでの待ち時間(ミリ秒)。既定値は120。 */
   hideDelay?: number;
   disabled?: boolean;
   closeOnEscape?: boolean;
   placement?: Placement;
+  /** アンカー要素とカードの間隔(px)。既定値は0。 */
   offset?: number;
 }
 
