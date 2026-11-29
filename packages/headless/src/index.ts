@@ -31,3 +31,5 @@ export { useFloatingPosition } from "./internal/useFloatingPosition";
 export { useDocumentEvent } from "./internal/useDocumentEvent";
 
 export * from "./overlays/useGridraPopover";
+
+export * from "./overlays/useGridraTooltip";

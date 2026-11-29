@@ -291,3 +291,15 @@ floating element now also carries an inline `position: fixed` that overrides `st
 
 `@gridra-ui/headless` exports `useFloatingPosition` and `useDocumentEvent` by name only. Their
 option/result types (`UseFloatingPositionOptions`, `UseFloatingPositionResult`) are not exported.
+
+## Headless GridraTooltip
+
+Import `useGridraTooltip` from `@gridra-ui/headless` for custom markup. The existing
+`GridraTooltip` export keeps the Gridra design and delegates to the same behavior.
+The component documentation includes a live custom-markup example.
+
+`useGridraTooltip` does not return `tooltipRef`, `tooltipId`, or `coords`. Spread
+`getContentProps()` on the tooltip element instead; it supplies the `id`, `role="tooltip"`, the
+ref, and the structural `position: fixed` / `top` / `left` style. `GridraTooltip` uses the same
+getter, so the tooltip element now also carries an inline `position: fixed` that overrides
+`style.position`. The default `showDelay` (120 ms) is defined only by `useGridraTooltip`.
