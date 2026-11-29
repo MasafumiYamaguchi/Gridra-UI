@@ -94,7 +94,7 @@ export default function Example() {
     { id: "general", title: "General", content: "Custom general content" },
     { id: "account", title: "Account", content: "Custom account content" },
   ] });
- \x20
+
   return (<article>
     {accordion.items.map(item => (
       <section key={item.id}>

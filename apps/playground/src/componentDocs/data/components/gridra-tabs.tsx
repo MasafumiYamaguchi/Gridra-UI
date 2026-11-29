@@ -99,7 +99,7 @@ export default function Example() {
     { id: "overview", label: "Overview", content: "Custom overview" },
     { id: "details", label: "Details", content: "Custom details" },
   ] });
- \x20
+
   return (<article>
     <div {...tabs.getTabListProps({ "aria-label": "Custom tabs" })}>
       {tabs.items.map(item => (
