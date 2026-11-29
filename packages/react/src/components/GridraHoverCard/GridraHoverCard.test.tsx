@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GridraHoverCard, type GridraHoverCardProps } from "./GridraHoverCard";
@@ -367,5 +368,18 @@ describe("GridraHoverCard", () => {
     });
     fireEvent(window, new Event("resize"));
     expect(card.className).toContain("gridra-hover-card--bottom");
+  });
+
+  it("warns and renders nothing when children is not a valid element", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { container } = render(
+      <GridraHoverCard content="Card content">
+        {"text" as unknown as ReactElement<Record<string, unknown>>}
+      </GridraHoverCard>,
+    );
+
+    expect(container.innerHTML).toBe("");
+    expect(warn).toHaveBeenCalledWith("GridraHoverCard: children must be a valid React element.");
+    warn.mockRestore();
   });
 });
