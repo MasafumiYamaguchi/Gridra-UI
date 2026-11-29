@@ -5,6 +5,7 @@ import {
 } from "@gridra-ui/headless";
 import type { CSSProperties, HTMLAttributes } from "react";
 import type { GridraId } from "@gridra-ui/core";
+import { cx } from "../../internal/classNames";
 
 export type { GridraMinimapNode, GridraMinimapViewport };
 
@@ -39,7 +40,7 @@ export function GridraMinimap({
 
   return (
     <div
-      className={["gridra-minimap", className].filter(Boolean).join(" ")}
+      className={cx("gridra-minimap", className)}
       style={
         {
           ...style,
@@ -54,12 +55,7 @@ export function GridraMinimap({
           return (
             <div
               key={node.id}
-              className={[
-                "gridra-minimap__node",
-                node.selected ? "gridra-minimap__node--selected" : null,
-              ]
-                .filter(Boolean)
-                .join(" ")}
+              className={cx("gridra-minimap__node", node.selected && "gridra-minimap__node--selected")}
               data-gridra-minimap-node-id={node.id}
               style={{
                 // 1始まりのグリッド座標を、ミニマップ内の割合へ変換する。
