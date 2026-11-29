@@ -8,6 +8,7 @@ import type { CSSProperties, HTMLAttributes } from "react";
 import { useMemo } from "react";
 import { formatCssLength, formatCssLengthWithMin } from "@gridra-ui/core";
 
+import { cx } from "../../internal/classNames";
 import { GridraSidebarToggle } from "./GridraSidebarToggle";
 
 export type GridraSidebarSide = "left" | "right";
@@ -70,15 +71,7 @@ export function GridraSidebar({
   const activeOpenWidth = resizable ? `${openWidth}px` : baseOpenLength;
   const sidebarWidth = currentOpen ? activeOpenWidth : collapsedLength;
 
-  const sidebarClassName = [
-    "gridra-sidebar",
-    `gridra-sidebar--${side}`,
-    currentOpen ? "gridra-sidebar--open" : "gridra-sidebar--closed",
-    resizable ? "gridra-sidebar--resizable" : null,
-    className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const sidebarClassName = cx("gridra-sidebar", `gridra-sidebar--${side}`, currentOpen ? "gridra-sidebar--open" : "gridra-sidebar--closed", resizable && "gridra-sidebar--resizable", className);
 
   const sidebarStyle = useMemo(
     () =>
