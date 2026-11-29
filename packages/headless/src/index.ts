@@ -26,3 +26,8 @@ export * from "./sidebar/useGridraSidebarToggle";
 export * from "./sidebar/useGridraSidebar";
 
 export * from "./split-pane/useGridraSplitPane";
+
+export { useFloatingPosition } from "./internal/useFloatingPosition";
+export { useDocumentEvent } from "./internal/useDocumentEvent";
+
+export * from "./overlays/useGridraPopover";
