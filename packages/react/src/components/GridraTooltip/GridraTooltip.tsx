@@ -85,6 +85,10 @@ export function GridraTooltip({
     className,
   );
 
+  // 数値はpxへ変換し、未指定と文字列指定はそのまま使う。
+  const maxWidthValue =
+    typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth;
+
   // id / role / ref と座標(top / left)・位置指定はgetContentPropsが付与する。
   const contentProps = getContentProps({
     ...props,
@@ -92,12 +96,7 @@ export function GridraTooltip({
     style: {
       ...portalTheme.style,
       ...style,
-      "--gridra-tooltip-max-width":
-        maxWidth === undefined
-          ? undefined
-          : typeof maxWidth === "number"
-            ? `${maxWidth}px`
-            : maxWidth,
+      "--gridra-tooltip-max-width": maxWidthValue,
     } as CSSProperties,
   });
   const portalTarget = getPortalTarget();
