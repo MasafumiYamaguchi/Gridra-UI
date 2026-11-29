@@ -5,8 +5,8 @@ import { useGridraInspectorPanel } from "./useGridraInspectorPanel";
 const node = { id: "one", placement: { x: 1, y: 1, w: 2, h: 2 } };
 
 it("emits finite patches and commits without mutating the source", () => {
-  const change = vi.fn(),
-    commit = vi.fn();
+  const change = vi.fn();
+  const commit = vi.fn();
   const { result } = renderHook(() =>
     useGridraInspectorPanel({
       selectedNode: node,
@@ -28,8 +28,8 @@ it("emits finite patches and commits without mutating the source", () => {
 });
 
 it("ignores invalid numbers, disabled state and missing selection", () => {
-  const change = vi.fn(),
-    commit = vi.fn();
+  const change = vi.fn();
+  const commit = vi.fn();
   const { result, rerender } = renderHook(
     ({ disabled, selectedNode }) =>
       useGridraInspectorPanel({

@@ -101,6 +101,11 @@ created by this migration.
   Native form events and existing single-value callbacks keep their signatures.
 - Retain the returned geometry styles for floating/canvas elements, or reproduce
   the equivalent coordinate system in your own renderer.
+- Naming tells you the return shape. `getGridraXxxProps` (for example
+  `getGridraButtonProps`, `getGridraSwitchProps`) returns props to spread onto a
+  single element. `getGridraXxx` / `useGridraXxx` (for example `getGridraProgress`,
+  `getGridraToolbar`, `useGridraTabs`) returns a model that holds `rootProps`
+  and/or getters such as `getActionProps`, plus the derived state.
 - Stateful hooks always run unconditionally. Render returned state; do not copy
   it into a competing local state source.
 
