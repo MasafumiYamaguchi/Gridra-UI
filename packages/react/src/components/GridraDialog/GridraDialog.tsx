@@ -5,11 +5,11 @@ import {
   type HTMLAttributes,
   type ReactElement,
   type ReactNode,
-  type Ref,
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "../../internal/classNames";
+import { getChildRef } from "../../internal/getChildRef";
 import { getPortalTarget } from "../../internal/theme";
 import { useGridraPortalTheme } from "../../internal/portalTheme";
 
@@ -78,9 +78,7 @@ export function GridraDialog({
     triggerElement && isValidElement(triggerElement)
       ? getTriggerProps<HTMLElement>({
           ...triggerElement.props,
-          ref:
-            (triggerElement.props.ref as Ref<HTMLElement> | undefined) ??
-            (triggerElement as ReactElement & { ref?: Ref<HTMLElement> }).ref,
+          ref: getChildRef<HTMLElement>(triggerElement),
         })
       : undefined;
   const portalTheme = useGridraPortalTheme(
