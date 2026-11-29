@@ -87,19 +87,23 @@ export const accordionDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: `const accordion = useGridraAccordion({ collapsible: true, items: [
-  { id: "general", title: "General", content: "Custom general content" },
-  { id: "account", title: "Account", content: "Custom account content" },
-] });
+      code: `import { useGridraAccordion } from "@gridra-ui/headless";
 
-<article>
-  {accordion.items.map(item => (
-    <section key={item.id}>
-      <h3><button {...accordion.getTriggerProps(item.id)}>{item.title}</button></h3>
-      <div {...accordion.getPanelProps(item.id)}>{item.content}</div>
-    </section>
-  ))}
-</article>`,
+export default function Example() {
+  const accordion = useGridraAccordion({ collapsible: true, items: [
+    { id: "general", title: "General", content: "Custom general content" },
+    { id: "account", title: "Account", content: "Custom account content" },
+  ] });
+
+  return (<article>
+    {accordion.items.map(item => (
+      <section key={item.id}>
+        <h3><button {...accordion.getTriggerProps(item.id)}>{item.title}</button></h3>
+        <div {...accordion.getPanelProps(item.id)}>{item.content}</div>
+      </section>
+    ))}
+  </article>);
+}`,
     },
     {
       title: "Default single accordion",

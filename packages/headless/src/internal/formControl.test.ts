@@ -16,7 +16,9 @@ describe("resolveAriaInvalid", () => {
 
 describe("useControlDescriptionIds", () => {
   it("uses a provided control id and derives a description id when needed", () => {
-    const { result } = renderHook(() => useControlDescriptionIds("field", true));
+    const { result } = renderHook(() =>
+      useControlDescriptionIds("field", true),
+    );
 
     expect(result.current).toEqual({
       controlId: "field",
@@ -24,8 +26,22 @@ describe("useControlDescriptionIds", () => {
     });
   });
 
+  it("keeps a generated control id stable across renders", () => {
+    const { result, rerender } = renderHook(() =>
+      useControlDescriptionIds(undefined, true),
+    );
+    const id = result.current.controlId;
+
+    rerender();
+
+    expect(result.current.controlId).toBe(id);
+    expect(result.current.descriptionId).toBe(`${id}-description`);
+  });
+
   it("omits description id when there is no description", () => {
-    const { result } = renderHook(() => useControlDescriptionIds("field", false));
+    const { result } = renderHook(() =>
+      useControlDescriptionIds("field", false),
+    );
 
     expect(result.current).toEqual({
       controlId: "field",
