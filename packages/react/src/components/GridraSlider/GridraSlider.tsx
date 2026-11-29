@@ -1,5 +1,6 @@
 import { useGridraSlider } from "@gridra-ui/headless";
 import type { InputHTMLAttributes, ReactNode } from "react";
+import { cx } from "../../internal/classNames";
 
 export type GridraSliderSize = "sm" | "md" | "lg";
 
@@ -23,9 +24,7 @@ export function GridraSlider({
   valueFormatter,
   ...props
 }: GridraSliderProps) {
-  const sliderClassName = ["gridra-slider", `gridra-slider--${size}`, className]
-    .filter(Boolean)
-    .join(" ");
+  const sliderClassName = cx("gridra-slider", `gridra-slider--${size}`, className);
   const { displayNumericValue, inputProps } = useGridraSlider({
     value,
     defaultValue,
