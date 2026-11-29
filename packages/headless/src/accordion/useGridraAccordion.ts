@@ -58,14 +58,12 @@ export function useGridraAccordion<TItem extends GridraAccordionItemState>({
 
   // 外部APIはsingle/multipleのどちらの形でも値を受け取れるため、string[]へ寄せ、現在有効なidだけに絞る。
   const normalize = (raw: GridraAccordionValue): string[] => {
-    const ids =
-      typeof raw === "string"
-        ? raw
-          ? [raw]
-          : []
-        : Array.isArray(raw)
-          ? raw
-          : [];
+    let ids: string[] = [];
+    if (typeof raw === "string") {
+      ids = raw ? [raw] : [];
+    } else if (Array.isArray(raw)) {
+      ids = raw;
+    }
 
     return [...new Set(type === "single" ? ids.slice(0, 1) : ids)].filter(
       (id) => enabledIds.includes(id),
@@ -80,12 +78,13 @@ export function useGridraAccordion<TItem extends GridraAccordionItemState>({
 
       if (defaultValue === undefined) return enabledIds[0] ?? "";
 
-      const first =
-        typeof defaultValue === "string"
-          ? defaultValue
-          : Array.isArray(defaultValue)
-            ? (defaultValue[0] ?? "")
-            : "";
+      // string はそのまま、配列は先頭だけを single の初期値として使う。
+      let first = "";
+      if (typeof defaultValue === "string") {
+        first = defaultValue;
+      } else if (Array.isArray(defaultValue)) {
+        first = defaultValue[0] ?? "";
+      }
 
       return first && !items.some((item) => item.id === first)
         ? (enabledIds[0] ?? "")
