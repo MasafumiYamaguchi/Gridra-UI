@@ -92,7 +92,25 @@ export const tabsDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useGridraTabs } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const tabs = useGridraTabs({ items: [\n    { id: "overview", label: "Overview", content: "Custom overview" },\n    { id: "details", label: "Details", content: "Custom details" },\n  ] });\n  \n  return (<article>\n    <div {...tabs.getTabListProps({ "aria-label": "Custom tabs" })}>\n      {tabs.items.map(item => (\n        <button key={item.id} {...tabs.getTabProps(item.id)}>{item.label}</button>\n      ))}\n    </div>\n    {tabs.selectedItem ? (\n      <section {...tabs.getPanelProps(tabs.selectedItem.id)}>{tabs.selectedItem.content}</section>\n    ) : null}\n  </article>);\n}',
+      code: `import { useGridraTabs } from "@gridra-ui/headless";
+
+export default function Example() {
+  const tabs = useGridraTabs({ items: [
+    { id: "overview", label: "Overview", content: "Custom overview" },
+    { id: "details", label: "Details", content: "Custom details" },
+  ] });
+ \x20
+  return (<article>
+    <div {...tabs.getTabListProps({ "aria-label": "Custom tabs" })}>
+      {tabs.items.map(item => (
+        <button key={item.id} {...tabs.getTabProps(item.id)}>{item.label}</button>
+      ))}
+    </div>
+    {tabs.selectedItem ? (
+      <section {...tabs.getPanelProps(tabs.selectedItem.id)}>{tabs.selectedItem.content}</section>
+    ) : null}
+  </article>);
+}`,
     },
     {
       title: "Basic horizontal tabs",
