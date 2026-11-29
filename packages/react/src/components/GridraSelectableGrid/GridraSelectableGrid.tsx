@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { GridraId, GridraSelectableItem } from "@gridra-ui/core";
 import { useGridraSelectableGrid } from "@gridra-ui/headless";
+import { cx } from "../../internal/classNames";
 
 export interface GridraSelectableGridItem extends GridraSelectableItem {
   label?: ReactNode;
@@ -45,7 +46,7 @@ export function GridraSelectableGrid<
     typeof columns === "number"
       ? `repeat(${columns}, minmax(0, 1fr))`
       : columns;
-  const gridClassName = ["gridra-grid", className].filter(Boolean).join(" ");
+  const gridClassName = cx("gridra-grid", className);
 
   if (items.length === 0) {
     return (

@@ -1,6 +1,7 @@
 import type { CSSProperties, HTMLAttributes } from "react";
 import type { GridraRect } from "@gridra-ui/core";
 import { normalizeGridLine, normalizeGridSpan } from "@gridra-ui/core";
+import { cx } from "../../internal/classNames";
 
 export interface GridraSelectionBoxPlacement {
   column: number;
@@ -32,13 +33,11 @@ export function GridraSelectionBox({
     return null;
   }
 
-  const selectionBoxClassName = [
+  const selectionBoxClassName = cx(
     "gridra-selection-box",
     rect ? "gridra-selection-box--rect" : "gridra-selection-box--placement",
-    className
-  ]
-    .filter(Boolean)
-    .join(" ");
+    className,
+  );
   // rectは絶対座標、placementはCSS Grid座標として同じ枠へ変換する。
   const selectionBoxStyle = {
     ...style,
