@@ -22,6 +22,7 @@ export interface UseGridraPopoverOptions {
   closeOnEscape?: boolean;
   closeOnOutsidePointerDown?: boolean;
   placement?: Placement;
+  /** アンカー要素とポップオーバーの間隔(px)。既定値は0。 */
   offset?: number;
 }
 

@@ -16,9 +16,11 @@ export interface UseGridraTooltipOptions {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
+  /** hover/focusしてからTooltipを表示するまでの待ち時間(ミリ秒)。既定値は120。 */
   showDelay?: number;
   disabled?: boolean;
   placement?: Placement;
+  /** アンカー要素とTooltipの間隔(px)。既定値は0。 */
   offset?: number;
 }
 
@@ -95,6 +97,12 @@ export function useGridraTooltip({
     setCurrentOpen(false);
   };
 
+  /**
+   * トリガー要素へ展開するprops。
+   * hover/focusで `showDelay` 後に表示し、leave/blurで閉じる。
+   * 表示中は既存の `aria-describedby` にTooltipのidを連結し、`ref` でアンカー要素を取得する。
+   * 利用側が渡したイベントハンドラと `ref` は上書きせず合成される。
+   */
   const getTriggerProps = <T extends HTMLElement = HTMLButtonElement>(
     props: HTMLAttributes<T> & { ref?: Ref<T> } = {},
   ) => ({
