@@ -71,6 +71,24 @@ function CheckMark() {
   );
 }
 
+type GridraStepperConnectorState = "completed" | "current" | "pending" | "locked";
+
+function getConnectorState({
+  traversed,
+  current,
+  pending,
+}: {
+  traversed: boolean;
+  current: boolean;
+  pending: boolean;
+}): GridraStepperConnectorState {
+  if (traversed) return "completed";
+  if (current) return "current";
+  if (pending) return "pending";
+
+  return "locked";
+}
+
 export function GridraStepper({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
@@ -117,6 +135,23 @@ export function GridraStepper({
     "--gridra-stepper-tick-gap": `${100 / Math.max(1, (items.length - 1) * 14)}%`,
   } as CSSProperties;
 
+  // 状態表示は locked > completed > current の優先順で決める。current の文言だけ variant で変える。
+  const renderStatus = ({
+    locked,
+    completed,
+    current,
+  }: {
+    locked: boolean;
+    completed: boolean;
+    current: boolean;
+  }) => {
+    if (locked) return text.lockedStatus;
+    if (completed) return <CheckMark />;
+    if (current) return variant === "cards" ? text.active : text.now;
+
+    return null;
+  };
+
   return (
     <nav
       {...props}
@@ -138,13 +173,11 @@ export function GridraStepper({
           }) => {
             // 接続線は現在位置までの区間を塗るため、開始側が locked でも通過済みとして扱う。
             const traversed = index < currentIndex;
-            const connectorState = traversed
-              ? "completed"
-              : current
-                ? "current"
-                : pending
-                  ? "pending"
-                  : "locked";
+            const connectorState = getConnectorState({
+              traversed,
+              current,
+              pending,
+            });
             const stateClasses = [
               completed && "completed",
               current && "current",
@@ -189,17 +222,7 @@ export function GridraStepper({
                           : number}
                       </span>
                       <span className="gridra-stepper__status">
-                        {locked ? (
-                          text.lockedStatus
-                        ) : completed ? (
-                          <CheckMark />
-                        ) : current ? (
-                          variant === "cards" ? (
-                            text.active
-                          ) : (
-                            text.now
-                          )
-                        ) : null}
+                        {renderStatus({ locked, completed, current })}
                       </span>
                     </span>
                   )}
