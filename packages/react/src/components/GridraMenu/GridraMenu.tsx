@@ -1,65 +1,38 @@
 import {
-  useMemo,
-  useRef,
-  type HTMLAttributes,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
-import { useControllableValue } from "@gridra-ui/headless";
+  useGridraMenu,
+  type GridraMenuCommandItem,
+  type GridraMenuItem,
+  type GridraMenuItemState,
+  type GridraMenuOrientation,
+} from "@gridra-ui/headless";
+import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames";
-import { clampIndex } from "@gridra-ui/core";
 
-export type GridraMenuOrientation = "vertical" | "horizontal";
+export type {
+  GridraMenuCommandItem,
+  GridraMenuItem,
+  GridraMenuItemState,
+  GridraMenuOrientation,
+  GridraMenuSeparatorItem,
+} from "@gridra-ui/headless";
+
 export type GridraMenuSize = "sm" | "md" | "lg";
-
-export interface GridraMenuCommandItem {
-  id: string;
-  label: ReactNode;
-  href?: string;
-  disabled?: boolean;
-  destructive?: boolean;
-}
-
-// separatorは操作対象ではないため、idなしでも描画できる。
-export interface GridraMenuSeparatorItem {
-  type: "separator";
-  id?: string;
-}
-
-export type GridraMenuItem = GridraMenuCommandItem | GridraMenuSeparatorItem;
-
-export interface GridraMenuItemState {
-  active: boolean;
-  disabled: boolean;
-  destructive: boolean;
-  hasHref: boolean;
-  orientation: GridraMenuOrientation;
-}
 
 export interface GridraMenuProps extends HTMLAttributes<HTMLElement> {
   items: GridraMenuItem[];
   activeId?: string;
   defaultActiveId?: string;
-  onActiveIdChange?: (nextId: string | undefined, previousId: string | undefined) => void;
+  onActiveIdChange?: (
+    nextId: string | undefined,
+    previousId: string | undefined,
+  ) => void;
   onAction?: (id: string) => void;
-  renderItem?: (item: GridraMenuCommandItem, state: GridraMenuItemState) => ReactNode;
+  renderItem?: (
+    item: GridraMenuCommandItem,
+    state: GridraMenuItemState,
+  ) => ReactNode;
   orientation?: GridraMenuOrientation;
   size?: GridraMenuSize;
-}
-
-function isCommand(item: GridraMenuItem): item is GridraMenuCommandItem {
-  return !("type" in item) || item.type !== "separator";
-}
-
-// activeIdが有効なidかどうかを判定する
-function normalizeActiveId(
-  requestedId: string | undefined,
-  commandItems: GridraMenuCommandItem[],
-): string | undefined {
-  if (requestedId == null) return undefined;
-  const item = commandItems.find((c) => c.id === requestedId);
-  if (!item || item.disabled) return undefined;
-  return requestedId;
 }
 
 export function GridraMenu({
@@ -75,115 +48,16 @@ export function GridraMenu({
   size = "md",
   ...props
 }: GridraMenuProps) {
-  // itemをidで参照するため、itemのidをキーにしたMapを保持する
-  const itemRefs = useRef<Map<string, HTMLElement>>(new Map());
-
-  const commandItems = useMemo(() => items.filter(isCommand), [items]);
-
-  const enabledItems = useMemo(
-    () => commandItems.filter((c) => !c.disabled),
-    [commandItems],
+  const { safeActiveId, getRootProps, getItemProps, isCommand } = useGridraMenu(
+    {
+      items,
+      activeId,
+      defaultActiveId,
+      onActiveIdChange,
+      onAction,
+      orientation,
+    },
   );
-
-  const enabledIds = useMemo(
-    () => enabledItems.map((c) => c.id),
-    [enabledItems],
-  );
-
-  // 初期値が存在しないitemやdisabled itemを指している場合は未選択として扱う。
-  const safeDefaultActiveId = useMemo(
-    () => normalizeActiveId(defaultActiveId, commandItems),
-    [defaultActiveId, commandItems],
-  );
-
-  // controlledなactiveIdも、有効なcommand itemだけを選択状態として受け入れる。
-  const safeActiveIdProp = useMemo(
-    () => normalizeActiveId(activeId, commandItems),
-    [activeId, commandItems],
-  );
-
-  const [currentActiveId, setActiveId] = useControllableValue(
-    safeActiveIdProp,
-    safeDefaultActiveId,
-    onActiveIdChange,
-  );
-
-  // items変更で現在のactiveIdが無効になる場合があるため、描画直前にも正規化する。
-  const safeActiveId = useMemo(
-    () => normalizeActiveId(currentActiveId, commandItems),
-    [currentActiveId, commandItems],
-  );
-
-  const activeIndex = useMemo(
-    () => (safeActiveId ? enabledIds.indexOf(safeActiveId) : -1),
-    [safeActiveId, enabledIds],
-  );
-
-  const safeActiveIndex = activeIndex === -1 ? 0 : activeIndex;
-
-  const focusedIndexRef = useRef(safeActiveIndex);
-
-  // 外部からactiveIdが変更された場合、focusedIndexも更新する。
-  focusedIndexRef.current = safeActiveIndex;
-
-  const handleActivate = (id: string) => {
-    const item = commandItems.find((c) => c.id === id);
-    if (!item || item.disabled) return;
-    setActiveId(id);
-    onAction?.(id);
-  };
-
-  const focusItemById = (id: string) => {
-    const el = itemRefs.current.get(id);
-    el?.focus();
-  };
-
-  // 処理された安全なindexをもとに、対応するidを取得してfocusする
-  const navigateByIndex = (index: number) => {
-    const clamped = clampIndex(index, enabledIds.length);
-    const id = enabledIds[clamped];
-    if (id) focusItemById(id);
-  };
-
-  const handleKeyDown = (event: KeyboardEvent) => {
-    if (enabledIds.length === 0) return;
-
-    const nextKey = orientation === "vertical" ? "ArrowDown" : "ArrowRight";
-    const prevKey = orientation === "vertical" ? "ArrowUp" : "ArrowLeft";
-
-    const currentIndex = focusedIndexRef.current;
-
-    switch (event.key) {
-      case nextKey: {
-        event.preventDefault();
-        const next = (currentIndex + 1) % enabledIds.length;
-        focusedIndexRef.current = next;
-        navigateByIndex(next);
-        break;
-      }
-      case prevKey: {
-        event.preventDefault();
-        const prev =
-          (currentIndex - 1 + enabledIds.length) % enabledIds.length;
-        focusedIndexRef.current = prev;
-        navigateByIndex(prev);
-        break;
-      }
-      case "Home": {
-        event.preventDefault();
-        focusedIndexRef.current = 0;
-        navigateByIndex(0);
-        break;
-      }
-      case "End": {
-        event.preventDefault();
-        focusedIndexRef.current = enabledIds.length - 1;
-        navigateByIndex(enabledIds.length - 1);
-        break;
-      }
-    }
-  };
-
   const rootClassName = cx(
     "gridra-menu",
     `gridra-menu--${orientation}`,
@@ -203,8 +77,7 @@ export function GridraMenu({
     <nav
       aria-label={ariaLabel}
       className={rootClassName}
-      onKeyDown={handleKeyDown}
-      {...props}
+      {...getRootProps(props)}
     >
       <ul className="gridra-menu__list" role="list">
         {items.map((item, index) => {
@@ -239,15 +112,6 @@ export function GridraMenu({
           ) : (
             <span className="gridra-menu__item-label">{item.label}</span>
           );
-          
-          // itemのDOM要素を参照するためのコールバック関数
-          const refCallback = (el: HTMLElement | null) => {
-            if (el) {
-              itemRefs.current.set(item.id, el);
-            } else {
-              itemRefs.current.delete(item.id);
-            }
-          };
 
           if (item.href && !item.disabled) {
             return (
@@ -255,9 +119,7 @@ export function GridraMenu({
                 <a
                   className={tagClassName}
                   href={item.href}
-                  ref={refCallback}
-                  tabIndex={isActive ? 0 : -1}
-                  {...(isActive ? { "aria-current": "page" as const } : {})}
+                  {...getItemProps<HTMLAnchorElement>(item.id)}
                 >
                   {content}
                 </a>
@@ -269,12 +131,8 @@ export function GridraMenu({
             <li className="gridra-menu__list-item" key={item.id}>
               <button
                 className={tagClassName}
-                disabled={item.disabled}
-                onClick={() => handleActivate(item.id)}
-                ref={refCallback}
-                tabIndex={isActive ? 0 : -1}
+                {...getItemProps(item.id)}
                 type="button"
-                {...(isActive ? { "aria-current": "page" as const } : {})}
               >
                 {content}
               </button>
