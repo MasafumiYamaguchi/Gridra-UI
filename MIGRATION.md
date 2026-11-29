@@ -389,3 +389,12 @@ The component documentation includes a live custom-markup example.
 `useToast` and `GridraToastContext` are also exported from `@gridra-ui/headless` so that a
 custom provider can supply the same `show` function that `useToast()` reads. `dismiss()` does
 nothing while no toast is visible.
+
+## Headless GridraField
+
+Import `useGridraField` from `@gridra-ui/headless` for custom markup. The existing
+`GridraField` export keeps the Gridra design and delegates to the same behavior.
+The component documentation includes a live custom-markup example.
+Spread `controlBindings` onto the control, and `labelProps` / `hintProps` / `errorProps` onto the
+label, hint and error elements. The `controlProps` option carries the control's own explicit props;
+the resolved output is named `controlBindings` so the two are not confused.
