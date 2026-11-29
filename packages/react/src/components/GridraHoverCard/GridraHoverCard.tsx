@@ -65,13 +65,6 @@ export function GridraHoverCard({
   width,
   ...props
 }: GridraHoverCardProps) {
-  // childrenが有効なReact要素でない場合は何もレンダリングしない
-  if (!isValidElement(children)) {
-    console.warn("GridraHoverCard: children must be a valid React element.");
-
-    return null;
-  }
-
   const {
     currentOpen,
     portalMounted,
@@ -90,15 +83,23 @@ export function GridraHoverCard({
     placement,
     offset: HOVER_CARD_OFFSET,
   });
-  const anchorProps = getTriggerProps<HTMLElement>({
-    ...children.props,
-    ref: getChildRef<HTMLElement>(children),
-  });
   const portalTheme = useGridraPortalTheme(
     anchorRef,
     undefined,
     currentOpen && !disabled && portalMounted,
   );
+
+  // childrenが有効なReact要素でない場合は何もレンダリングしない
+  if (!isValidElement(children)) {
+    console.warn("GridraHoverCard: children must be a valid React element.");
+
+    return null;
+  }
+
+  const anchorProps = getTriggerProps<HTMLElement>({
+    ...children.props,
+    ref: getChildRef<HTMLElement>(children),
+  });
   const cardClassName = cx(
     "gridra-portal-root",
     portalTheme.className,
