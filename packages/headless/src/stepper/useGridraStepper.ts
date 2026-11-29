@@ -1,9 +1,4 @@
-import {
-  useMemo,
-  useState,
-  type ReactNode,
-  type ButtonHTMLAttributes,
-} from "react";
+import { useState, type ReactNode, type ButtonHTMLAttributes } from "react";
 import { composeHandlers } from "../internal/composeHandlers";
 
 export interface GridraStepperItem {
@@ -29,35 +24,39 @@ export function useGridraStepper({
   disabled = false,
   onStepChange,
 }: UseGridraStepperOptions) {
-  const enabledIds = useMemo(
-    () => items.filter((item) => !item.disabled).map((item) => item.id),
-    [items],
-  );
   const [internalCurrentId, setInternalCurrentId] = useState(
     () => defaultCurrentId ?? "",
   );
   const rawCurrentId = currentIdProp ?? internalCurrentId;
-  const currentId = enabledIds.includes(rawCurrentId)
+  // 現在のstepは有効な手順だけが対象。指定が無効なら先頭の有効な手順へ寄せる。
+  const isRawCurrentEnabled = items.some(
+    (item) => item.id === rawCurrentId && !item.disabled,
+  );
+  const firstEnabledItem = items.find((item) => !item.disabled);
+  const currentId = isRawCurrentEnabled
     ? rawCurrentId
-    : (enabledIds[0] ?? null);
+    : (firstEnabledItem?.id ?? null);
   const currentIndex =
     currentId == null ? -1 : items.findIndex((item) => item.id === currentId);
 
-  const positionOf = (index: number) =>
-    index < 0
-      ? 0
-      : items.length === 1
-        ? 100
-        : (index / (items.length - 1)) * 100;
+  const positionOf = (index: number) => {
+    if (index < 0) return 0;
+    if (items.length === 1) return 100;
+
+    return (index / (items.length - 1)) * 100;
+  };
 
   const progress = positionOf(currentIndex);
+  const hasCurrent = currentIndex >= 0;
   const steps = items.map((item, index) => {
     const locked = Boolean(item.disabled);
-    const completed = currentIndex >= 0 && index < currentIndex && !locked;
+    const isBeforeCurrent = hasCurrent && index < currentIndex;
+    const isAfterCurrent = !hasCurrent || index > currentIndex;
+    const completed = isBeforeCurrent && !locked;
     const current = index === currentIndex;
-    const pending = !locked && (currentIndex < 0 || index > currentIndex);
+    const pending = isAfterCurrent && !locked;
     // pendingは未到達を表す表示状態。明示的に無効化しない限り、先の手順もクリックで選べる。
-    const buttonDisabled = disabled || locked || currentIndex < 0;
+    const buttonDisabled = disabled || locked || !hasCurrent;
 
     // 接続線などの描画用の派生値は、見た目を持つ利用側で組み立てる。
     return {
