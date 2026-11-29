@@ -1,5 +1,6 @@
 import { getGridraProgress } from "@gridra-ui/headless";
 import type { HTMLAttributes } from "react";
+import { cx } from "../../internal/classNames";
 
 export type GridraProgressSize = "sm" | "md" | "lg";
 
@@ -29,15 +30,7 @@ export function GridraProgress({
     label,
   });
 
-  const rootClassName = [
-    "gridra-progress",
-    `gridra-progress--${size}`,
-    `gridra-progress--${tone}`,
-    isIndeterminate ? "gridra-progress--indeterminate" : null,
-    className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const rootClassName = cx("gridra-progress", `gridra-progress--${size}`, `gridra-progress--${tone}`, isIndeterminate && "gridra-progress--indeterminate", className);
 
   return (
     <div className={rootClassName} {...rootProps} {...props}>

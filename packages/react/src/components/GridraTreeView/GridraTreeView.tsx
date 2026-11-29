@@ -1,5 +1,6 @@
 import { useGridraTreeView, type GridraTreeItem } from "@gridra-ui/headless";
 import { useId, type HTMLAttributes, type ReactNode } from "react";
+import { cx } from "../../internal/classNames";
 
 export type { GridraTreeItem } from "@gridra-ui/headless";
 
@@ -51,7 +52,7 @@ export function GridraTreeView({
     return (
       <div
         {...props}
-        className={["gridra-tree-view", className].filter(Boolean).join(" ")}
+        className={cx("gridra-tree-view", className)}
       >
         {emptyState != null ? (
           <div className="gridra-tree-view__empty">{emptyState}</div>
@@ -60,13 +61,7 @@ export function GridraTreeView({
     );
   }
 
-  const rootClassName = [
-    "gridra-tree-view",
-    `gridra-tree-view--${size}`,
-    className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const rootClassName = cx("gridra-tree-view", `gridra-tree-view--${size}`, className);
 
   return (
     <div {...props} className={rootClassName}>
@@ -94,22 +89,12 @@ export function GridraTreeView({
               key={key}
               aria-expanded={hasChildren ? expanded : undefined}
               aria-level={depth + 1}
-              className={[
-                "gridra-tree-view__item",
-                isDisabled ? "gridra-tree-view__item--disabled" : null,
-              ]
-                .filter(Boolean)
-                .join(" ")}
+              className={cx("gridra-tree-view__item", isDisabled && "gridra-tree-view__item--disabled")}
               role="treeitem"
             >
               <div
                 {...getRowProps(item)}
-                className={[
-                  "gridra-tree-view__row",
-                  focused ? "gridra-tree-view__row--focused" : null,
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
+                className={cx("gridra-tree-view__row", focused && "gridra-tree-view__row--focused")}
               >
                 <span
                   className="gridra-tree-view__indent"
@@ -118,12 +103,7 @@ export function GridraTreeView({
                 {hasChildren ? (
                   <span
                     aria-hidden="true"
-                    className={[
-                      "gridra-tree-view__chevron",
-                      expanded ? "gridra-tree-view__chevron--expanded" : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
+                    className={cx("gridra-tree-view__chevron", expanded && "gridra-tree-view__chevron--expanded")}
                   />
                 ) : (
                   <span className="gridra-tree-view__chevron-spacer" />
