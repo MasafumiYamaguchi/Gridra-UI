@@ -30,6 +30,9 @@ export interface GridraSplitPaneProps extends Omit<
   onSizesChange?: (next: number[], previous: number[]) => void;
 }
 
+// pane の並び順ごとの役割名。範囲外は最後の pane と同じ扱いにする。
+const PANE_ROLES = ["primary", "secondary", "tertiary"] as const;
+
 export function GridraSplitPane({
   children,
   className,
@@ -101,12 +104,7 @@ export function GridraSplitPane({
     >
       {Array.from({ length: paneCount }).map((_, paneIndex) => {
         const paneNode = paneNodes[paneIndex] ?? null;
-        const paneClassName =
-          paneIndex === 0
-            ? "gridra-split-pane__pane gridra-split-pane__pane--primary"
-            : paneIndex === 1
-              ? "gridra-split-pane__pane gridra-split-pane__pane--secondary"
-              : "gridra-split-pane__pane gridra-split-pane__pane--tertiary";
+        const paneClassName = `gridra-split-pane__pane gridra-split-pane__pane--${PANE_ROLES[paneIndex] ?? "tertiary"}`;
 
         return (
           <div className={paneClassName} key={`pane-${paneIndex}`}>

@@ -50,6 +50,11 @@ export interface GridraDropdownMenuProps extends Omit<
 
 const MENU_OFFSET = 4;
 
+// 数値はpxへ変換し、未指定と文字列指定はそのまま使う。
+function toCssLength(value: number | string | undefined) {
+  return typeof value === "number" ? `${value}px` : value;
+}
+
 export function GridraDropdownMenu({
   children,
   className,
@@ -124,18 +129,8 @@ export function GridraDropdownMenu({
         ...portalTheme.style,
         ...style,
         // min/max幅は任意値なのでCSS変数でtheme側へ渡し、classの種類を増やさない。
-        "--gridra-dropdown-menu-min-width":
-          minWidth === undefined
-            ? undefined
-            : typeof minWidth === "number"
-              ? `${minWidth}px`
-              : minWidth,
-        "--gridra-dropdown-menu-max-width":
-          maxWidth === undefined
-            ? undefined
-            : typeof maxWidth === "number"
-              ? `${maxWidth}px`
-              : maxWidth,
+        "--gridra-dropdown-menu-min-width": toCssLength(minWidth),
+        "--gridra-dropdown-menu-max-width": toCssLength(maxWidth),
       }) as CSSProperties,
     [portalTheme.style, minWidth, maxWidth, style],
   );
