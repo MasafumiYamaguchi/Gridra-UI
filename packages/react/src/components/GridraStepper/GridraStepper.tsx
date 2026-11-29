@@ -1,5 +1,6 @@
 import { useGridraStepper, type GridraStepperItem } from "@gridra-ui/headless";
 import { useId, type CSSProperties, type HTMLAttributes } from "react";
+import { cx } from "../../internal/classNames";
 
 export type { GridraStepperItem } from "@gridra-ui/headless";
 
@@ -101,16 +102,14 @@ export function GridraStepper({
     currentIndex < 0
       ? text.noCurrentStep
       : text.position(currentIndex + 1, items.length);
-  const rootClassName = [
+  const rootClassName = cx(
     "gridra-stepper",
     `gridra-stepper--${orientation}`,
     `gridra-stepper--${size}`,
     `gridra-stepper--${variant}`,
     disabled && "gridra-stepper--disabled",
     className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
   const rootStyle = {
     ...style,
     "--gridra-stepper-count": Math.max(1, items.length),
@@ -152,20 +151,16 @@ export function GridraStepper({
               pending && "pending",
               locked && "locked",
               buttonDisabled && "disabled",
-            ].filter(Boolean);
-            const itemClassName = [
+            ];
+            const itemClassName = cx(
               "gridra-stepper__item",
-              ...stateClasses.map((state) => `gridra-stepper__item--${state}`),
+              ...stateClasses.map((state) => state && `gridra-stepper__item--${state}`),
               traversed && "gridra-stepper__item--traversed",
-            ]
-              .filter(Boolean)
-              .join(" ");
-            const buttonClassName = [
+            );
+            const buttonClassName = cx(
               "gridra-stepper__button",
-              ...stateClasses.map(
-                (state) => `gridra-stepper__button--${state}`,
-              ),
-            ].join(" ");
+              ...stateClasses.map((state) => state && `gridra-stepper__button--${state}`),
+            );
             const number = String(index + 1).padStart(2, "0");
 
             return (
@@ -222,13 +217,11 @@ export function GridraStepper({
                 {index < items.length - 1 && (
                   <span
                     aria-hidden="true"
-                    className={[
+                    className={cx(
                       "gridra-stepper__connector",
                       `gridra-stepper__connector--${connectorState}`,
                       buttonDisabled && "gridra-stepper__connector--disabled",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
+                    )}
                   />
                 )}
               </li>
