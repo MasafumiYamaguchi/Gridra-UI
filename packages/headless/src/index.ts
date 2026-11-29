@@ -69,3 +69,5 @@ export * from "./forms/getGridraIconButtonProps";
 export * from "./navigation/useGridraBreadcrumb";
 
 export * from "./editors/useGridraInspectorPanel";
+
+export * from "./editors/useGridraPropertiesPanel";

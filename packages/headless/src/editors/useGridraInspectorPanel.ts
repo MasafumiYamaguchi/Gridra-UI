@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { isValidNumber } from "../internal/number";
+import { isNumericString } from "../internal/number";
 
 export interface GridraInspectorPlacement {
   x: number;
@@ -55,7 +55,7 @@ export function useGridraInspectorPanel({
       return;
     }
 
-    if (!isValidNumber(value)) {
+    if (!isNumericString(value)) {
       return;
     }
 
