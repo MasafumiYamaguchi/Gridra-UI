@@ -5,6 +5,54 @@ The former `GridraRoot` and `GridraCanvasArea` exports have been removed.
 
 ## Styles and themes
 
+### Headless Accordion
+
+`GridraAccordion` keeps its existing import, props and CSS classes. Its behavior
+now comes from `useGridraAccordion` in `@gridra-ui/headless`. The hook accepts
+item metadata (`id`, optional `disabled`, plus your own fields), the single or
+multiple mode, controlled/default values and the collapsible setting. It returns
+`items`, `expandedIds`, `isExpanded`, `toggle`, `getTriggerProps` and `getPanelProps`.
+Render native buttons in your own heading elements. Getters supply ARIA
+relationships and keyboard focus handling, compose custom handlers and refs,
+and mark closed panels with `hidden` if you keep them mounted.
+
+The first occurrence of a duplicate id is retained and rendered once. Change
+callbacks use the currently valid open ids as `previous`, excluding removed,
+disabled or duplicate ids. A malformed default value resolves to no open panel.
+
+### Headless Tabs
+
+`GridraTabs` keeps its existing import, props and CSS classes. Its behavior now
+comes from `useGridraTabs` in `@gridra-ui/headless`. The hook accepts item metadata
+(`id`, optional `disabled`, plus your own fields), selection, orientation and
+activation mode. It returns `items`, `selectedId`, `selectedItem`, `select`,
+`getTabListProps`, `getTabProps` and `getPanelProps`.
+Render native buttons for tabs; the hook supplies ARIA relationships and roving
+focus. Pass custom handlers and refs into getters to compose them. Panels can
+be unmounted or kept in the DOM using the returned `hidden` attribute.
+
+The first occurrence of a duplicate id is retained. Selecting a removed or
+disabled id is ignored. Change callbacks use the resolved current selection as
+`previous`, including after an uncontrolled item's removal.
+
+### Headless Canvas
+
+`useGridraCanvas` and its interaction types now live in `@gridra-ui/headless`.
+Imports from `@gridra-ui/react` still re-export the same implementation.
+The controlled state contract and prop getters are unchanged. For a custom
+design, import the hook directly and render your own container, buttons,
+handles and overlay. No theme CSS is required for the hook; its grid placement
+and pointer styles express structural geometry.
+`GridraCanvasOverlay`, `GridraNode` and the decorated handles stay in
+`@gridra-ui/react` and use the existing theme CSS.
+
+```tsx
+import { useGridraCanvas, type GridraCanvasState } from "@gridra-ui/headless";
+import { GridraCanvasOverlay } from "@gridra-ui/react";
+```
+
+### Gridra design CSS
+
 Keep importing `@gridra-ui/theme/base.css` and the palettes you need.
 Components work without a Root. Apply `gridra-theme-*` classes to ordinary DOM
 for scoped colors; your CSS owns page sizing, layout and padding.
@@ -171,3 +219,16 @@ selected connections when focus is outside text-editing controls.
 Pointer cancellation, lost capture, node removal and unmount end transient operations.
 Cancellation stops further edits; already accepted moves remain in caller state.
 Multiple hook instances have isolated containers, even with matching node IDs.
+
+## Headless GridraSelectableGrid
+
+Import `useGridraSelectableGrid` from `@gridra-ui/headless` for custom markup. The existing
+`GridraSelectableGrid` export keeps the Gridra design and delegates to the same behavior.
+The component documentation includes a live custom-markup example.
+
+## Headless GridraPagination
+
+Import `useGridraPagination` from `@gridra-ui/headless` for custom markup. The existing
+`GridraPagination` export keeps the Gridra design and delegates to the same behavior.
+The component documentation includes a live custom-markup example.
+`useGridraPagination` returns state and handlers only, without prop getters. `aria-current`, `aria-label` and `disabled` stay in the markup you render.
