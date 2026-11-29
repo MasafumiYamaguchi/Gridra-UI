@@ -29,8 +29,10 @@ export interface UseGridraPaginationOptions {
   disabled?: boolean;
 }
 
+// 現在ページの左右に常に表示するページ番号の数。
 const DEFAULT_SIBLING_COUNT = 1;
 
+// 先頭・末尾に常に表示するページ番号の数。
 const DEFAULT_BOUNDARY_COUNT = 1;
 
 /** ページ計算と更新規則を共有し、ナビゲーションの描画は利用側が決める。 */
