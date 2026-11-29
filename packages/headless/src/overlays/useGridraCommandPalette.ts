@@ -305,6 +305,11 @@ export function useGridraCommandPalette({
     }
   };
 
+  /**
+   * コマンド項目(button)に展開するpropsを返す。
+   * role は付けない。項目は roving tabIndex でフォーカスを移す native `<button>` であり、
+   * listbox / option 構成(aria-activedescendant)ではないため、button のロールのままにしている。
+   */
   const getItemProps = (
     id: string,
     props: ButtonHTMLAttributes<HTMLButtonElement> & {
