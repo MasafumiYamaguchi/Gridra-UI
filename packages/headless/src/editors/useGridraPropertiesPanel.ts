@@ -86,11 +86,10 @@ export function useGridraPropertiesPanel({
   const getFieldValue = (field: GridraPropertyFieldSchema) => {
     const current = value?.[field.id];
 
-    return field.kind === "number"
-      ? getNumberFieldValue(field)
-      : field.kind === "toggle"
-        ? Boolean(current)
-        : String(current ?? "");
+    if (field.kind === "number") return getNumberFieldValue(field);
+    if (field.kind === "toggle") return Boolean(current);
+
+    return String(current ?? "");
   };
 
   return {
