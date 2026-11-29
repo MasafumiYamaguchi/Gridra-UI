@@ -1,9 +1,6 @@
+import { useGridraRadio } from "@gridra-ui/headless";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames";
-import {
-  resolveAriaInvalid,
-  useControlDescriptionIds,
-} from "@gridra-ui/headless";
 
 export type GridraRadioSize = "sm" | "md" | "lg";
 
@@ -26,11 +23,12 @@ export function GridraRadio({
   size = "md",
   ...props
 }: GridraRadioProps) {
-  // inputと説明文をARIAで結び付けるため、衝突しないidの組を用意する。
-  const { controlId, descriptionId } = useControlDescriptionIds(
-    props.id,
-    Boolean(description),
-  );
+  // id/descriptionId/aria-invalidの解決はuseGridraRadioに任せ、Radio本体はlabel構造と見た目に集中する。
+  const { descriptionId, inputProps } = useGridraRadio({
+    inputProps: { ...props, "aria-invalid": ariaInvalid },
+    hasDescription: Boolean(description),
+    invalid,
+  });
   const radioClassName = cx(
     "gridra-radio",
     `gridra-radio--${size}`,
@@ -38,17 +36,9 @@ export function GridraRadio({
     className,
   );
 
-  // 明示されたaria-invalidを優先しつつ、invalid propもアクセシビリティ属性へ反映する。
   return (
     <label className={radioClassName}>
-      <input
-        aria-describedby={descriptionId}
-        aria-invalid={resolveAriaInvalid(ariaInvalid, invalid)}
-        className="gridra-radio__input"
-        id={controlId}
-        type="radio"
-        {...props}
-      />
+      <input className="gridra-radio__input" {...inputProps} />
       <span className="gridra-radio__mark" aria-hidden="true" />
       {label || description ? (
         <span className="gridra-radio__content">
