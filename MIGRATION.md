@@ -380,3 +380,12 @@ Render the backdrop with `getBackdropProps()`. `useGridraCommandPalette` does no
 `getDialogProps()` and `getInputProps()` attach the refs and handlers, and the query is changed
 through `getInputProps()` or the controlled `query` option. `setOpen` is still returned for
 opening the palette from custom markup.
+
+## Headless GridraToast
+
+Import `useGridraToastQueue` from `@gridra-ui/headless` for custom markup. The existing
+`GridraToast` export keeps the Gridra design and delegates to the same behavior.
+The component documentation includes a live custom-markup example.
+`useToast` and `GridraToastContext` are also exported from `@gridra-ui/headless` so that a
+custom provider can supply the same `show` function that `useToast()` reads. `dismiss()` does
+nothing while no toast is visible.
