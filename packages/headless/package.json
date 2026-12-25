@@ -1,6 +1,6 @@
 {
   "name": "@gridra-ui/headless",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Unstyled React interaction hooks and accessibility bindings for Gridra UI.",
   "license": "MIT",
   "repository": {
@@ -36,6 +36,6 @@
     "react": ">=18.2.0"
   },
   "dependencies": {
-    "@gridra-ui/core": "0.3.0"
+    "@gridra-ui/core": "0.3.1"
   }
 }
