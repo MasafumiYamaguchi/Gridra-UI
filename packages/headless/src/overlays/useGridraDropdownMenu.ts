@@ -116,6 +116,7 @@ export function useGridraDropdownMenu({
 
   useMenuDismiss({
     open: currentOpen,
+    disabled,
     closeOnEscape,
     closeOnOutsidePointerDown,
     menuRef,

@@ -17,6 +17,7 @@ import { useControllableValue } from "../useControllableValue.js";
 import { trapTabFocus } from "../internal/focus.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
+import { useEscapeLayer } from "../internal/useEscapeLayer.js";
 import { clampIndex } from "@gridra-ui/core";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
@@ -212,32 +213,12 @@ export function useGridraCommandPalette({
     }
   };
 
-  useEffect(() => {
-    if (!currentOpen) {
-      return;
-    }
-
-    const handleEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" && closeOnEscape) {
-        event.preventDefault();
-        close();
-      }
-    };
-
-    document.addEventListener("keydown", handleEscape);
-
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-    };
-    // handleEscapeが呼ぶcloseは、isQueryControlledとsetCurrentOpen / setCurrentQueryで振る舞いが決まる。
-    // controlledへの切り替えなどでこれらが変わった時に古いcloseを呼び続けないよう、依存に入れてlistenerを登録し直す。
-  }, [
+  useEscapeLayer({
+    open: currentOpen,
     closeOnEscape,
-    currentOpen,
-    isQueryControlled,
-    setCurrentOpen,
-    setCurrentQuery,
-  ]);
+    modal: true,
+    onEscape: close,
+  });
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setCurrentQuery(event.target.value);

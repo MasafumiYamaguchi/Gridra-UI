@@ -83,6 +83,7 @@ export function useGridraContextMenu({
 
   useMenuDismiss({
     open: currentOpen,
+    disabled,
     closeOnEscape,
     closeOnOutsidePointerDown,
     menuRef,

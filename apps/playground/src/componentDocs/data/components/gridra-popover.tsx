@@ -72,7 +72,7 @@ export const popoverDoc: ComponentDoc = {
       name: "closeOnEscape",
       type: "boolean",
       default: "true",
-      description: "Whether pressing Escape closes the popover.",
+      description: "Whether Escape closes the popover while it is the front overlay. When false, Escape passes to the overlay behind it.",
     },
     {
       name: "closeOnOutsidePointerDown",

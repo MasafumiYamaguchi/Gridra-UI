@@ -39,6 +39,7 @@ export function normalizePaneSizes(
   maxSize: number,
 ): number[] {
   // 不足分を均等値で補い、入力値の比率を保ちながら合計100%へ変換する。
+  // minとmaxは合計100%と両立する限り守り、両立しない場合は合計を優先して均等に分ける。
   const base = values.slice(0, paneCount);
   while (base.length < paneCount) {
     base.push(100 / paneCount);
@@ -48,21 +49,37 @@ export function normalizePaneSizes(
       (sum, value) => sum + (Number.isFinite(value) ? value : 0),
       0,
     ) || 1;
-  let normalized = base.map(
-    (value) => ((Number.isFinite(value) ? value : 0) / total) * 100,
+  // 均等割りの値を範囲に含めておくと、両立しない制約でも必ず合計100%の解が残る。
+  const constraints = normalizeSizeConstraints(minSize, maxSize);
+  const min = Math.min(constraints.min, 100 / paneCount);
+  const max = Math.max(constraints.max, 100 / paneCount);
+  const clamped = base.map((value) =>
+    clampNumber(((Number.isFinite(value) ? value : 0) / total) * 100, min, max),
   );
-  normalized = normalized.map((value) => clampSize(value, minSize, maxSize));
-  const normalizedTotal =
-    normalized.reduce((sum, value) => sum + value, 0) || 1;
-  normalized = normalized.map((value) => (value / normalizedTotal) * 100);
-  // 丸め誤差は最後のpaneへ戻し、CSS上の合計を常に100%にする。
-  const rounded = normalized.map((value) => Number(value.toFixed(4)));
+
+  // 全体を割り直すと制約が再び破れるため、過不足は各paneに残る余裕の割合で配分する。
+  const gap = 100 - clamped.reduce((sum, value) => sum + value, 0);
+  const rooms = clamped.map((value) => (gap > 0 ? max - value : value - min));
+  const totalRoom = rooms.reduce((sum, room) => sum + room, 0) || 1;
+  const rounded = clamped.map((value, index) =>
+    Number((value + (gap * rooms[index]) / totalRoom).toFixed(4)),
+  );
+
+  // 丸め誤差は制約を破らないpaneへ、なるべく後ろから戻し、CSS上の合計を常に100%にする。
   const diff = Number(
     (100 - rounded.reduce((sum, value) => sum + value, 0)).toFixed(4),
   );
-  rounded[rounded.length - 1] = Number(
-    (rounded[rounded.length - 1] + diff).toFixed(4),
-  );
+  if (diff !== 0) {
+    const adjusted = rounded.map((value) => Number((value + diff).toFixed(4)));
+    let target = rounded.length - 1;
+    for (let index = target; index >= 0; index -= 1) {
+      if (adjusted[index] >= min && adjusted[index] <= max) {
+        target = index;
+        break;
+      }
+    }
+    rounded[target] = adjusted[target];
+  }
 
   return rounded;
 }

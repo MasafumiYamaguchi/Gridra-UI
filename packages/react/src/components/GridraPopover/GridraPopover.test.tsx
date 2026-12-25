@@ -110,7 +110,7 @@ describe("GridraPopover", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
-    expect(removeSpy).toHaveBeenCalledWith("keydown", keydownCall![1], undefined);
+    expect(removeSpy).toHaveBeenCalledWith("keydown", keydownCall![1]);
     expect(removeSpy).toHaveBeenCalledWith("pointerdown", pointerdownCall![1], true);
   });
 

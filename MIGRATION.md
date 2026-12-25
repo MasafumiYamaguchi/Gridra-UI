@@ -6,10 +6,11 @@ No exports, props or theme CSS selectors were removed from `@gridra-ui/react`,
 `@gridra-ui/core` or `@gridra-ui/theme`. Update the packages together; `react` now
 depends on the new `@gridra-ui/headless` package, which npm installs for you.
 
-One behavior changed: enabled pending steps in `GridraStepper` can now be
-clicked to move forward. In 0.2.0 they were inactive and only completed steps
-could be selected. To keep the previous rule, control `currentId` and ignore
-forward requests:
+### Stepper navigation
+
+Enabled pending steps in `GridraStepper` can now be clicked to move forward.
+In 0.2.0 they were inactive and only completed steps could be selected. To keep
+the previous rule, control `currentId` and ignore forward requests:
 
 ```tsx
 <GridraStepper
@@ -25,6 +26,18 @@ forward requests:
 Pending steps are still announced as available with this approach. Set
 `disabled: true` on an item to lock it and announce it as unavailable.
 See [Stepper designs](#stepper-designs) for the complete behavior.
+
+### Overlay and split pane fixes
+
+- Escape closes only the front overlay. Previously, one press also closed the
+  `GridraDialog` behind an open popover, menu, hover card, command palette or
+  nested dialog. A front dialog with `closeOnEscape={false}` keeps the overlays
+  behind it open; other overlays with that setting pass Escape to the next one.
+- `GridraDialog` moves focus inside when it is open from the first render.
+- Three-pane `GridraSplitPane` sizes stay within `minSize` and `maxSize`. If the
+  limits cannot add up to 100%, for example `minSize={40}`, the panes are split evenly.
+
+### Headless package
 
 The "Headless" sections below describe the new hooks. They are optional: the
 styled components keep their existing imports.

@@ -14,6 +14,7 @@ import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
 import { FOCUSABLE_SELECTOR, trapTabFocus } from "../internal/focus.js";
+import { useEscapeLayer } from "../internal/useEscapeLayer.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export interface UseGridraDialogOptions {
@@ -77,15 +78,8 @@ export function useGridraDialog({
       return;
     }
 
+    // dialogの描画後はautoFocusなどでfocusが移っていることがあるため、描画を待たずに記録する。
     previousFocusRef.current = document.activeElement as HTMLElement | null;
-
-    // initialFocusRefを優先し、なければdialog内の最初の操作可能要素、それもなければdialog自体へfocusを移す。
-    const dialog = dialogRef.current;
-    const initialFocusTarget =
-      initialFocusRef?.current ??
-      dialog?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ??
-      dialog;
-    initialFocusTarget?.focus();
 
     return () => {
       // 閉じた後は開く前のfocus、なければtriggerへ戻して操作の文脈を保つ。
@@ -98,7 +92,29 @@ export function useGridraDialog({
 
       previousFocusRef.current = null;
     };
-  }, [currentOpen, initialFocusRef]);
+  }, [currentOpen]);
+
+  useEffect(() => {
+    // 最初から開いている場合、初回のeffectではdialogがまだ描画されていない。
+    if (!currentOpen || !portalMounted) {
+      return;
+    }
+
+    // initialFocusRefを優先し、なければdialog内の最初の操作可能要素、それもなければdialog自体へfocusを移す。
+    const dialog = dialogRef.current;
+    const initialFocusTarget =
+      initialFocusRef?.current ??
+      dialog?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ??
+      dialog;
+    initialFocusTarget?.focus();
+  }, [currentOpen, initialFocusRef, portalMounted]);
+
+  useEscapeLayer({
+    open: currentOpen,
+    closeOnEscape,
+    modal: true,
+    onEscape: close,
+  });
 
   useEffect(() => {
     if (!currentOpen) {
@@ -106,13 +122,6 @@ export function useGridraDialog({
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && closeOnEscape) {
-        event.preventDefault();
-        setCurrentOpen(false);
-
-        return;
-      }
-
       // Tabはdialog内で循環させ、背後のページへfocusが抜けないようにする。
       const dialog = dialogRef.current;
       if (dialog) {
@@ -125,7 +134,7 @@ export function useGridraDialog({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [currentOpen, closeOnEscape, setCurrentOpen]);
+  }, [currentOpen]);
 
   const handleBackdropPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (!closeOnBackdropPointerDown) {
