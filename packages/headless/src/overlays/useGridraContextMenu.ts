@@ -1,7 +1,6 @@
 import {
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
@@ -14,6 +13,7 @@ import { clampNumber } from "@gridra-ui/core";
 import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
+import { useClientLayoutEffect } from "../internal/useClientLayoutEffect.js";
 import { useMenuDismiss, useMenuNavigation } from "../internal/useMenuNavigation.js";
 import type { GridraDropdownMenuItem } from "../menu/menuItems.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
@@ -90,7 +90,7 @@ export function useGridraContextMenu({
     close,
   });
 
-  useLayoutEffect(() => {
+  useClientLayoutEffect(() => {
     if (!currentOpen) {
       return;
     }
