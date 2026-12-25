@@ -31,7 +31,7 @@ function handleDocumentKeyDown(event: KeyboardEvent) {
 export interface UseEscapeLayerOptions {
   open: boolean;
   closeOnEscape: boolean;
-  /** open中でも表示されない場合はtrue。重なり順の判定から外す。 */
+  /** open中でも表示されない場合はtrue。閉じている時と同じく、重なり順に加えない。 */
   disabled?: boolean;
   /**
    * 背後の操作を遮るoverlayかどうか。
@@ -41,7 +41,7 @@ export interface UseEscapeLayerOptions {
   onEscape: () => void;
 }
 
-/** 開いている間だけ重なり順に加わり、最前面にある時だけ `onEscape` を呼ぶ。 */
+/** 表示されている間だけ重なり順に加わり、最前面にある時だけ `onEscape` を呼ぶ。 */
 export function useEscapeLayer({
   open,
   closeOnEscape,
@@ -50,13 +50,17 @@ export function useEscapeLayer({
   onEscape,
 }: UseEscapeLayerOptions) {
   // 設定の変更で重なり順が入れ替わらないよう、登録し直さずに最新の値をrefで参照する。
-  const latestRef = useRef({ closeOnEscape, disabled, modal, onEscape });
-  latestRef.current = { closeOnEscape, disabled, modal, onEscape };
+  const latestRef = useRef({ closeOnEscape, modal, onEscape });
+  latestRef.current = { closeOnEscape, modal, onEscape };
+
+  // disabledの解除で再び表示されると、Portalはbodyの末尾へ追加され最前面に描画される。
+  // 見た目とEscapeの順序がずれないよう、disabledの間は閉じたものとして順番を取り直す。
+  const visible = open && !disabled;
 
   // effectは子が先に実行されるため、親子が同時に開くと登録順では親が前面になってしまう。
-  // renderは親が先なので、開いた時のrenderで順番を決める。
+  // renderは親が先なので、表示する時のrenderで順番を決める。
   const orderRef = useRef(0);
-  if (!open) {
+  if (!visible) {
     orderRef.current = 0;
   } else if (orderRef.current === 0) {
     lastOrder += 1;
@@ -64,7 +68,7 @@ export function useEscapeLayer({
   }
 
   useEffect(() => {
-    if (!open) {
+    if (!visible) {
       return;
     }
 
@@ -73,7 +77,7 @@ export function useEscapeLayer({
       isSkipped: () => {
         const latest = latestRef.current;
 
-        return latest.disabled || (!latest.closeOnEscape && !latest.modal);
+        return !latest.closeOnEscape && !latest.modal;
       },
       handleEscape: (event) => {
         if (latestRef.current.closeOnEscape) {
@@ -94,5 +98,5 @@ export function useEscapeLayer({
         document.removeEventListener("keydown", handleDocumentKeyDown);
       }
     };
-  }, [open]);
+  }, [visible]);
 }

@@ -8,17 +8,19 @@ afterEach(cleanup);
 function Layer({
   children,
   closeOnEscape = true,
+  disabled,
   modal,
   onEscape,
   open = true,
 }: {
   children?: ReactNode;
   closeOnEscape?: boolean;
+  disabled?: boolean;
   modal?: boolean;
   onEscape: () => void;
   open?: boolean;
 }) {
-  useEscapeLayer({ open, closeOnEscape, modal, onEscape });
+  useEscapeLayer({ open, closeOnEscape, disabled, modal, onEscape });
 
   return <>{children}</>;
 }
@@ -69,6 +71,28 @@ it("keeps the stacking order and uses the latest options after a rerender", () =
   expect(latestFront).toHaveBeenCalledOnce();
   expect(front).not.toHaveBeenCalled();
   expect(back).not.toHaveBeenCalled();
+});
+
+it("moves a layer to the front when it is shown again after being disabled", () => {
+  const toggled = vi.fn();
+  const other = vi.fn();
+  const view = (disabled: boolean) => (
+    <>
+      <Layer disabled={disabled} onEscape={toggled} />
+      <Layer onEscape={other} />
+    </>
+  );
+  const { rerender } = render(view(false));
+
+  rerender(view(true));
+  pressEscape();
+  expect(other).toHaveBeenCalledOnce();
+  expect(toggled).not.toHaveBeenCalled();
+
+  rerender(view(false));
+  pressEscape();
+  expect(toggled).toHaveBeenCalledOnce();
+  expect(other).toHaveBeenCalledOnce();
 });
 
 it("removes the document listener once every layer has closed", () => {

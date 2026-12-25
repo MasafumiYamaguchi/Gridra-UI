@@ -2494,9 +2494,25 @@
   box-shadow: var(--gridra-shadow-selected);
 }
 
+/*
+ * bodyへPortalするoverlayの重なり順。
+ * 種類ごとに値を変えると、Dialog内から開いたPopoverなどが背景の下に隠れる。
+ * 値をそろえると、開いた順にbodyの末尾へ加わるDOM順で重なり、後から開いたものが前面になる。
+ * Escapeで閉じる順序（useEscapeLayer）も開いた順なので、個別のz-indexは指定しない。
+ * Toastだけは常に最前面へ出すため、.gridra-toast__viewportでより大きい値を使う。
+ */
+.gridra-popover,
+.gridra-hover-card,
+.gridra-tooltip,
+.gridra-dropdown-menu,
+.gridra-context-menu,
+.gridra-dialog__backdrop,
+.gridra-command-palette__backdrop {
+  z-index: 100;
+}
+
 .gridra-popover {
   position: fixed;
-  z-index: 20;
   max-width: var(--gridra-popover-max-width, 320px);
   border: 1px solid var(--gridra-color-border);
   background: var(--gridra-color-surface-raised);
@@ -2526,7 +2542,6 @@
 .gridra-dialog__backdrop {
   position: fixed;
   inset: 0;
-  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2654,7 +2669,6 @@
 
 .gridra-dropdown-menu {
   position: fixed;
-  z-index: 50;
   min-width: var(--gridra-dropdown-menu-min-width, 140px);
   max-width: var(--gridra-dropdown-menu-max-width, 320px);
   border: 1px solid var(--gridra-color-border);
@@ -2851,14 +2865,9 @@
   line-height: 1.45;
 }
 
-.gridra-context-menu {
-  z-index: 100;
-}
-
 .gridra-command-palette__backdrop {
   position: fixed;
   inset: 0;
-  z-index: 100;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -3051,7 +3060,6 @@
 
 .gridra-hover-card {
   position: fixed;
-  z-index: 20;
   width: var(--gridra-hover-card-width, auto);
   min-width: var(--gridra-hover-card-min-width, 0);
   max-width: var(--gridra-hover-card-max-width, 320px);
@@ -4251,7 +4259,6 @@
 
 .gridra-tooltip {
   position: fixed;
-  z-index: 10;
   max-width: var(--gridra-tooltip-max-width, 240px);
   border: 1px solid var(--gridra-color-border);
   background: var(--gridra-color-surface-raised);
