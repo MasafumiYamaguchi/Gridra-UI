@@ -1,14 +1,13 @@
 import {
-  useEffect,
   useId,
   useMemo,
   useRef,
-  useState,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
   type KeyboardEvent,
   type Ref,
 } from "react";
+import { useStateWithReset } from "../internal/useStateWithReset.js";
 import { wrapIndex } from "@gridra-ui/core";
 import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
@@ -69,12 +68,9 @@ export function useGridraTabs<TItem extends GridraTabsItem>({
   );
 
   const currentId = resolve(rawSelectedId);
-  const [focusedId, setFocusedId] = useState(currentId);
+  // 選択が外から変わった時も、Tabキーで入る位置を選択中のタブにそろえる。
+  const [focusedId, setFocusedId] = useStateWithReset(currentId, currentId);
   const tabRefs = useRef(new Map<string, HTMLButtonElement>());
-
-  useEffect(() => {
-    setFocusedId(currentId);
-  }, [currentId]);
 
   const currentFocusId = enabledIds.includes(focusedId) ? focusedId : currentId;
 

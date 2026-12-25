@@ -1,11 +1,10 @@
 import {
-  useEffect,
   useId,
   useRef,
-  useState,
   type HTMLAttributes,
   type KeyboardEventHandler,
 } from "react";
+import { useStateWithReset } from "../internal/useStateWithReset.js";
 import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { clampNumber, resolveCssLengthToPx } from "@gridra-ui/core";
@@ -53,17 +52,14 @@ export function useGridraSidebar({
     defaultOpen,
     onOpenChange,
   );
-  const [resizedWidth, setResizedWidth] = useState(() =>
+  // 外部からwidthが変わった場合は、次のリサイズ開始値も同期する。
+  const [resizedWidth, setResizedWidth] = useStateWithReset(
     resolveCssLengthToPx(width, DEFAULT_SIDEBAR_OPEN_WIDTH),
+    width,
   );
   // ドラッグ開始時のポインター位置と幅を固定し、移動差分から次の幅を求める。
   const dragStartXRef = useRef<number | null>(null);
   const dragStartWidthRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    // 外部からwidthが変わった場合は、次のリサイズ開始値も同期する。
-    setResizedWidth(resolveCssLengthToPx(width, DEFAULT_SIDEBAR_OPEN_WIDTH));
-  }, [width]);
 
   const updateWidthFromClientX = (clientX: number) => {
     // ドラッグ開始情報が揃っていないmoveイベントでは幅を変更しない。

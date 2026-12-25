@@ -49,6 +49,18 @@ CSS needed to express geometry or make a pointer operation work is structural; c
 Keep existing component APIs and CSS contracts while moving behavior. Track unmigrated components explicitly in `COMPONENT_ROADMAP.md`; adding the package alone does not make every existing component headless.
 Put headless tests beside their implementation in `packages/headless/src`. Verify caller-owned DOM without theme CSS as well as the existing styled integration tests.
 
+## Effects
+
+Use an effect only to synchronize with something outside React: DOM focus, document or window listeners, observers and timers. Component hooks should call a shared hook from `packages/headless/src/internal` instead of writing their own effect.
+
+- `usePortalMounted`: whether an overlay may render into `document.body`. It stays `false` for the first commit so that nested overlays open from the start are drawn in the right order.
+- `useModalFocus`: initial focus and focus restoration for modals. Pass whether the DOM is rendered, not only `open`.
+- `useOverlayLayer`: stacking order, Escape, outside press and Tab for every overlay.
+- `useFloatingPosition` / `useFloatingUpdates`: measuring and repositioning.
+- `useTimer`: a delay that is cleared on unmount.
+
+Do not copy props or derived values into state with an effect; it renders the stale value once. Calculate the value during render, or use `useStateWithReset` when user input must survive until a key changes.
+
 ## Canvas state contract
 
 `useGridraCanvas` is controlled-only: `state` and `onStateChange(next, previous)`.

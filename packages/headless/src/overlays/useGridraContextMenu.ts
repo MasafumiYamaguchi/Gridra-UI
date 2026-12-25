@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useId,
   useRef,
   useState,
@@ -13,9 +12,10 @@ import { clampNumber } from "@gridra-ui/core";
 import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
-import { useClientLayoutEffect } from "../internal/useClientLayoutEffect.js";
 import { useMenuNavigation } from "../internal/useMenuNavigation.js";
+import { useFloatingUpdates } from "../internal/useFloatingUpdates.js";
 import { useOverlayLayer } from "../internal/useOverlayLayer.js";
+import { usePortalMounted } from "../internal/usePortalMounted.js";
 import type { GridraDropdownMenuItem } from "../menu/menuItems.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
@@ -45,20 +45,19 @@ export function useGridraContextMenu({
 }: UseGridraContextMenuOptions) {
   const targetRef = useRef<HTMLElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const pointerCoordsRef = useRef({ top: 0, left: 0 });
   const [currentOpen, setCurrentOpen] = useControllableValue(
     open,
     defaultOpen,
     onOpenChange,
   );
+  // 開いたまま別の場所を右クリックした時も位置を計算し直せるよう、起点はstateで持つ。
+  const [origin, setOrigin] = useState({ top: 0, left: 0 });
   const [coords, setCoords] = useState({ top: -9999, left: -9999 });
-  const [portalMounted, setPortalMounted] = useState(false);
+  const portalMounted = usePortalMounted();
   const menuId = useId();
 
-  // document.bodyへPortalするため、クライアントでmountされた後だけmenuを出す。
-  useEffect(() => {
-    setPortalMounted(true);
-  }, []);
+  // menuのDOMが実際に描画されている間だけ、focusの移動と位置の計測を行う。
+  const visible = currentOpen && !disabled && portalMounted;
 
   // Context menuを閉じた後はtriggerへfocusを戻し、キーボード操作の復帰先を失わないようにする。
   const close = () => {
@@ -75,7 +74,7 @@ export function useGridraContextMenu({
     getItemProps,
   } = useMenuNavigation({
     items,
-    open: currentOpen,
+    open: visible,
     disabled,
     onAction,
     closeOnAction,
@@ -92,63 +91,36 @@ export function useGridraContextMenu({
     close,
   });
 
-  useClientLayoutEffect(() => {
-    if (!currentOpen) {
+  useFloatingUpdates(visible, menuRef, () => {
+    const menu = menuRef.current;
+    if (!menu) {
       return;
     }
 
-    const updatePosition = () => {
-      const menu = menuRef.current;
-      if (!menu) {
-        return;
-      }
+    const menuRect = menu.getBoundingClientRect();
+    // 右クリック位置を起点にしつつ、menu全体がviewport内に残るように座標を丸める。
+    const left = clampNumber(
+      origin.left,
+      0,
+      Math.max(0, window.innerWidth - menuRect.width),
+    );
+    const top = clampNumber(
+      origin.top,
+      0,
+      Math.max(0, window.innerHeight - menuRect.height),
+    );
 
-      const menuRect = menu.getBoundingClientRect();
-      const rawTop = pointerCoordsRef.current.top;
-      const rawLeft = pointerCoordsRef.current.left;
-
-      // 右クリック位置を起点にしつつ、menu全体がviewport内に残るように座標を丸める。
-      const nextLeft = clampNumber(
-        rawLeft,
-        0,
-        Math.max(0, window.innerWidth - menuRect.width),
-      );
-      const nextTop = clampNumber(
-        rawTop,
-        0,
-        Math.max(0, window.innerHeight - menuRect.height),
-      );
-
-      setCoords((previous) =>
-        previous.top === nextTop && previous.left === nextLeft
-          ? previous
-          : { top: nextTop, left: nextLeft },
-      );
-    };
-
-    updatePosition();
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? undefined
-        : new ResizeObserver(updatePosition);
-    if (menuRef.current) observer?.observe(menuRef.current);
-
-    window.addEventListener("resize", updatePosition);
-    window.addEventListener("scroll", updatePosition, true);
-
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", updatePosition);
-      window.removeEventListener("scroll", updatePosition, true);
-    };
-  }, [currentOpen, items]);
+    setCoords((previous) =>
+      previous.top === top && previous.left === left ? previous : { top, left },
+    );
+  });
 
   const openAt = (clientX: number, clientY: number) => {
     if (disabled) {
       return;
     }
 
-    pointerCoordsRef.current = { top: clientY, left: clientX };
+    setOrigin({ top: clientY, left: clientX });
     setActiveIndex(0);
     setCurrentOpen(true);
   };

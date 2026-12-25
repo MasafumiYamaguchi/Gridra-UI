@@ -1,9 +1,7 @@
 import {
-  useEffect,
   useId,
   useMemo,
   useRef,
-  useState,
   type ChangeEvent,
   type HTMLAttributes,
   type InputHTMLAttributes,
@@ -16,7 +14,10 @@ import {
 import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
+import { useModalFocus } from "../internal/useModalFocus.js";
 import { useOverlayLayer } from "../internal/useOverlayLayer.js";
+import { usePortalMounted } from "../internal/usePortalMounted.js";
+import { useStateWithReset } from "../internal/useStateWithReset.js";
 import { clampIndex } from "@gridra-ui/core";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
@@ -115,16 +116,14 @@ export function useGridraCommandPalette({
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Map<string, HTMLElement>>(new Map());
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [portalMounted, setPortalMounted] = useState(false);
+  // 開き直した時と検索条件が変わった時は、先頭の候補から選び直す。
+  const [activeIndex, setActiveIndex] = useStateWithReset(
+    0,
+    currentOpen ? `open:${currentQuery}` : "closed",
+  );
+  const portalMounted = usePortalMounted();
   const titleId = useId();
   const inputId = useId();
-
-  // document.bodyへPortalするため、SSR/初回renderでは描画先を参照しない。
-  useEffect(() => {
-    setPortalMounted(true);
-  }, []);
 
   const commandItems = useMemo(() => items.filter(isCommand), [items]);
 
@@ -180,30 +179,11 @@ export function useGridraCommandPalette({
     el?.focus();
   };
 
-  useEffect(() => {
-    if (!currentOpen) {
-      return;
-    }
-
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
-    setActiveIndex(0);
-
-    inputRef.current?.focus();
-
-    // Modalを閉じたあと、操作開始前のfocus位置へ戻してキーボード操作の文脈を保つ。
-    return () => {
-      const prev = previousFocusRef.current;
-      if (prev && typeof prev.focus === "function") {
-        prev.focus();
-      }
-
-      previousFocusRef.current = null;
-    };
-  }, [currentOpen]);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [currentQuery]);
+  useModalFocus({
+    visible: currentOpen && portalMounted,
+    contentRef: dialogRef,
+    initialFocusRef: inputRef,
+  });
 
   const handleBackdropPointerDown = (event: React.PointerEvent) => {
     // dialog内のクリックでは閉じず、backdrop自体を押した時だけ閉じる。

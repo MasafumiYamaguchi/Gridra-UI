@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useTimer } from "../internal/useTimer.js";
 
 export interface GridraToastOptions {
   duration?: number;
@@ -54,26 +55,12 @@ export function useGridraToastQueue({
 }: { exitDuration?: number } = {}) {
   const [currentToast, setCurrentToast] = useState<QueuedToast | null>(null);
   const [exiting, setExiting] = useState(false);
-  // 待機キューとタイマーは再描画の対象ではないためrefで保持する。
+  const displayTimer = useTimer();
+  const exitTimer = useTimer();
+  // 待機キューは再描画の対象ではないためrefで保持する。
   const queueRef = useRef<QueuedToast[]>([]);
-  const timerRef = useRef<number | null>(null);
-  const exitTimerRef = useRef<number | null>(null);
   // show内から最新の表示有無を同期的に判定するため、stateと同じ値をrefにも持つ。
   const currentRef = useRef<QueuedToast | null>(null);
-
-  const clearTimer = useCallback(() => {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-  }, []);
-
-  const clearExitTimer = useCallback(() => {
-    if (exitTimerRef.current !== null) {
-      clearTimeout(exitTimerRef.current);
-      exitTimerRef.current = null;
-    }
-  }, []);
 
   const showNextToast = useCallback(() => {
     // 先頭を次の表示対象にし、残りだけを待機キューへ戻す。
@@ -87,35 +74,20 @@ export function useGridraToastQueue({
 
   const beginExit = useCallback(() => {
     // 表示タイマーを止め、終了アニメーション完了後に次のToastへ進む。
-    clearTimer();
-    clearExitTimer();
+    displayTimer.clear();
     setExiting(true);
-    exitTimerRef.current = window.setTimeout(() => {
-      exitTimerRef.current = null;
-      showNextToast();
-    }, exitDuration);
-  }, [clearExitTimer, clearTimer, showNextToast, exitDuration]);
+    exitTimer.start(showNextToast, exitDuration);
+  }, [displayTimer, exitTimer, showNextToast, exitDuration]);
 
   useEffect(() => {
-    currentRef.current = currentToast;
     if (!currentToast) {
       return;
     }
 
-    timerRef.current = window.setTimeout(() => {
-      beginExit();
-    }, currentToast.options.duration);
+    displayTimer.start(beginExit, currentToast.options.duration);
 
-    return clearTimer;
-  }, [currentToast, beginExit, clearTimer]);
-
-  useEffect(() => {
-    // Provider破棄後にタイマーがstateを更新しないよう、両方を必ず解除する。
-    return () => {
-      clearTimer();
-      clearExitTimer();
-    };
-  }, [clearExitTimer, clearTimer]);
+    return displayTimer.clear;
+  }, [currentToast, beginExit, displayTimer]);
 
   const show = useCallback(
     (message: ReactNode, options?: GridraToastOptions) => {

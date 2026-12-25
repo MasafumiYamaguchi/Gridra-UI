@@ -1,13 +1,11 @@
 /* ポップアップの実寸とアンカー位置を測り、表示方向と座標を管理するヘルパー。 */
-import { useEffect, useState, type RefObject } from "react";
-import { useClientLayoutEffect } from "./useClientLayoutEffect.js";
+import { useState, type RefObject } from "react";
 import {
-  computeFloatingPosition,
-  isOutOfViewport,
-  oppositePlacement,
+  resolveFloatingPosition,
   type Placement,
   type PositionCoords,
 } from "./floating.js";
+import { useFloatingUpdates } from "./useFloatingUpdates.js";
 
 export interface UseFloatingPositionOptions<TPlacement extends Placement> {
   open: boolean;
@@ -26,7 +24,7 @@ export interface UseFloatingPositionResult<TPlacement extends Placement> {
 
 const HIDDEN_COORDS: PositionCoords = { top: -9999, left: -9999 };
 
-/** 表示中は描画・リサイズ・スクロールに合わせて座標を更新し、画面外なら反対方向の配置を試す。 */
+/** 表示中は座標を更新し続け、画面に収まらない時は配置方向の変更とずらしで収める。 */
 export function useFloatingPosition<TPlacement extends Placement>({
   alignment = "center",
   anchorRef,
@@ -36,69 +34,43 @@ export function useFloatingPosition<TPlacement extends Placement>({
   open,
   placement,
 }: UseFloatingPositionOptions<TPlacement>): UseFloatingPositionResult<TPlacement> {
-  const [resolvedPlacement, setResolvedPlacement] =
-    useState<TPlacement>(placement);
-  const [coords, setCoords] = useState(HIDDEN_COORDS);
+  const [measured, setMeasured] = useState({
+    requested: placement,
+    resolved: placement,
+    coords: HIDDEN_COORDS,
+  });
 
-  useEffect(() => {
-    setResolvedPlacement(placement);
-  }, [placement]);
-
-  // Portalの初回mountと継承トークン変更でも、描画後の実寸を再計測する。
-  // 内容やテーマの変化で実寸が変わる契機を依存配列で網羅できないため、依存配列を省いて毎レンダー計測する。
-  // 座標が同じときは前回の値を返すので、再計測で再レンダーが連鎖することはない。
-  useClientLayoutEffect(() => {
-    if (!open || disabled) {
+  useFloatingUpdates(open && !disabled, floatingRef, () => {
+    const anchor = anchorRef.current;
+    const floating = floatingRef.current;
+    if (!anchor || !floating) {
       return;
     }
 
-    const updatePosition = () => {
-      const anchor = anchorRef.current;
-      const floating = floatingRef.current;
-      if (!anchor || !floating) {
-        return;
-      }
+    const next = resolveFloatingPosition({
+      anchorRect: anchor.getBoundingClientRect(),
+      floatRect: floating.getBoundingClientRect(),
+      placement,
+      offset,
+      alignment,
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+    });
+    const resolved = next.placement as TPlacement;
 
-      const anchorRect = anchor.getBoundingClientRect();
-      const floatingRect = floating.getBoundingClientRect();
-      const initial = computeFloatingPosition(
-        anchorRect,
-        floatingRect,
-        placement,
-        offset,
-        alignment,
-      );
-      let nextPlacement = placement;
-      let nextCoords = initial;
-
-      if (isOutOfViewport(initial, floatingRect)) {
-        nextPlacement = oppositePlacement(placement) as TPlacement;
-        nextCoords = computeFloatingPosition(
-          anchorRect,
-          floatingRect,
-          nextPlacement,
-          offset,
-          alignment,
-        );
-      }
-
-      setResolvedPlacement(nextPlacement);
-      setCoords((previous) =>
-        previous.top === nextCoords.top && previous.left === nextCoords.left
-          ? previous
-          : nextCoords,
-      );
-    };
-
-    updatePosition();
-    window.addEventListener("resize", updatePosition);
-    window.addEventListener("scroll", updatePosition, true);
-
-    return () => {
-      window.removeEventListener("resize", updatePosition);
-      window.removeEventListener("scroll", updatePosition, true);
-    };
+    setMeasured((previous) =>
+      previous.requested === placement &&
+      previous.resolved === resolved &&
+      previous.coords.top === next.coords.top &&
+      previous.coords.left === next.coords.left
+        ? previous
+        : { requested: placement, resolved, coords: next.coords },
+    );
   });
 
-  return { resolvedPlacement, coords };
+  return {
+    // 指定が変わった直後は、以前の指定に対する計測結果を使わない。
+    resolvedPlacement:
+      measured.requested === placement ? measured.resolved : placement,
+    coords: measured.coords,
+  };
 }

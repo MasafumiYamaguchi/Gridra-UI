@@ -1,6 +1,5 @@
 import {
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -130,12 +129,11 @@ export function useGridraTreeView({
 
   const [focusedId, setFocusedId] = useState<string | null>(null);
 
-  useEffect(() => {
-    // 折りたたみでフォーカス行が消えた場合は、最初の有効な可視行へ戻す。
-    if (focusedId && !flatItems.some((f) => f.item.id === focusedId)) {
-      setFocusedId(enabledFlatIds[0] ?? null);
-    }
-  }, [focusedId, flatItems, enabledFlatIds]);
+  // 折りたたみでフォーカス行が消えた場合は、最初の有効な可視行へ戻す。
+  // どの行にもTabで入れない状態を描画しないよう、render中に直す。
+  if (focusedId && !flatItems.some((f) => f.item.id === focusedId)) {
+    setFocusedId(enabledFlatIds[0] ?? null);
+  }
 
   const focusRow = useCallback((id: string) => {
     setFocusedId(id);

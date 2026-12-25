@@ -65,11 +65,15 @@ export function useGridraBreadcrumb({
   const issues = useMemo(() => validateHierarchy(items), [items]);
 
   // 表示は継続しつつ、呼び出し側がデータ不整合を検知できるように通知する。
+  // itemsや通知先をinlineで渡されると参照は毎render変わる。問題の内容が変わった時だけ通知し、
+  // 通知を受けた側のstate更新で無限に再描画されないようにする。
+  const issuesKey = JSON.stringify(issues);
+  const canNotify = onHierarchyInvalid !== undefined;
   useEffect(() => {
     if (issues.length > 0 && onHierarchyInvalid) {
       onHierarchyInvalid(issues);
     }
-  }, [issues, onHierarchyInvalid]);
+  }, [issuesKey, canNotify]);
 
   // maxItemsは小数を切り捨て、有限でない値は無視する。省略表示には先頭・省略記号・末尾1件の最低3件が必要なため下限は3。
   const effectiveMaxItems =
