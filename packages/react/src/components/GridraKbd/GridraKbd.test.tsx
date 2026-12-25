@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { createRef } from "react";
 import { GridraKbd } from "./GridraKbd";
 
 afterEach(() => {
@@ -42,5 +43,12 @@ describe("GridraKbd", () => {
     expect(screen.getByText("Tab").getAttribute("role")).toBeNull();
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("forwards ref to the kbd element", () => {
+    const ref = createRef<HTMLElement>();
+    render(<GridraKbd ref={ref}>Ref</GridraKbd>);
+
+    expect(ref.current).toBe(screen.getByText("Ref"));
   });
 });

@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createRef } from "react";
 import { GridraRadio } from "./GridraRadio";
 
 afterEach(() => {
@@ -99,5 +100,12 @@ describe("GridraRadio", () => {
     expect(radio.name).toBe("tool");
     expect(radio.required).toBe(true);
     expect(radio.value).toBe("pan");
+  });
+
+  it("forwards ref to the input, not the label", () => {
+    const ref = createRef<HTMLInputElement>();
+    render(<GridraRadio label="Ref" ref={ref} />);
+
+    expect(ref.current).toBe(screen.getByRole("radio", { name: "Ref" }));
   });
 });

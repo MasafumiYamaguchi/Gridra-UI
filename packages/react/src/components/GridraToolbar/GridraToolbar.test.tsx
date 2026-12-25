@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GridraToolbar } from "./GridraToolbar";
+import { createRef } from "react";
+import { GridraToolbar, GridraToolbarButton } from "./GridraToolbar";
 
 afterEach(() => {
   cleanup();
@@ -97,5 +98,12 @@ describe("GridraToolbar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
 
     expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it("forwards ref from GridraToolbarButton to the button element", () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(<GridraToolbarButton ref={ref}>Ref</GridraToolbarButton>);
+
+    expect(ref.current).toBe(screen.getByRole("button", { name: "Ref" }));
   });
 });

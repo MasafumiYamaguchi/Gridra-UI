@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 const themeCss = readFileSync(resolve("../theme/src/base.css"), "utf8");
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { createRef } from "react";
 import { GridraBadge } from "./GridraBadge";
 
 afterEach(() => {
@@ -97,5 +98,12 @@ describe("GridraBadge", () => {
     expect(badge.tagName).toBe("SPAN");
     expect(badge.getAttribute("aria-live")).toBe("polite");
     expect(badge.className).toContain("gridra-badge--warning");
+  });
+
+  it("forwards ref to the root span", () => {
+    const ref = createRef<HTMLSpanElement>();
+    render(<GridraBadge data-testid="ref" ref={ref}>Ref</GridraBadge>);
+
+    expect(ref.current).toBe(screen.getByTestId("ref"));
   });
 });

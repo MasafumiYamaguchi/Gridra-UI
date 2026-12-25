@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import { forwardRef, type HTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
 
 export type GridraBadgeShape = "square" | "rounded" | "pill";
@@ -19,14 +19,14 @@ export interface GridraBadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: GridraBadgeVariant;
 }
 
-export function GridraBadge({
+export const GridraBadge = forwardRef<HTMLSpanElement, GridraBadgeProps>(function GridraBadge({
   className,
   shape = "square",
   size = "md",
   tone = "default",
   variant = "solid",
   ...props
-}: GridraBadgeProps) {
+}, ref) {
   // Badgeは状態を持たない表示プリミティブなので、tone/size/shapeをclassへ写すだけに留める。
   const badgeClassName = cx(
     "gridra-badge",
@@ -37,5 +37,5 @@ export function GridraBadge({
     className,
   );
 
-  return <span className={badgeClassName} {...props} />;
-}
+  return <span className={badgeClassName} {...props} ref={ref} />;
+});

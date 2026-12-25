@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createRef } from "react";
 import { GridraIconButton } from "./GridraIconButton";
 
 afterEach(() => {
@@ -82,5 +83,12 @@ describe("GridraIconButton", () => {
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
 
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("forwards ref to the button element", () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(<GridraIconButton label="Ref" ref={ref} />);
+
+    expect(ref.current).toBe(screen.getByRole("button", { name: "Ref" }));
   });
 });

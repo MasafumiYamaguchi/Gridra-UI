@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createRef } from "react";
 import { GridraSlider } from "./GridraSlider";
 
 afterEach(() => {
@@ -61,5 +62,19 @@ describe("GridraSlider", () => {
   it("sanitizes NaN defaultValue to 0 in display", () => {
     render(<GridraSlider showValue defaultValue="NaN" />);
     expect(screen.getByText("0")).toBeTruthy();
+  });
+
+  it("forwards ref to the input with and without showValue", () => {
+    const bareRef = createRef<HTMLInputElement>();
+    const valueRef = createRef<HTMLInputElement>();
+    render(
+      <>
+        <GridraSlider aria-label="Bare" ref={bareRef} />
+        <GridraSlider aria-label="Value" ref={valueRef} showValue />
+      </>,
+    );
+
+    expect(bareRef.current).toBe(screen.getByRole("slider", { name: "Bare" }));
+    expect(valueRef.current).toBe(screen.getByRole("slider", { name: "Value" }));
   });
 });

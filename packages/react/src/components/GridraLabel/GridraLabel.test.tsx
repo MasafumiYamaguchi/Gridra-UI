@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { createRef } from "react";
 import { GridraInput } from "../GridraInput";
 import { GridraLabel } from "./GridraLabel";
 
@@ -42,5 +43,12 @@ describe("GridraLabel", () => {
 
     expect(screen.getByText("Name").getAttribute("for")).toBeNull();
     expect(screen.queryByLabelText("Name")).toBeNull();
+  });
+
+  it("forwards ref to the label element", () => {
+    const ref = createRef<HTMLLabelElement>();
+    render(<GridraLabel ref={ref}>Ref</GridraLabel>);
+
+    expect(ref.current).toBe(screen.getByText("Ref"));
   });
 });

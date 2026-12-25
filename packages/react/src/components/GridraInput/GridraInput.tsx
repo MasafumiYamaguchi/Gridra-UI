@@ -2,7 +2,7 @@ import {
   resolveAriaInvalid,
   useControlDescriptionIds,
 } from "@gridra-ui/headless";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 import { GridraField } from "../GridraField/index.js";
 
@@ -18,7 +18,7 @@ export interface GridraInputProps extends Omit<
   size?: GridraInputSize;
 }
 
-export function GridraInput({
+export const GridraInput = forwardRef<HTMLInputElement, GridraInputProps>(function GridraInput({
   "aria-invalid": ariaInvalid,
   className,
   invalid = false,
@@ -26,7 +26,7 @@ export function GridraInput({
   size = "md",
   type = "text",
   ...props
-}: GridraInputProps) {
+}, ref) {
   const { controlId } = useControlDescriptionIds(props.id, false);
   const input = (
     <input
@@ -34,6 +34,7 @@ export function GridraInput({
       className={cx("gridra-input", `gridra-input--${size}`, className)}
       type={type}
       {...(label != null ? { ...props, id: controlId } : props)}
+      ref={ref}
     />
   );
 
@@ -51,4 +52,4 @@ export function GridraInput({
       {input}
     </GridraField>
   );
-}
+});

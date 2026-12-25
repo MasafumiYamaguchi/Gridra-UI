@@ -1,5 +1,4 @@
-import type { DetailedReactHTMLElement, HTMLAttributes, ReactNode } from "react";
-import { createElement } from "react";
+import { createElement, forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
 // Boxは低レベルなレイアウトプリミティブとして、意味要素(as)とGridraの見た目tokenだけを橋渡しする。
@@ -38,8 +37,7 @@ export interface GridraBoxProps extends HTMLAttributes<HTMLElement> {
   surface?: GridraBoxSurface;
 }
 
-// createElementの推論結果(属性一覧)が配布する型定義へ展開されないよう、戻り値型を明示する。
-export function GridraBox({
+export const GridraBox = forwardRef<HTMLElement, GridraBoxProps>(function GridraBox({
   as = "div",
   border,
   children,
@@ -57,7 +55,7 @@ export function GridraBox({
   scroll,
   surface,
   ...props
-}: GridraBoxProps): DetailedReactHTMLElement<HTMLAttributes<HTMLElement> & { className: string }, HTMLElement> {
+}, ref) {
   // paddingやsurfaceなどの列挙値はclassに閉じ込め、任意のstyle計算は上位コンポーネントに任せる。
   const boxClassName = cx(
     "gridra-box",
@@ -79,7 +77,7 @@ export function GridraBox({
 
   return createElement(
     as,
-    { className: boxClassName, ...props },
+    { className: boxClassName, ...props, ref },
     children as ReactNode
   );
-}
+});

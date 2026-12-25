@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createRef } from "react";
 import { GridraTextarea } from "./GridraTextarea";
 
 afterEach(() => {
@@ -87,5 +88,12 @@ describe("GridraTextarea", () => {
     expect(textarea.required).toBe(true);
     expect(textarea.className).toContain("gridra-textarea--lg");
     expect(textarea.className).toContain("custom-textarea");
+  });
+
+  it("forwards ref to the textarea element", () => {
+    const ref = createRef<HTMLTextAreaElement>();
+    render(<GridraTextarea aria-label="Ref" ref={ref} />);
+
+    expect(ref.current).toBe(screen.getByRole("textbox", { name: "Ref" }));
   });
 });

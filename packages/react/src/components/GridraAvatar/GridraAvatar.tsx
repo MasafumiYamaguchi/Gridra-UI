@@ -1,5 +1,5 @@
 import { getGridraAvatar } from "@gridra-ui/headless";
-import type { CSSProperties, HTMLAttributes } from "react";
+import { forwardRef, type CSSProperties, type HTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
 
 export type GridraAvatarSize = "sm" | "md" | "lg" | number | string;
@@ -15,7 +15,7 @@ export interface GridraAvatarProps extends HTMLAttributes<HTMLSpanElement> {
   size?: GridraAvatarSize;
 }
 
-export function GridraAvatar({
+export const GridraAvatar = forwardRef<HTMLSpanElement, GridraAvatarProps>(function GridraAvatar({
   alt = "",
   className,
   fallback,
@@ -25,7 +25,7 @@ export function GridraAvatar({
   src,
   style,
   ...props
-}: GridraAvatarProps) {
+}, ref) {
   const avatarClassName = cx(
     "gridra-avatar",
     `gridra-avatar--${shape}`,
@@ -47,6 +47,7 @@ export function GridraAvatar({
       style={avatarStyle}
       {...avatar.rootProps}
       {...props}
+      ref={ref}
     >
       {avatar.hasImage ? (
         <img {...avatar.imageProps} className="gridra-avatar__image" />
@@ -57,7 +58,7 @@ export function GridraAvatar({
       )}
     </span>
   );
-}
+});
 
 function isPresetSize(size: string): size is "sm" | "md" | "lg" {
   return size === "sm" || size === "md" || size === "lg";

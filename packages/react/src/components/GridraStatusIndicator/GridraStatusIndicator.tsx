@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
 export type GridraStatusIndicatorTone =
@@ -18,14 +18,14 @@ export interface GridraStatusIndicatorProps
   tone?: GridraStatusIndicatorTone;
 }
 
-export function GridraStatusIndicator({
+export const GridraStatusIndicator = forwardRef<HTMLSpanElement, GridraStatusIndicatorProps>(function GridraStatusIndicator({
   className,
   label,
   pulse = false,
   size = "md",
   tone = "neutral",
   ...props
-}: GridraStatusIndicatorProps) {
+}, ref) {
   // pulseは状態値ではなく、注意を促す視覚的なアニメーションmodifierとして扱う。
   const rootClassName = cx(
     "gridra-status-indicator",
@@ -36,7 +36,7 @@ export function GridraStatusIndicator({
   );
 
   return (
-    <span className={rootClassName} {...props}>
+    <span className={rootClassName} {...props} ref={ref}>
       {/* 色付きdotは装飾として隠し、状態の意味はlabelで伝える。 */}
       <span aria-hidden="true" className="gridra-status-indicator__dot" />
       {label ? (
@@ -44,4 +44,4 @@ export function GridraStatusIndicator({
       ) : null}
     </span>
   );
-}
+});

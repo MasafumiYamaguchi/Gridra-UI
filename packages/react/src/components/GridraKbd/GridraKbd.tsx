@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import { forwardRef, type HTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
 
 export type GridraKbdSize = "sm" | "md";
@@ -7,11 +7,11 @@ export interface GridraKbdProps extends HTMLAttributes<HTMLElement> {
   size?: GridraKbdSize;
 }
 
-export function GridraKbd({
+export const GridraKbd = forwardRef<HTMLElement, GridraKbdProps>(function GridraKbd({
   className,
   size = "md",
   ...props
-}: GridraKbdProps) {
+}, ref) {
   const rootClassName = cx(
     "gridra-kbd",
     `gridra-kbd--${size}`,
@@ -19,5 +19,5 @@ export function GridraKbd({
   );
 
   // kbdタグなんてあるんだね
-  return <kbd className={rootClassName} {...props} />;
-}
+  return <kbd className={rootClassName} {...props} ref={ref} />;
+});

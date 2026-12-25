@@ -1,5 +1,5 @@
 import { useGridraSlider } from "@gridra-ui/headless";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
 export type GridraSliderSize = "sm" | "md" | "lg";
@@ -13,7 +13,7 @@ export interface GridraSliderProps extends Omit<
   valueFormatter?: (value: number) => ReactNode;
 }
 
-export function GridraSlider({
+export const GridraSlider = forwardRef<HTMLInputElement, GridraSliderProps>(function GridraSlider({
   className,
   defaultValue,
   min,
@@ -23,7 +23,7 @@ export function GridraSlider({
   value,
   valueFormatter,
   ...props
-}: GridraSliderProps) {
+}, ref) {
   const sliderClassName = cx("gridra-slider", `gridra-slider--${size}`, className);
   const { displayNumericValue, inputProps } = useGridraSlider({
     value,
@@ -32,7 +32,7 @@ export function GridraSlider({
     onChange,
     ...props,
   });
-  const input = <input className={sliderClassName} {...inputProps} />;
+  const input = <input className={sliderClassName} {...inputProps} ref={ref} />;
 
   if (!showValue) {
     return input;
@@ -48,4 +48,4 @@ export function GridraSlider({
       <span className="gridra-slider-field__value">{displayValue}</span>
     </span>
   );
-}
+});

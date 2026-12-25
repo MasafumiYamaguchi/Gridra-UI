@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createRef } from "react";
 import { GridraButton } from "./GridraButton";
 
 afterEach(() => {
@@ -90,5 +91,12 @@ describe("GridraButton", () => {
     expect(button.value).toBe("save");
     expect(button.className).toContain("gridra-button--primary");
     expect(button.className).toContain("custom-button");
+  });
+
+  it("forwards ref to the button element", () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(<GridraButton ref={ref}>Ref</GridraButton>);
+
+    expect(ref.current).toBe(screen.getByRole("button", { name: "Ref" }));
   });
 });

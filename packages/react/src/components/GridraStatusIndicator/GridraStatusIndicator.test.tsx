@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { createRef } from "react";
 import { GridraStatusIndicator } from "./GridraStatusIndicator";
 
 afterEach(() => {
@@ -81,5 +82,12 @@ describe("GridraStatusIndicator", () => {
     const el = container.firstElementChild!;
     expect(el.className).toContain("my-indicator");
     expect(el.getAttribute("data-testid")).toBe("ind");
+  });
+
+  it("forwards ref to the root span", () => {
+    const ref = createRef<HTMLSpanElement>();
+    render(<GridraStatusIndicator data-testid="ref" ref={ref} />);
+
+    expect(ref.current).toBe(screen.getByTestId("ref"));
   });
 });

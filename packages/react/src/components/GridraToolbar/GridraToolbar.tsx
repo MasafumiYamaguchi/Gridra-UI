@@ -2,7 +2,7 @@ import {
   getGridraToolbar,
   type GridraToolbarAction,
 } from "@gridra-ui/headless";
-import { Fragment, type HTMLAttributes, type ReactNode } from "react";
+import { Fragment, forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 import { GridraButton, type GridraButtonProps } from "../GridraButton/index.js";
 
@@ -50,15 +50,16 @@ export function GridraToolbar({
   );
 }
 
-export function GridraToolbarButton({
+export const GridraToolbarButton = forwardRef<HTMLButtonElement, GridraButtonProps>(function GridraToolbarButton({
   className,
   ...props
-}: GridraButtonProps) {
+}, ref) {
   // GridraButtonのAPIを保ったまま、Toolbar内専用のclassだけを追加する。
   return (
     <GridraButton
       className={cx("gridra-toolbar__button", className)}
       {...props}
+      ref={ref}
     />
   );
-}
+});

@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { createRef } from "react";
 import { GridraAvatar } from "./GridraAvatar";
 
 afterEach(() => {
@@ -70,5 +71,12 @@ describe("GridraAvatar", () => {
     const fallback = document.querySelector(".gridra-avatar__fallback");
 
     expect(fallback?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("forwards ref to the root span", () => {
+    const ref = createRef<HTMLSpanElement>();
+    render(<GridraAvatar data-testid="ref" fallback="A" ref={ref} />);
+
+    expect(ref.current).toBe(screen.getByTestId("ref"));
   });
 });

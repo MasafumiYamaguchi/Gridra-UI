@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { MouseEvent } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createRef } from "react";
 import { GridraSwitch } from "./GridraSwitch";
 
 afterEach(() => {
@@ -98,5 +99,12 @@ describe("GridraSwitch", () => {
     expect(control.className).toContain("gridra-switch--checked");
     expect(control.className).toContain("gridra-switch--invalid");
     expect(control.className).toContain("custom-switch");
+  });
+
+  it("forwards ref to the button element", () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(<GridraSwitch label="Ref" ref={ref} />);
+
+    expect(ref.current).toBe(screen.getByRole("switch", { name: "Ref" }));
   });
 });

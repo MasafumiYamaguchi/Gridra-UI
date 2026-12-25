@@ -1,5 +1,5 @@
 import { useGridraRadio } from "@gridra-ui/headless";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
 export type GridraRadioSize = "sm" | "md" | "lg";
@@ -14,7 +14,7 @@ export interface GridraRadioProps extends Omit<
   size?: GridraRadioSize;
 }
 
-export function GridraRadio({
+export const GridraRadio = forwardRef<HTMLInputElement, GridraRadioProps>(function GridraRadio({
   "aria-invalid": ariaInvalid,
   className,
   description,
@@ -22,7 +22,7 @@ export function GridraRadio({
   label,
   size = "md",
   ...props
-}: GridraRadioProps) {
+}, ref) {
   // id/descriptionId/aria-invalidの解決はuseGridraRadioに任せ、Radio本体はlabel構造と見た目に集中する。
   const { descriptionId, inputProps } = useGridraRadio({
     inputProps: { ...props, "aria-invalid": ariaInvalid },
@@ -38,7 +38,7 @@ export function GridraRadio({
 
   return (
     <label className={radioClassName}>
-      <input className="gridra-radio__input" {...inputProps} />
+      <input className="gridra-radio__input" {...inputProps} ref={ref} />
       <span className="gridra-radio__mark" aria-hidden="true" />
       {label || description ? (
         <span className="gridra-radio__content">
@@ -57,4 +57,4 @@ export function GridraRadio({
       ) : null}
     </label>
   );
-}
+});
