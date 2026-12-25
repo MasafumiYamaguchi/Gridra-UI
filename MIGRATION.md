@@ -1,8 +1,8 @@
 # Gridra UI migration guide
 
-## Upgrading from 0.3.0
+## Upgrading from 0.3.0 to 0.3.1
 
-These changes are not released yet. No exports or props are removed.
+No exports or props are removed. Update the packages together.
 
 - Popovers, dropdown menus, hover cards and tooltips stay inside the left and right
   edges of the screen. They shift along the trigger instead of flipping to the
