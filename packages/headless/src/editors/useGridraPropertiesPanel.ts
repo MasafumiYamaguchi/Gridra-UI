@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { isFiniteNumber } from "../internal/number";
+import { isFiniteNumber } from "../internal/number.js";
 
 export interface GridraPropertyFieldSchema {
   id: string;

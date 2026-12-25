@@ -1,1 +1,1 @@
-export * from "./GridraCommandPalette";
+export * from "./GridraCommandPalette.js";

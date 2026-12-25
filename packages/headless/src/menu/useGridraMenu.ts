@@ -7,9 +7,9 @@ import {
   type Ref,
   type RefCallback,
 } from "react";
-import { useControllableValue } from "../useControllableValue";
-import { composeHandlers } from "../internal/composeHandlers";
-import { mergeRefs } from "../internal/mergeRefs";
+import { useControllableValue } from "../useControllableValue.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
+import { mergeRefs } from "../internal/mergeRefs.js";
 import { clampIndex } from "@gridra-ui/core";
 
 export type GridraMenuOrientation = "vertical" | "horizontal";

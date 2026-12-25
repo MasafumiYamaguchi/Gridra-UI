@@ -1,2 +1,2 @@
-export * from "./GridraSidebar";
-export * from "./GridraSidebarToggle";
+export * from "./GridraSidebar.js";
+export * from "./GridraSidebarToggle.js";

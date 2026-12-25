@@ -4,15 +4,16 @@ import {
   type KeyboardEventHandler,
   type Ref,
 } from "react";
-import { useControllableValue } from "../useControllableValue";
-import { composeHandlers } from "../internal/composeHandlers";
-import { mergeRefs } from "../internal/mergeRefs";
+import { useControllableValue } from "../useControllableValue.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
+import { mergeRefs } from "../internal/mergeRefs.js";
 import {
   clampSize,
   clampSizeInPair,
   normalizePaneSizes,
   sumBeforeIndex,
-} from "./splitPaneSizing";
+} from "./splitPaneSizing.js";
+import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export type GridraSplitPaneOrientation = "horizontal" | "vertical";
 
@@ -292,7 +293,9 @@ export function useGridraSplitPane({
 
   const getContainerProps = (
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> }, {
+    ref: MergedRef<HTMLDivElement>;
+  }> => ({
     ...props,
     ref: mergeRefs(props.ref, (element: HTMLDivElement | null) => {
       containerRef.current = element;

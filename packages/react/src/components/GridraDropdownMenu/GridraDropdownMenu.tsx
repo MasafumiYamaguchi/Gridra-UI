@@ -13,9 +13,9 @@ import {
   type Ref,
 } from "react";
 import { createPortal } from "react-dom";
-import { cx } from "../../internal/classNames";
-import { getPortalTarget } from "../../internal/theme";
-import { useGridraPortalTheme } from "../../internal/portalTheme";
+import { cx } from "../../internal/classNames.js";
+import { getPortalTarget } from "../../internal/theme.js";
+import { useGridraPortalTheme } from "../../internal/portalTheme.js";
 
 export type {
   GridraDropdownMenuCommandItem,

@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
-import { useClientLayoutEffect } from "../internal/useClientLayoutEffect";
-import { useAncestorAttributes } from "../internal/useAncestorAttributes";
-import { getGridMetrics, type GridMetrics } from "./geometry";
+import { useClientLayoutEffect } from "../internal/useClientLayoutEffect.js";
+import { useAncestorAttributes } from "../internal/useAncestorAttributes.js";
+import { getGridMetrics, type GridMetrics } from "./geometry.js";
 
 /** DOMの寸法取得をここに集約し、描画と操作には値のスナップショットを渡す。 */
 export function useGridGeometry(container: HTMLElement | null, columns: number, rows: number) {

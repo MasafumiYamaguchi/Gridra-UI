@@ -1,1 +1,1 @@
-export * from "./GridraStatusIndicator";
+export * from "./GridraStatusIndicator.js";

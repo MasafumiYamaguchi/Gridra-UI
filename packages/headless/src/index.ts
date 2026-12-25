@@ -1,81 +1,81 @@
-export * from "./useControllableValue";
-export { composeHandlers } from "./internal/composeHandlers";
-export { mergeRefs } from "./internal/mergeRefs";
-export { useClientLayoutEffect } from "./internal/useClientLayoutEffect";
-export { useAncestorAttributes } from "./internal/useAncestorAttributes";
+export * from "./useControllableValue.js";
+export { composeHandlers } from "./internal/composeHandlers.js";
+export { mergeRefs } from "./internal/mergeRefs.js";
+export { useClientLayoutEffect } from "./internal/useClientLayoutEffect.js";
+export { useAncestorAttributes } from "./internal/useAncestorAttributes.js";
 
-export * from "./canvas/types";
-export * from "./canvas/useGridraCanvas";
+export * from "./canvas/types.js";
+export * from "./canvas/useGridraCanvas.js";
 
-export * from "./tabs/useGridraTabs";
+export * from "./tabs/useGridraTabs.js";
 
-export * from "./accordion/useGridraAccordion";
+export * from "./accordion/useGridraAccordion.js";
 
-export * from "./selection/useGridraSelectableGrid";
+export * from "./selection/useGridraSelectableGrid.js";
 
-export * from "./pagination/useGridraPagination";
+export * from "./pagination/useGridraPagination.js";
 
-export * from "./stepper/useGridraStepper";
+export * from "./stepper/useGridraStepper.js";
 
-export * from "./menu/useGridraMenu";
+export * from "./menu/useGridraMenu.js";
 
-export * from "./tree/useGridraTreeView";
+export * from "./tree/useGridraTreeView.js";
 
-export * from "./sidebar/useGridraSidebarToggle";
+export * from "./sidebar/useGridraSidebarToggle.js";
 
-export * from "./sidebar/useGridraSidebar";
+export * from "./sidebar/useGridraSidebar.js";
 
-export * from "./split-pane/useGridraSplitPane";
+export * from "./split-pane/useGridraSplitPane.js";
 
-export { useFloatingPosition } from "./internal/useFloatingPosition";
-export { useDocumentEvent } from "./internal/useDocumentEvent";
+export { useFloatingPosition } from "./internal/useFloatingPosition.js";
+export { useDocumentEvent } from "./internal/useDocumentEvent.js";
 
-export * from "./overlays/useGridraPopover";
+export * from "./overlays/useGridraPopover.js";
 
-export * from "./overlays/useGridraTooltip";
+export * from "./overlays/useGridraTooltip.js";
 
-export * from "./overlays/useGridraHoverCard";
+export * from "./overlays/useGridraHoverCard.js";
 
 // trapTabFocusはheadless内部の部品なので公開しない。react側が使う2つだけを公開する。
-export { FOCUSABLE_SELECTOR, getFocusableElements } from "./internal/focus";
+export { FOCUSABLE_SELECTOR, getFocusableElements } from "./internal/focus.js";
 
-export * from "./overlays/useGridraDialog";
+export * from "./overlays/useGridraDialog.js";
 
-export * from "./menu/menuItems";
-export * from "./overlays/useGridraDropdownMenu";
+export * from "./menu/menuItems.js";
+export * from "./overlays/useGridraDropdownMenu.js";
 
-export * from "./overlays/useGridraContextMenu";
+export * from "./overlays/useGridraContextMenu.js";
 
-export * from "./overlays/useGridraCommandPalette";
+export * from "./overlays/useGridraCommandPalette.js";
 
-export * from "./feedback/useGridraToastQueue";
+export * from "./feedback/useGridraToastQueue.js";
 
-export * from "./forms/useGridraField";
+export * from "./forms/useGridraField.js";
 
-export * from "./internal/formControl";
+export * from "./internal/formControl.js";
 
-export * from "./forms/useGridraCheckbox";
+export * from "./forms/useGridraCheckbox.js";
 
-export * from "./forms/useGridraRadio";
+export * from "./forms/useGridraRadio.js";
 
-export * from "./forms/getGridraSwitchProps";
+export * from "./forms/getGridraSwitchProps.js";
 
-export * from "./forms/useGridraSlider";
+export * from "./forms/useGridraSlider.js";
 
-export * from "./forms/getGridraButtonProps";
+export * from "./forms/getGridraButtonProps.js";
 
-export * from "./forms/getGridraIconButtonProps";
+export * from "./forms/getGridraIconButtonProps.js";
 
-export * from "./navigation/useGridraBreadcrumb";
+export * from "./navigation/useGridraBreadcrumb.js";
 
-export * from "./editors/useGridraInspectorPanel";
+export * from "./editors/useGridraInspectorPanel.js";
 
-export * from "./editors/useGridraPropertiesPanel";
+export * from "./editors/useGridraPropertiesPanel.js";
 
-export * from "./feedback/getGridraProgress";
+export * from "./feedback/getGridraProgress.js";
 
-export * from "./feedback/getGridraAvatar";
+export * from "./feedback/getGridraAvatar.js";
 
-export * from "./canvas/getGridraMinimap";
+export * from "./canvas/getGridraMinimap.js";
 
-export * from "./navigation/getGridraToolbar";
+export * from "./navigation/getGridraToolbar.js";

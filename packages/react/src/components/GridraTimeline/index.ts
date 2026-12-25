@@ -1,1 +1,1 @@
-export * from "./GridraTimeline";
+export * from "./GridraTimeline.js";

@@ -1,11 +1,43 @@
-# Parent-free Gridra API migration
+# Gridra UI migration guide
+
+## Upgrading from 0.2.0 to 0.3.0
+
+No exports, props or theme CSS selectors were removed from `@gridra-ui/react`,
+`@gridra-ui/core` or `@gridra-ui/theme`. Update the packages together; `react` now
+depends on the new `@gridra-ui/headless` package, which npm installs for you.
+
+One behavior changed: enabled pending steps in `GridraStepper` can now be
+clicked to move forward. In 0.2.0 they were inactive and only completed steps
+could be selected. To keep the previous rule, control `currentId` and ignore
+forward requests:
+
+```tsx
+<GridraStepper
+  items={steps}
+  currentId={currentId}
+  onStepChange={(next, previous) => {
+    const indexOf = (id: string) => steps.findIndex((step) => step.id === id);
+    if (indexOf(next) < indexOf(previous)) setCurrentId(next);
+  }}
+/>
+```
+
+Pending steps are still announced as available with this approach. Set
+`disabled: true` on an item to lock it and announce it as unavailable.
+See [Stepper designs](#stepper-designs) for the complete behavior.
+
+The "Headless" sections below describe the new hooks. They are optional: the
+styled components keep their existing imports.
+
+## Upgrading from 0.1.0 to 0.2.0
 
 This is a breaking API change before 1.0. There are no compatibility wrappers.
 The former `GridraRoot` and `GridraCanvasArea` exports have been removed.
+See [Styles and themes](#styles-and-themes), [Stepper designs](#stepper-designs),
+[Flex layouts](#flex-layouts) and
+[Controlled canvas state](#controlled-canvas-state) for replacements.
 
-## Styles and themes
-
-### Headless Accordion
+## Headless Accordion
 
 `GridraAccordion` keeps its existing import, props and CSS classes. Its behavior
 now comes from `useGridraAccordion` in `@gridra-ui/headless`. The hook accepts
@@ -20,7 +52,7 @@ The first occurrence of a duplicate id is retained and rendered once. Change
 callbacks use the currently valid open ids as `previous`, excluding removed,
 disabled or duplicate ids. A malformed default value resolves to no open panel.
 
-### Headless Tabs
+## Headless Tabs
 
 `GridraTabs` keeps its existing import, props and CSS classes. Its behavior now
 comes from `useGridraTabs` in `@gridra-ui/headless`. The hook accepts item metadata
@@ -35,7 +67,7 @@ The first occurrence of a duplicate id is retained. Selecting a removed or
 disabled id is ignored. Change callbacks use the resolved current selection as
 `previous`, including after an uncontrolled item's removal.
 
-### Headless Canvas
+## Headless Canvas
 
 `useGridraCanvas` and its interaction types now live in `@gridra-ui/headless`.
 Imports from `@gridra-ui/react` still re-export the same implementation.
@@ -51,7 +83,7 @@ import { useGridraCanvas, type GridraCanvasState } from "@gridra-ui/headless";
 import { GridraCanvasOverlay } from "@gridra-ui/react";
 ```
 
-### Gridra design CSS
+## Styles and themes
 
 Keep importing `@gridra-ui/theme/base.css` and the palettes you need.
 Components work without a Root. Apply `gridra-theme-*` classes to ordinary DOM

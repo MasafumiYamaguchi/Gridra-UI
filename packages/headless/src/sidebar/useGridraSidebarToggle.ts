@@ -1,6 +1,7 @@
-import type { ButtonHTMLAttributes, Ref } from "react";
-import { useControllableValue } from "../useControllableValue";
-import { composeHandlers } from "../internal/composeHandlers";
+import type { ButtonHTMLAttributes, Ref, MouseEvent } from "react";
+import { useControllableValue } from "../useControllableValue.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
+import type { MergeProps } from "../internal/getterProps.js";
 
 export interface UseGridraSidebarToggleOptions {
   open?: boolean;
@@ -26,7 +27,12 @@ export function useGridraSidebarToggle({
     onOpenChange,
   );
 
-  const getToggleProps = (props: ButtonProps = {}) => {
+  const getToggleProps = (props: ButtonProps = {}): MergeProps<ButtonProps, {
+    type: "button" | "submit" | "reset";
+    disabled: boolean | undefined;
+    "aria-expanded": boolean;
+    onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+  }> => {
     const isDisabled = disabled || props.disabled;
 
     return {

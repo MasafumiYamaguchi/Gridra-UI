@@ -12,11 +12,11 @@ import {
   type ReactElement,
 } from "react";
 import { createPortal } from "react-dom";
-import { cx } from "../../internal/classNames";
-import { getChildRef } from "../../internal/getChildRef";
-import { getPortalTarget } from "../../internal/theme";
-import { useGridraPortalTheme } from "../../internal/portalTheme";
-import type { GridraDropdownMenuSize } from "../GridraDropdownMenu/GridraDropdownMenu";
+import { cx } from "../../internal/classNames.js";
+import { getChildRef } from "../../internal/getChildRef.js";
+import { getPortalTarget } from "../../internal/theme.js";
+import { useGridraPortalTheme } from "../../internal/portalTheme.js";
+import type { GridraDropdownMenuSize } from "../GridraDropdownMenu/GridraDropdownMenu.js";
 
 export type { GridraDropdownMenuItem } from "@gridra-ui/headless";
 

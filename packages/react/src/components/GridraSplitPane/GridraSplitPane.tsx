@@ -11,7 +11,7 @@ import {
   useGridraSplitPane,
   type GridraSplitPaneOrientation,
 } from "@gridra-ui/headless";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type { GridraSplitPaneOrientation } from "@gridra-ui/headless";
 

@@ -6,13 +6,16 @@ import {
   useState,
   type HTMLAttributes,
   type Ref,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
 } from "react";
-import { useControllableValue } from "../useControllableValue";
-import { composeHandlers } from "../internal/composeHandlers";
-import { mergeRefs } from "../internal/mergeRefs";
-import { useDocumentEvent } from "../internal/useDocumentEvent";
-import { useFloatingPosition } from "../internal/useFloatingPosition";
-import type { Placement } from "../internal/floating";
+import { useControllableValue } from "../useControllableValue.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
+import { mergeRefs } from "../internal/mergeRefs.js";
+import { useDocumentEvent } from "../internal/useDocumentEvent.js";
+import { useFloatingPosition } from "../internal/useFloatingPosition.js";
+import type { Placement } from "../internal/floating.js";
+import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export interface UseGridraPopoverOptions {
   open?: boolean;
@@ -107,7 +110,12 @@ export function useGridraPopover({
   // 元のイベントやrefを壊さず、Popover用の処理をアンカーへ合成する。
   const getTriggerProps = <T extends HTMLElement = HTMLButtonElement>(
     props: HTMLAttributes<T> & { ref?: Ref<T> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<T>, {
+    "aria-controls": string | undefined;
+    "aria-expanded": boolean | undefined;
+    onClick: (event: ReactMouseEvent<T>) => void;
+    ref: MergedRef<T>;
+  }> => ({
     ...props,
     "aria-controls": !disabled && currentOpen ? popoverId : undefined,
     "aria-expanded": !disabled ? currentOpen : undefined,
@@ -124,7 +132,11 @@ export function useGridraPopover({
    */
   const getContentProps = (
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<HTMLDivElement>, {
+    id: string;
+    ref: MergedRef<HTMLDivElement>;
+    style: MergeProps<CSSProperties, { position: "fixed"; top: number; left: number }>;
+  }> => ({
     ...props,
     id: popoverId,
     ref: mergeRefs(props.ref, (element: HTMLDivElement | null) => {

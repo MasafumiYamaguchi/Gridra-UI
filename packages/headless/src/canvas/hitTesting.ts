@@ -1,6 +1,6 @@
 import type { GridraId, GridraRect } from "@gridra-ui/core";
-import { getConnectionRect, getNodeRect, rectsIntersect, type GridMetrics } from "./geometry";
-import type { GridraCanvasNode, GridraNodeConnection } from "./types";
+import { getConnectionRect, getNodeRect, rectsIntersect, type GridMetrics } from "./geometry.js";
+import type { GridraCanvasNode, GridraNodeConnection } from "./types.js";
 
 export function hitTestNodes<TNode extends GridraCanvasNode>(
   nodes: TNode[], selectionRect: GridraRect, metrics: GridMetrics,

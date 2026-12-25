@@ -1,1 +1,1 @@
-export * from "./GridraStepper";
+export * from "./GridraStepper.js";

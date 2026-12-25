@@ -1,1 +1,1 @@
-export * from "./GridraDropdownMenu";
+export * from "./GridraDropdownMenu.js";

@@ -1,6 +1,6 @@
 {
   "name": "@gridra-ui/react",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "React components and interaction wiring for dense, panel-based interfaces.",
   "license": "MIT",
   "repository": {
@@ -30,13 +30,13 @@
   "scripts": {
     "build": "tsc -b tsconfig.json --force",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run --pool=threads --environment jsdom"
+    "test": "vitest run --dir src --pool=threads --environment jsdom"
   },
   "peerDependencies": {
     "react": ">=18.2.0"
   },
   "dependencies": {
-    "@gridra-ui/core": "0.2.0",
-    "@gridra-ui/headless": "0.2.0"
+    "@gridra-ui/core": "0.3.0",
+    "@gridra-ui/headless": "0.3.0"
   }
 }

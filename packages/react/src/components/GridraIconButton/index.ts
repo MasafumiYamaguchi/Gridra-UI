@@ -1,1 +1,1 @@
-export * from "./GridraIconButton";
+export * from "./GridraIconButton.js";

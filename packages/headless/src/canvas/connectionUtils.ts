@@ -1,6 +1,6 @@
-import type { GridraConnectionHandleKind } from "./types";
+import type { GridraConnectionHandleKind } from "./types.js";
 import type { GridraId } from "@gridra-ui/core";
-import type { GridraNodeConnection } from "./types";
+import type { GridraNodeConnection } from "./types.js";
 
 export function createNodeConnection(
   originId: GridraId,

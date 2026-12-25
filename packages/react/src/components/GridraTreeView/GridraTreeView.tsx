@@ -1,6 +1,6 @@
 import { useGridraTreeView, type GridraTreeItem } from "@gridra-ui/headless";
 import { useId, type HTMLAttributes, type ReactNode } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type { GridraTreeItem } from "@gridra-ui/headless";
 

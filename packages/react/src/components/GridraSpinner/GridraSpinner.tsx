@@ -1,5 +1,5 @@
 import type { CSSProperties, HTMLAttributes } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type GridraSpinnerSize = "sm" | "md" | "lg" | number | string;
 export type GridraSpinnerSpeed = "slow" | "normal" | "fast";

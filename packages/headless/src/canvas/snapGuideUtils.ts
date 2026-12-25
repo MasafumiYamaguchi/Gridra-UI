@@ -1,6 +1,6 @@
 import type { GridraRect } from "@gridra-ui/core";
-import { getNodeRect, type GridMetrics } from "./geometry";
-import type { GridraCanvasSnapGuide } from "./types";
+import { getNodeRect, type GridMetrics } from "./geometry.js";
+import type { GridraCanvasSnapGuide } from "./types.js";
 
 export function createNodeSnapGuides(rect: GridraRect, metrics: GridMetrics, edge: "start" | "end"): GridraCanvasSnapGuide[] {
   const bounds = getNodeRect({ column: 1, row: 1, columnSpan: metrics.columns, rowSpan: metrics.rows }, metrics);

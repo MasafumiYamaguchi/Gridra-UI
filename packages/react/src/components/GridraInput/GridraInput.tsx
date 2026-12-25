@@ -3,8 +3,8 @@ import {
   useControlDescriptionIds,
 } from "@gridra-ui/headless";
 import type { InputHTMLAttributes, ReactNode } from "react";
-import { cx } from "../../internal/classNames";
-import { GridraField } from "../GridraField";
+import { cx } from "../../internal/classNames.js";
+import { GridraField } from "../GridraField/index.js";
 
 export type GridraInputSize = "sm" | "md" | "lg";
 

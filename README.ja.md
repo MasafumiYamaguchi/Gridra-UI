@@ -14,7 +14,7 @@ GRIDRA UI は、高密度でパネル中心の GRIDRA らしいインターフ�
 
 - [`@gridra-ui/react`](https://www.npmjs.com/package/@gridra-ui/react): React コンポーネントとインタラクション層。
 - [`@gridra-ui/core`](https://www.npmjs.com/package/@gridra-ui/core): フレームワークに依存しない ID、ジオメトリ型、状態ヘルパー。
-- `@gridra-ui/headless`: Reactの状態・操作Hook、ARIA属性、イベントとrefの合成。新しいワークスペースパッケージで、npm公開はこれからです。
+- [`@gridra-ui/headless`](https://www.npmjs.com/package/@gridra-ui/headless): Reactの状態・操作Hook、ARIA属性、イベントとrefの合成。
 - [`@gridra-ui/theme`](https://www.npmjs.com/package/@gridra-ui/theme): CSS 変数トークンと5つの組み込みテーマプリセット。
 - `@gridra-ui/playground`: ローカル確認とコンポーネントドキュメント用の Vite アプリ。
 
@@ -31,6 +31,12 @@ GRIDRA UI は、高密度でパネル中心の GRIDRA らしいインターフ�
 
 ```bash
 npm install @gridra-ui/react @gridra-ui/theme
+```
+
+自前のマークアップとCSSで操作Hookだけを使う場合は、代わりにheadlessパッケージを導入します。
+
+```bash
+npm install @gridra-ui/headless
 ```
 
 アプリケーション側では、テーマ CSS を明示的に import します。

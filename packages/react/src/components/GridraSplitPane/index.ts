@@ -1,1 +1,1 @@
-export * from "./GridraSplitPane";
+export * from "./GridraSplitPane.js";

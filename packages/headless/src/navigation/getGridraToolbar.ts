@@ -1,6 +1,6 @@
 import type { ReactNode, HTMLAttributes, ButtonHTMLAttributes } from "react";
-import { getGridraButtonProps } from "../forms/getGridraButtonProps";
-import { composeHandlers } from "../internal/composeHandlers";
+import { getGridraButtonProps } from "../forms/getGridraButtonProps.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
 
 export interface GridraToolbarAction {
   id: string;

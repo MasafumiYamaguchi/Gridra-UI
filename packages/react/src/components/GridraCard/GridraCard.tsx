@@ -1,5 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type GridraCardPadding = "sm" | "md" | "lg";
 export type GridraCardSurface = "surface" | "raised" | "input";
