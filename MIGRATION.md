@@ -41,6 +41,13 @@ See [Stepper designs](#stepper-designs) for the complete behavior.
   tooltips `10`, so review page elements with a `z-index` between those values
   and `100`. If you override the `z-index` of one overlay, give the others the
   same value to keep the drawing order and the Escape order aligned.
+- Pressing an overlay opened from inside a `GridraPopover`, dropdown menu or context
+  menu no longer closes the outer one. Pressing inside a dialog or command palette
+  also leaves the overlays behind it open.
+- Tab moves normally inside a nested `GridraDialog` instead of returning to its first
+  element each time. Popovers and other overlays in front of a dialog are now part of
+  its Tab order, after the last element of the dialog. The dialog and command palette
+  leave focus alone when your key handler calls `preventDefault` on Tab.
 - `GridraDialog` moves focus inside when it is open from the first render.
 - Three-pane `GridraSplitPane` sizes stay within `minSize` and `maxSize`. If the
   limits cannot add up to 100%, for example `minSize={40}`, the panes are split evenly.

@@ -13,7 +13,7 @@ import {
 import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
-import { useEscapeLayer } from "../internal/useEscapeLayer.js";
+import { useOverlayLayer } from "../internal/useOverlayLayer.js";
 import { useFloatingPosition } from "../internal/useFloatingPosition.js";
 import type { Placement } from "../internal/floating.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
@@ -133,11 +133,13 @@ export function useGridraHoverCard({
     }
   };
 
-  useEscapeLayer({
+  useOverlayLayer({
     open: currentOpen,
-    closeOnEscape,
     disabled,
-    onEscape: close,
+    closeOnEscape,
+    contentRef: cardRef,
+    triggerRef: anchorRef,
+    close,
   });
 
   // focus がアンカーとカードの間を移動しただけの場合は HoverCard を閉じない。

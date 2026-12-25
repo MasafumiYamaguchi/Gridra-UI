@@ -23,7 +23,7 @@ function pressTab(container: HTMLElement, shiftKey = false) {
     shiftKey,
     cancelable: true,
   });
-  trapTabFocus(container, event);
+  trapTabFocus([container], event);
 
   return event;
 }
@@ -113,7 +113,7 @@ describe("trapTabFocus", () => {
       cancelable: true,
     });
 
-    trapTabFocus(container, event);
+    trapTabFocus([container], event);
 
     expect(event.defaultPrevented).toBe(false);
     expect(document.activeElement).toBe(last);
@@ -123,7 +123,7 @@ describe("trapTabFocus", () => {
     render(
       <div
         data-testid="container"
-        onKeyDown={(event) => trapTabFocus(event.currentTarget, event)}
+        onKeyDown={(event) => trapTabFocus([event.currentTarget], event)}
       >
         <button>First</button>
         <button>Last</button>
@@ -138,5 +138,60 @@ describe("trapTabFocus", () => {
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "First" }),
     );
+  });
+});
+
+describe("trapTabFocus with several containers", () => {
+  function setupContainers(...markups: string[]) {
+    return markups.map((markup) => setup(markup).container);
+  }
+
+  function press(containers: HTMLElement[], shiftKey = false) {
+    const event = new KeyboardEvent("keydown", {
+      key: "Tab",
+      shiftKey,
+      cancelable: true,
+    });
+    trapTabFocus(containers, event);
+
+    return event.defaultPrevented;
+  }
+
+  it("connects containers in the given order and skips empty ones", () => {
+    const [second, empty, first] = setupContainers(
+      "<button>C</button><button>D</button>",
+      "<p>Text</p>",
+      "<button>A</button><button>B</button>",
+    );
+    const order = [first, empty, second];
+    const [a, b] = Array.from(first.querySelectorAll("button"));
+    const [c, d] = Array.from(second.querySelectorAll("button"));
+
+    b.focus();
+    expect(press(order)).toBe(true);
+    expect(document.activeElement).toBe(c);
+    expect(press(order)).toBe(false);
+
+    expect(press(order, true)).toBe(true);
+    expect(document.activeElement).toBe(b);
+
+    d.focus();
+    press(order);
+    expect(document.activeElement).toBe(a);
+    press(order, true);
+    expect(document.activeElement).toBe(d);
+  });
+
+  it("brings focus back from outside every container", () => {
+    const [first, last] = setupContainers("<button>A</button>", "<button>B</button>");
+    const outside = document.querySelector("button")!;
+
+    outside.focus();
+    press([first, last]);
+    expect(document.activeElement).toBe(first.querySelector("button"));
+
+    outside.focus();
+    press([first, last], true);
+    expect(document.activeElement).toBe(last.querySelector("button"));
   });
 });

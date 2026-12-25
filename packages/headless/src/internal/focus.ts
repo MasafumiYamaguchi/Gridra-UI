@@ -25,43 +25,49 @@ export interface TabFocusKeyboardEvent {
 }
 
 /**
- * Tab / Shift+Tabでのfocus移動をcontainer内で循環させ、背後のページへfocusが抜けないようにする。
+ * Tab / Shift+Tabでのfocus移動をcontainers内で循環させ、背後のページへfocusが抜けないようにする。
+ * containerが複数ある場合は、DOM上の位置に関係なく渡された順につなげる。
  * Tab以外のキーでは何もしない。伝播の停止は呼び出し側の都合なので、ここでは行わない。
  */
 export function trapTabFocus(
-  container: HTMLElement,
+  containers: readonly HTMLElement[],
   event: TabFocusKeyboardEvent,
 ): void {
   if (event.key !== "Tab") {
     return;
   }
 
-  const focusable = getFocusableElements(container);
+  const groups = containers
+    .map((container) => ({
+      container,
+      focusable: getFocusableElements(container),
+    }))
+    .filter(({ focusable }) => focusable.length > 0);
 
-  // 移動先がないままブラウザ既定のTab移動を許すとcontainerの外へ出るため、移動自体を止める。
-  if (focusable.length === 0) {
+  // 移動先がないままブラウザ既定のTab移動を許すとcontainersの外へ出るため、移動自体を止める。
+  if (groups.length === 0) {
     event.preventDefault();
 
     return;
   }
 
-  const first = focusable[0];
-  const last = focusable[focusable.length - 1];
-  const active = container.ownerDocument.activeElement;
-  const isOutside = !container.contains(active);
+  const active = groups[0].container.ownerDocument.activeElement;
+  const index = groups.findIndex(({ container }) => container.contains(active));
+  const current = groups[index]?.focusable;
 
-  // 端以外ではブラウザ既定の順送りに任せ、端かcontainer外にfocusがある時だけ反対端へ回す。
+  // container内の端以外ではブラウザ既定の順送りに任せ、端かcontainersの外にfocusがある時だけ移す。
   if (event.shiftKey) {
-    if (active === first || isOutside) {
+    if (!current || active === current[0]) {
       event.preventDefault();
-      last.focus();
+      const previous = groups[index > 0 ? index - 1 : groups.length - 1].focusable;
+      previous[previous.length - 1].focus();
     }
 
     return;
   }
 
-  if (active === last || isOutside) {
+  if (!current || active === current[current.length - 1]) {
     event.preventDefault();
-    first.focus();
+    groups[(index + 1) % groups.length].focusable[0].focus();
   }
 }
