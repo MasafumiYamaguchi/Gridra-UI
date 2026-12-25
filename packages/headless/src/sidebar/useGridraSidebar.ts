@@ -6,8 +6,8 @@ import {
   type HTMLAttributes,
   type KeyboardEventHandler,
 } from "react";
-import { useControllableValue } from "../useControllableValue";
-import { composeHandlers } from "../internal/composeHandlers";
+import { useControllableValue } from "../useControllableValue.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
 import { clampNumber, resolveCssLengthToPx } from "@gridra-ui/core";
 
 /** Sidebar の既定の開幅 (px)。react 側の既定値と共有する。 */

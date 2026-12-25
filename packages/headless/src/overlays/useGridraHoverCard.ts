@@ -7,13 +7,16 @@ import {
   type HTMLAttributes,
   type Ref,
   type FocusEvent as ReactFocusEvent,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
 } from "react";
-import { useControllableValue } from "../useControllableValue";
-import { composeHandlers } from "../internal/composeHandlers";
-import { mergeRefs } from "../internal/mergeRefs";
-import { useDocumentEvent } from "../internal/useDocumentEvent";
-import { useFloatingPosition } from "../internal/useFloatingPosition";
-import type { Placement } from "../internal/floating";
+import { useControllableValue } from "../useControllableValue.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
+import { mergeRefs } from "../internal/mergeRefs.js";
+import { useDocumentEvent } from "../internal/useDocumentEvent.js";
+import { useFloatingPosition } from "../internal/useFloatingPosition.js";
+import type { Placement } from "../internal/floating.js";
+import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export interface UseGridraHoverCardOptions {
   open?: boolean;
@@ -170,7 +173,16 @@ export function useGridraHoverCard({
 
   const getTriggerProps = <T extends HTMLElement = HTMLButtonElement>(
     props: HTMLAttributes<T> & { ref?: Ref<T> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<T>, {
+    "aria-controls": string | undefined;
+    "aria-expanded": boolean | undefined;
+    "aria-haspopup": "dialog";
+    onBlur: (event: ReactFocusEvent<T>) => void;
+    onFocus: (event: ReactFocusEvent<T>) => void;
+    onMouseEnter: (event: ReactMouseEvent<T>) => void;
+    onMouseLeave: (event: ReactMouseEvent<T>) => void;
+    ref: MergedRef<T>;
+  }> => ({
     ...props,
     "aria-controls": !disabled && currentOpen ? cardId : undefined,
     "aria-expanded": !disabled ? currentOpen : undefined,
@@ -191,7 +203,16 @@ export function useGridraHoverCard({
    */
   const getContentProps = (
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<HTMLDivElement>, {
+    id: string;
+    role: "dialog";
+    onBlur: (event: ReactFocusEvent<HTMLDivElement>) => void;
+    onFocus: (event: ReactFocusEvent<HTMLDivElement>) => void;
+    onMouseEnter: (event: ReactMouseEvent<HTMLDivElement>) => void;
+    onMouseLeave: (event: ReactMouseEvent<HTMLDivElement>) => void;
+    ref: MergedRef<HTMLDivElement>;
+    style: MergeProps<CSSProperties, { position: "fixed"; top: number; left: number }>;
+  }> => ({
     ...props,
     id: cardId,
     role: "dialog" as const,

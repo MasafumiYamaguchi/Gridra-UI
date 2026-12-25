@@ -1,5 +1,5 @@
 import type { LabelHTMLAttributes } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export interface GridraLabelProps extends LabelHTMLAttributes<HTMLLabelElement> {}
 

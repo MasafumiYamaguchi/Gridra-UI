@@ -1,6 +1,6 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { DetailedReactHTMLElement, HTMLAttributes, ReactNode } from "react";
 import { createElement } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type GridraListAs = "ul" | "ol";
 export type GridraListSize = "sm" | "md" | "lg";
@@ -15,6 +15,7 @@ export interface GridraListProps extends HTMLAttributes<HTMLElement> {
   spacing?: GridraListSpacing;
 }
 
+// createElementの推論結果(属性一覧)が配布する型定義へ展開されないよう、戻り値型を明示する。
 export function GridraList({
   as = "ul",
   children,
@@ -25,7 +26,7 @@ export function GridraList({
   size = "md",
   spacing = "normal",
   ...props
-}: GridraListProps) {
+}: GridraListProps): DetailedReactHTMLElement<HTMLAttributes<HTMLElement> & { className: string }, HTMLElement> {
   const rootClassName = cx(
     "gridra-list",
     `gridra-list--${size}`,

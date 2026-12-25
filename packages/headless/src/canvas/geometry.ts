@@ -5,7 +5,7 @@ import {
   normalizeGridSpan,
   parseCssPx,
 } from "@gridra-ui/core";
-import type { GridraNodePlacement } from "./types";
+import type { GridraNodePlacement } from "./types.js";
 
 export { normalizeGridLine, normalizeGridSpan };
 

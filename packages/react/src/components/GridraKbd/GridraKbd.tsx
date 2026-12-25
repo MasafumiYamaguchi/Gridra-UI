@@ -1,5 +1,5 @@
 import type { HTMLAttributes } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type GridraKbdSize = "sm" | "md";
 

@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { useGridraTabs, type UseGridraTabsOptions } from "@gridra-ui/headless";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type {
   GridraTabsOrientation,

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { isNumericString } from "../internal/number";
+import { isNumericString } from "../internal/number.js";
 
 export interface GridraInspectorPlacement {
   x: number;

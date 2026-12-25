@@ -1,6 +1,6 @@
 import { Children, type HTMLAttributes, type ReactNode } from "react";
-import { cx } from "../../internal/classNames";
-import { GridraBox, type GridraBoxProps } from "../GridraBox";
+import { cx } from "../../internal/classNames.js";
+import { GridraBox, type GridraBoxProps } from "../GridraBox/index.js";
 
 export type GridraStackDirection = "vertical" | "horizontal";
 export type GridraStackGap = "none" | "xs" | "sm" | "md" | "lg";

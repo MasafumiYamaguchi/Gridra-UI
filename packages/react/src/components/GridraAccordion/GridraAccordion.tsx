@@ -3,7 +3,7 @@ import {
   useGridraAccordion,
   type UseGridraAccordionOptions,
 } from "@gridra-ui/headless";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type {
   GridraAccordionType,

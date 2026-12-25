@@ -1,6 +1,6 @@
 import { getGridraProgress } from "@gridra-ui/headless";
 import type { HTMLAttributes } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type GridraProgressSize = "sm" | "md" | "lg";
 

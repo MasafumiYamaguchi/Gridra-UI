@@ -1,5 +1,5 @@
 import { useState, type ReactNode, type ButtonHTMLAttributes } from "react";
-import { composeHandlers } from "../internal/composeHandlers";
+import { composeHandlers } from "../internal/composeHandlers.js";
 
 export interface GridraStepperItem {
   id: string;

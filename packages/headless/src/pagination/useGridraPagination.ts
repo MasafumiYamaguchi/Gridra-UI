@@ -13,7 +13,7 @@ import {
   normalizePageSizeOptions,
   normalizeSiblingOrBoundaryCount,
   normalizeTotalItems,
-} from "./paginationUtils";
+} from "./paginationUtils.js";
 
 export interface UseGridraPaginationOptions {
   page?: number;

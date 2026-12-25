@@ -1,5 +1,5 @@
 /* テーマクラスの生成・抽出・祖先探索と、Portal先の取得を行うヘルパー。 */
-import type { GridraThemeName } from "../theme";
+import type { GridraThemeName } from "../theme.js";
 
 export const GRIDRA_THEME_CLASS_PREFIX = "gridra-theme-";
 

@@ -6,17 +6,20 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
   type Ref,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
 } from "react";
-import { useControllableValue } from "../useControllableValue";
-import { composeHandlers } from "../internal/composeHandlers";
-import { mergeRefs } from "../internal/mergeRefs";
-import { useFloatingPosition } from "../internal/useFloatingPosition";
+import { useControllableValue } from "../useControllableValue.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
+import { mergeRefs } from "../internal/mergeRefs.js";
+import { useFloatingPosition } from "../internal/useFloatingPosition.js";
 import {
   useMenuDismiss,
   useMenuNavigation,
   type MenuItemButtonProps,
-} from "../internal/useMenuNavigation";
-import type { GridraDropdownMenuItem } from "../menu/menuItems";
+} from "../internal/useMenuNavigation.js";
+import type { GridraDropdownMenuItem } from "../menu/menuItems.js";
+import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export interface UseGridraDropdownMenuOptions {
   items: GridraDropdownMenuItem[];
@@ -154,7 +157,14 @@ export function useGridraDropdownMenu({
 
   const getTriggerProps = <T extends HTMLElement = HTMLButtonElement>(
     props: HTMLAttributes<T> & { ref?: Ref<T> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<T>, {
+    "aria-controls": string | undefined;
+    "aria-expanded": boolean | undefined;
+    "aria-haspopup": "menu";
+    onClick: (event: ReactMouseEvent<T>) => void;
+    onKeyDown: (event: KeyboardEvent<T>) => void;
+    ref: MergedRef<T>;
+  }> => ({
     ...props,
     "aria-controls": !disabled && currentOpen ? menuId : undefined,
     "aria-expanded": !disabled ? currentOpen : undefined,
@@ -168,7 +178,13 @@ export function useGridraDropdownMenu({
 
   const getMenuProps = (
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<HTMLDivElement>, {
+    id: string;
+    role: "menu";
+    onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
+    ref: MergedRef<HTMLDivElement>;
+    style: MergeProps<CSSProperties, { position: "fixed"; top: number; left: number }>;
+  }> => ({
     ...props,
     id: menuId,
     role: "menu" as const,

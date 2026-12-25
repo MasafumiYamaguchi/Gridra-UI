@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { formatCssLength } from "@gridra-ui/core";
-import { GridraBox, type GridraBoxProps } from "../GridraBox";
-import { cx } from "../../internal/classNames";
+import { GridraBox, type GridraBoxProps } from "../GridraBox/index.js";
+import { cx } from "../../internal/classNames.js";
 
 export type GridraGridLayoutGap = "none" | "xs" | "sm" | "md" | "lg";
 export type GridraGridLayoutAlign = "start" | "center" | "end" | "stretch";

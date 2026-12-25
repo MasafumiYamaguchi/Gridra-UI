@@ -1,1 +1,1 @@
-export * from "./GridraAlert";
+export * from "./GridraAlert.js";

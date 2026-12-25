@@ -1,7 +1,7 @@
 import type { CSSProperties, HTMLAttributes } from "react";
 import type { GridraRect } from "@gridra-ui/core";
 import { normalizeGridLine, normalizeGridSpan } from "@gridra-ui/core";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export interface GridraSelectionBoxPlacement {
   column: number;

@@ -3,8 +3,8 @@ import {
   type GridraToolbarAction,
 } from "@gridra-ui/headless";
 import { Fragment, type HTMLAttributes, type ReactNode } from "react";
-import { cx } from "../../internal/classNames";
-import { GridraButton, type GridraButtonProps } from "../GridraButton";
+import { cx } from "../../internal/classNames.js";
+import { GridraButton, type GridraButtonProps } from "../GridraButton/index.js";
 
 export type { GridraToolbarAction };
 

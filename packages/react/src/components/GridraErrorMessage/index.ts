@@ -1,1 +1,1 @@
-export * from "./GridraErrorMessage";
+export * from "./GridraErrorMessage.js";

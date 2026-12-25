@@ -2,4 +2,4 @@ export {
   GridraSelectableGrid,
   type GridraSelectableGridItem,
   type GridraSelectableGridProps,
-} from "./GridraSelectableGrid";
+} from "./GridraSelectableGrid.js";

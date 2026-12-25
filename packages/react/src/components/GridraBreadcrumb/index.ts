@@ -1,1 +1,1 @@
-export * from "./GridraBreadcrumb";
+export * from "./GridraBreadcrumb.js";

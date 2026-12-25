@@ -1,13 +1,13 @@
 /* ポップアップの実寸とアンカー位置を測り、表示方向と座標を管理するヘルパー。 */
 import { useEffect, useState, type RefObject } from "react";
-import { useClientLayoutEffect } from "./useClientLayoutEffect";
+import { useClientLayoutEffect } from "./useClientLayoutEffect.js";
 import {
   computeFloatingPosition,
   isOutOfViewport,
   oppositePlacement,
   type Placement,
   type PositionCoords,
-} from "./floating";
+} from "./floating.js";
 
 export interface UseFloatingPositionOptions<TPlacement extends Placement> {
   open: boolean;

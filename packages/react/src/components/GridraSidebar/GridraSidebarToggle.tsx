@@ -1,6 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { useGridraSidebarToggle } from "@gridra-ui/headless";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export interface GridraSidebarToggleProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,

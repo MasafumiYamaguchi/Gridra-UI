@@ -8,9 +8,9 @@ import {
   type KeyboardEvent,
   type Ref,
 } from "react";
-import { composeHandlers } from "../internal/composeHandlers";
-import { mergeRefs } from "../internal/mergeRefs";
-import { uniqueById } from "../internal/uniqueById";
+import { composeHandlers } from "../internal/composeHandlers.js";
+import { mergeRefs } from "../internal/mergeRefs.js";
+import { uniqueById } from "../internal/uniqueById.js";
 
 export type GridraAccordionType = "single" | "multiple";
 

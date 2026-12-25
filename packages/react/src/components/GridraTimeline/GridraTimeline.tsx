@@ -1,5 +1,5 @@
 import type { OlHTMLAttributes, ReactNode } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type GridraTimelineOrientation = "vertical" | "horizontal";
 export type GridraTimelineSize = "sm" | "md" | "lg";

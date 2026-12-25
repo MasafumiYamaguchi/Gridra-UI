@@ -1,6 +1,6 @@
 import { useGridraStepper, type GridraStepperItem } from "@gridra-ui/headless";
 import { useId, type CSSProperties, type HTMLAttributes } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type { GridraStepperItem } from "@gridra-ui/headless";
 

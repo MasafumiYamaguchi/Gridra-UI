@@ -6,12 +6,12 @@ import {
   type GridraPropertyFieldSchema,
 } from "@gridra-ui/headless";
 import type { HTMLAttributes } from "react";
-import { cx } from "../../internal/classNames";
-import { GridraField } from "../GridraField";
-import { GridraInput } from "../GridraInput";
-import { GridraPanel } from "../GridraPanel";
-import { GridraSelect } from "../GridraSelect";
-import { GridraSwitch } from "../GridraSwitch";
+import { cx } from "../../internal/classNames.js";
+import { GridraField } from "../GridraField/index.js";
+import { GridraInput } from "../GridraInput/index.js";
+import { GridraPanel } from "../GridraPanel/index.js";
+import { GridraSelect } from "../GridraSelect/index.js";
+import { GridraSwitch } from "../GridraSwitch/index.js";
 
 export type {
   GridraNodePropertiesSchema,

@@ -1,4 +1,4 @@
-import type { GridraSelectionMode } from "./types";
+import type { GridraSelectionMode } from "./types.js";
 import type { GridraId } from "@gridra-ui/core";
 import type { PointerEvent } from "react";
 

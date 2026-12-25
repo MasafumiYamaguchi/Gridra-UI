@@ -8,8 +8,8 @@ import type { CSSProperties, HTMLAttributes } from "react";
 import { useMemo } from "react";
 import { formatCssLength, formatCssLengthWithMin } from "@gridra-ui/core";
 
-import { cx } from "../../internal/classNames";
-import { GridraSidebarToggle } from "./GridraSidebarToggle";
+import { cx } from "../../internal/classNames.js";
+import { GridraSidebarToggle } from "./GridraSidebarToggle.js";
 
 export type GridraSidebarSide = "left" | "right";
 

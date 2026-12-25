@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from "react";
 import {
   getGridraButtonProps,
   type GridraButtonBehaviorOptions,
-} from "./getGridraButtonProps";
+} from "./getGridraButtonProps.js";
 
 export interface GridraIconButtonBehaviorOptions extends GridraButtonBehaviorOptions {
   label: string;

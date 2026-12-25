@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from "react";
 import type { GridraId, GridraSelectableItem } from "@gridra-ui/core";
-import { useControllableValue } from "../useControllableValue";
-import { composeHandlers } from "../internal/composeHandlers";
+import { useControllableValue } from "../useControllableValue.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
 
 export interface UseGridraSelectableGridOptions<
   TItem extends GridraSelectableItem = GridraSelectableItem,

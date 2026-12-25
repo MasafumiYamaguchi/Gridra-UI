@@ -1,4 +1,5 @@
 import { useState, type InputHTMLAttributes, type ChangeEvent } from "react";
+import type { MergeProps } from "../internal/getterProps.js";
 
 export type UseGridraSliderOptions = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -12,7 +13,16 @@ export function useGridraSlider({
   min,
   onChange,
   ...props
-}: UseGridraSliderOptions = {}) {
+}: UseGridraSliderOptions = {}): {
+  displayNumericValue: number;
+  inputProps: MergeProps<UseGridraSliderOptions, {
+    defaultValue: InputHTMLAttributes<HTMLInputElement>["defaultValue"];
+    min: InputHTMLAttributes<HTMLInputElement>["min"];
+    onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+    type: "range";
+    value: InputHTMLAttributes<HTMLInputElement>["value"];
+  }>;
+} {
   // value未指定時に表示ラベルを更新するため、内部の数値表現を保持する。
   const [uncontrolledValue, setUncontrolledValue] = useState(() =>
     getDisplayValue(defaultValue ?? min ?? 0),

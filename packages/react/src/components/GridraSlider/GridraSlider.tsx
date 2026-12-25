@@ -1,6 +1,6 @@
 import { useGridraSlider } from "@gridra-ui/headless";
 import type { InputHTMLAttributes, ReactNode } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type GridraSliderSize = "sm" | "md" | "lg";
 

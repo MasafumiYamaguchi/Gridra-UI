@@ -1,5 +1,5 @@
 import type { HTMLAttributes } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type GridraDividerOrientation = "horizontal" | "vertical";
 export type GridraDividerSpacing = "none" | "sm" | "md" | "lg";

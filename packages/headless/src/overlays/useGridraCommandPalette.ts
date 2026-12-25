@@ -11,12 +11,14 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type Ref,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
-import { useControllableValue } from "../useControllableValue";
-import { trapTabFocus } from "../internal/focus";
-import { composeHandlers } from "../internal/composeHandlers";
-import { mergeRefs } from "../internal/mergeRefs";
+import { useControllableValue } from "../useControllableValue.js";
+import { trapTabFocus } from "../internal/focus.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
+import { mergeRefs } from "../internal/mergeRefs.js";
 import { clampIndex } from "@gridra-ui/core";
+import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 // idは選択状態・action通知・ref管理をつなぐ安定したコマンド識別子として使う。
 export interface GridraCommandPaletteCommandItem {
@@ -371,7 +373,13 @@ export function useGridraCommandPalette({
 
   const getDialogProps = (
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<HTMLDivElement>, {
+    role: "dialog";
+    "aria-modal": true;
+    "aria-labelledby": string;
+    onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
+    ref: MergedRef<HTMLDivElement>;
+  }> => ({
     ...props,
     role: "dialog" as const,
     "aria-modal": true as const,
@@ -382,7 +390,9 @@ export function useGridraCommandPalette({
     }),
   });
 
-  const getBackdropProps = (props: HTMLAttributes<HTMLDivElement> = {}) => ({
+  const getBackdropProps = (props: HTMLAttributes<HTMLDivElement> = {}): MergeProps<HTMLAttributes<HTMLDivElement>, {
+    onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void;
+  }> => ({
     ...props,
     onPointerDown: composeHandlers(
       props.onPointerDown,

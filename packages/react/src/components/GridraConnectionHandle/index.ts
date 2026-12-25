@@ -1,1 +1,1 @@
-export * from "./GridraConnectionHandle";
+export * from "./GridraConnectionHandle.js";

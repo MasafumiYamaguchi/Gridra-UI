@@ -1,8 +1,8 @@
-import { createRect, getConnectionPath, getConnectionPoint, getNodeRect, type GridMetrics } from "./geometry";
-import { getConnectionKey } from "./connectionUtils";
-import { createGridLines, createNodeSnapGuides } from "./snapGuideUtils";
-import type { GridraCanvasNode, GridraCanvasOverlayProps, GridraCanvasState } from "./types";
-import type { Operation } from "./operation";
+import { createRect, getConnectionPath, getConnectionPoint, getNodeRect, type GridMetrics } from "./geometry.js";
+import { getConnectionKey } from "./connectionUtils.js";
+import { createGridLines, createNodeSnapGuides } from "./snapGuideUtils.js";
+import type { GridraCanvasNode, GridraCanvasOverlayProps, GridraCanvasState } from "./types.js";
+import type { Operation } from "./operation.js";
 
 type OverlayData = Pick<GridraCanvasOverlayProps, "width" | "height" | "segments" | "previewPath" | "selectionRect" | "snapGuides" | "gridLines">;
 

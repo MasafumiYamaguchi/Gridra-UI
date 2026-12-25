@@ -1,10 +1,24 @@
-import type { InputHTMLAttributes } from "react";
-import { resolveAriaInvalid, useControlDescriptionIds } from "./formControl";
+import type { InputHTMLAttributes, AriaAttributes } from "react";
+import { resolveAriaInvalid, useControlDescriptionIds } from "./formControl.js";
+import type { MergeProps } from "./getterProps.js";
 
 export interface NativeChoiceControlOptions {
   inputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
   hasDescription?: boolean;
   invalid?: boolean;
+}
+
+/** ネイティブ checkbox / radio 向けフックの戻り値。 */
+export interface UseNativeChoiceControlResult<TType extends "checkbox" | "radio"> {
+  controlId: string;
+  descriptionId: string | undefined;
+  inputProps: MergeProps<Omit<InputHTMLAttributes<HTMLInputElement>, "type">, {
+    "aria-describedby": string | undefined;
+    "aria-invalid": AriaAttributes["aria-invalid"];
+    id: string;
+    type: TType;
+  }>;
+  descriptionProps: { id: string | undefined };
 }
 
 /**
@@ -23,7 +37,7 @@ export function useNativeChoiceControl<TType extends "checkbox" | "radio">(
     hasDescription = false,
     invalid = false,
   }: NativeChoiceControlOptions = {},
-) {
+): UseNativeChoiceControlResult<TType> {
   const { controlId, descriptionId } = useControlDescriptionIds(
     inputProps.id,
     hasDescription,

@@ -1,1 +1,1 @@
-export * from "./GridraGridLayout";
+export * from "./GridraGridLayout.js";

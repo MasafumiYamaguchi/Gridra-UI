@@ -1,1 +1,1 @@
-export * from "./GridraResizeHandle";
+export * from "./GridraResizeHandle.js";
