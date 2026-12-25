@@ -2511,9 +2511,15 @@
   z-index: 100;
 }
 
+/*
+ * 浮動要素の幅は、置かれた位置ではなく内容で決める。
+ * 幅がautoだと画面の右端に近いほど縮み、縮んだ幅をもとに位置を決めてしまうため、max-contentにそろえる。
+ * max-widthに画面幅の上限を加え、指定幅より狭い画面でもはみ出さないようにする。
+ */
 .gridra-popover {
   position: fixed;
-  max-width: var(--gridra-popover-max-width, 320px);
+  width: max-content;
+  max-width: min(var(--gridra-popover-max-width, 320px), 100vw);
   border: 1px solid var(--gridra-color-border);
   background: var(--gridra-color-surface-raised);
   color: var(--gridra-color-text);
@@ -2669,8 +2675,9 @@
 
 .gridra-dropdown-menu {
   position: fixed;
+  width: max-content;
   min-width: var(--gridra-dropdown-menu-min-width, 140px);
-  max-width: var(--gridra-dropdown-menu-max-width, 320px);
+  max-width: min(var(--gridra-dropdown-menu-max-width, 320px), 100vw);
   border: 1px solid var(--gridra-color-border);
   background: var(--gridra-color-surface-raised);
   color: var(--gridra-color-text);
@@ -3060,9 +3067,9 @@
 
 .gridra-hover-card {
   position: fixed;
-  width: var(--gridra-hover-card-width, auto);
+  width: var(--gridra-hover-card-width, max-content);
   min-width: var(--gridra-hover-card-min-width, 0);
-  max-width: var(--gridra-hover-card-max-width, 320px);
+  max-width: min(var(--gridra-hover-card-max-width, 320px), 100vw);
   height: var(--gridra-hover-card-height, auto);
   min-height: var(--gridra-hover-card-min-height, 0);
   max-height: var(--gridra-hover-card-max-height, none);
@@ -4259,7 +4266,8 @@
 
 .gridra-tooltip {
   position: fixed;
-  max-width: var(--gridra-tooltip-max-width, 240px);
+  width: max-content;
+  max-width: min(var(--gridra-tooltip-max-width, 240px), 100vw);
   border: 1px solid var(--gridra-color-border);
   background: var(--gridra-color-surface-raised);
   color: var(--gridra-color-text);

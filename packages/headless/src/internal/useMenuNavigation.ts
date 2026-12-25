@@ -2,7 +2,6 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
   type ButtonHTMLAttributes,
   type Dispatch,
   type KeyboardEvent,
@@ -12,6 +11,7 @@ import {
 import { clampIndex } from "@gridra-ui/core";
 import { composeHandlers } from "./composeHandlers.js";
 import { mergeRefs } from "./mergeRefs.js";
+import { useStateWithReset } from "./useStateWithReset.js";
 import {
   isCommand,
   type GridraDropdownMenuCommandItem,
@@ -24,7 +24,7 @@ export type MenuItemButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export interface UseMenuNavigationOptions {
   items: readonly GridraDropdownMenuItem[];
-  /** menuが開いている間だけ、先頭の有効itemへfocusを移す。 */
+  /** menuのDOMが描画されている間だけtrueにする。trueになった時に、activeIndexのitemへfocusを移す。 */
   open: boolean;
   /** trueの間はitemを実行しない。 */
   disabled?: boolean;
@@ -65,7 +65,6 @@ export function useMenuNavigation({
   close,
 }: UseMenuNavigationOptions): UseMenuNavigationResult {
   const itemRefs = useRef<Map<string, HTMLElement>>(new Map());
-  const [activeIndex, setActiveIndex] = useState(0);
 
   // separatorを描画対象に残しつつ、実行・focus対象はcommand itemだけに限定する。
   const commandItems = useMemo(() => items.filter(isCommand), [items]);
@@ -82,6 +81,14 @@ export function useMenuNavigation({
   // 参照で依存すると毎render先頭へfocusが戻るため、id列の内容が同じなら同じ値になる文字列を依存に使う。
   // 区切りのNUL文字はidに含まれない前提で、id同士の連結が別の列と衝突しないようにしている。
   const enabledIdsKey = useMemo(() => enabledIds.join("\u0000"), [enabledIds]);
+
+  // 有効なitemの並びが変わったら、先頭から選び直す。
+  const [activeIndex, setActiveIndex] = useStateWithReset(0, enabledIdsKey);
+  // 閉じている間に先頭へ戻し、次に開いた時に前回のitemから始めない。
+  // 開くのと同時に末尾を指定する操作（ArrowUp）を打ち消さないよう、開いた時には戻さない。
+  if (!open && activeIndex !== 0) {
+    setActiveIndex(0);
+  }
 
   const safeActiveIndex = clampIndex(activeIndex, enabledIds.length);
 
@@ -116,23 +123,9 @@ export function useMenuNavigation({
       return;
     }
 
-    itemRefs.current.get(enabledIds[0])?.focus();
+    itemRefs.current.get(enabledIds[safeActiveIndex])?.focus();
     // enabledIdsの変化はenabledIdsKeyで検知する（上のコメント参照）。
   }, [open, enabledIdsKey]);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    // 閉じた時（とunmount時）に、残ったitem要素への参照を手放す。
-    // enabledIdsの変化でも消すと、同じcommitで付け直したrefまで消えてfocus移動が効かなくなるため、開閉だけを契機にする。
-    const refs = itemRefs.current;
-
-    return () => {
-      refs.clear();
-    };
-  }, [open]);
 
   const handleMenuKeyDown = (event: KeyboardEvent) => {
     if (enabledIds.length === 0) {

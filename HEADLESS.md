@@ -15,6 +15,10 @@ prop getters; the caller renders the elements and decides whether to use a porta
 Floating and canvas bindings include structural positioning styles. Those
 styles express geometry, not Gridra colors, spacing presets or visual variants.
 
+Give floating elements a width that does not depend on their position, such as
+`width: max-content` with a `max-width`. With `width: auto` the browser shrinks them
+near the right edge of the screen, and the hook measures the shrunken size.
+
 ## Migrated behavior and models
 
 | Styled API | Headless API |

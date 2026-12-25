@@ -1,9 +1,6 @@
 import {
-  useCallback,
-  useEffect,
   useId,
   useRef,
-  useState,
   type HTMLAttributes,
   type Ref,
   type FocusEvent as ReactFocusEvent,
@@ -15,6 +12,8 @@ import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
 import { useOverlayLayer } from "../internal/useOverlayLayer.js";
 import { useFloatingPosition } from "../internal/useFloatingPosition.js";
+import { usePortalMounted } from "../internal/usePortalMounted.js";
+import { useTimer } from "../internal/useTimer.js";
 import type { Placement } from "../internal/floating.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
@@ -47,47 +46,29 @@ export function useGridraHoverCard({
 }: UseGridraHoverCardOptions = {}) {
   const anchorRef = useRef<HTMLElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
-  // show/hideの遅延処理をまたいでtimerIDを保持する。
-  // 再レンダリングしても値を失わず、不要なタイマーを確実にクリアできるようにするため。
-  const showTimerRef = useRef<number | null>(null);
-  const hideTimerRef = useRef<number | null>(null);
+  const showTimer = useTimer();
+  const hideTimer = useTimer();
   // open が渡された場合は controlled、未指定の場合は defaultOpen を初期値にした uncontrolled として扱う。
   const [currentOpen, setCurrentOpen] = useControllableValue(
     open,
     defaultOpen,
     onOpenChange,
   );
-  const [portalMounted, setPortalMounted] = useState(false);
+  const portalMounted = usePortalMounted();
   const cardId = useId();
 
   // hover/focus の出入りが短時間に連続しても古い show/hide 処理が残らないよう、両方のタイマーを解除する。
-  const clearTimers = useCallback(() => {
-    if (showTimerRef.current !== null) {
-      window.clearTimeout(showTimerRef.current);
-      showTimerRef.current = null;
-    }
-
-    if (hideTimerRef.current !== null) {
-      window.clearTimeout(hideTimerRef.current);
-      hideTimerRef.current = null;
-    }
-  }, []);
-
-  // Portal の描画先は document に依存するため、クライアントでマウントされた後にだけ参照する。
-  // SSR 時や初回レンダリング時に document へアクセスしないようにする。
-  useEffect(() => {
-    setPortalMounted(true);
-
-    return clearTimers;
-  }, [clearTimers]);
+  const clearTimers = () => {
+    showTimer.clear();
+    hideTimer.clear();
+  };
 
   // アンカーとカードの位置・サイズから表示座標を計算する。
   const { coords, resolvedPlacement } = useFloatingPosition({
     anchorRef,
-    disabled,
     floatingRef: cardRef,
     offset,
-    open: currentOpen,
+    open: currentOpen && !disabled && portalMounted,
     placement,
   });
 
@@ -98,25 +79,13 @@ export function useGridraHoverCard({
     }
 
     clearTimers();
-    showTimerRef.current = window.setTimeout(
-      () => {
-        setCurrentOpen(true);
-        showTimerRef.current = null;
-      },
-      Math.max(0, showDelay),
-    );
+    showTimer.start(() => setCurrentOpen(true), showDelay);
   };
 
   // 非表示もmouse/focusの両方から呼ばれるため、即閉じせずhideDelayで操作の揺れを吸収する。
   const startHide = () => {
     clearTimers();
-    hideTimerRef.current = window.setTimeout(
-      () => {
-        setCurrentOpen(false);
-        hideTimerRef.current = null;
-      },
-      Math.max(0, hideDelay),
-    );
+    hideTimer.start(() => setCurrentOpen(false), hideDelay);
   };
 
   // Escapeなど明示的な閉じ操作ではdelayを待たず、残っているtimerも同時に破棄する。
@@ -126,12 +95,7 @@ export function useGridraHoverCard({
   };
 
   // カード内へ入った時はhideだけを止め、すでに予約されたshowはclearTimers側で管理する。
-  const cancelHide = () => {
-    if (hideTimerRef.current !== null) {
-      window.clearTimeout(hideTimerRef.current);
-      hideTimerRef.current = null;
-    }
-  };
+  const cancelHide = hideTimer.clear;
 
   useOverlayLayer({
     open: currentOpen,

@@ -1,8 +1,6 @@
 import {
-  useEffect,
   useId,
   useRef,
-  useState,
   type HTMLAttributes,
   type Ref,
   type CSSProperties,
@@ -13,6 +11,8 @@ import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
 import { useFloatingPosition } from "../internal/useFloatingPosition.js";
+import { usePortalMounted } from "../internal/usePortalMounted.js";
+import { useTimer } from "../internal/useTimer.js";
 import type { Placement } from "../internal/floating.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
@@ -41,34 +41,21 @@ export function useGridraTooltip({
   // childrenはTooltipを表示するきっかけとなるアンカー要素として扱う。
   const anchorRef = useRef<HTMLElement | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
-  const openTimerRef = useRef<number | null>(null);
+  const openTimer = useTimer();
   const [currentOpen, setCurrentOpen] = useControllableValue(
     open,
     defaultOpen,
     onOpenChange,
   );
-  const [portalMounted, setPortalMounted] = useState(false);
+  const portalMounted = usePortalMounted();
   const tooltipId = useId();
-
-  useEffect(() => {
-    // documentが使えるクライアント側でのみPortalを許可する。
-    setPortalMounted(true);
-
-    return () => {
-      // 表示待ちのまま破棄された場合に、遅延コールバックがstateを更新しないようにする。
-      if (openTimerRef.current !== null) {
-        window.clearTimeout(openTimerRef.current);
-      }
-    };
-  }, []);
 
   // アンカーとTooltipの実寸から、画面内に収まる座標と向きを求める。
   const { coords, resolvedPlacement } = useFloatingPosition({
     anchorRef,
-    disabled,
     floatingRef: tooltipRef,
     offset,
-    open: currentOpen,
+    open: currentOpen && !disabled && portalMounted,
     placement,
   });
 
@@ -77,27 +64,12 @@ export function useGridraTooltip({
       return;
     }
 
-    if (openTimerRef.current !== null) {
-      // hoverとfocusが連続しても、表示タイマーを重複させない。
-      window.clearTimeout(openTimerRef.current);
-    }
-
-    openTimerRef.current = window.setTimeout(
-      () => {
-        setCurrentOpen(true);
-        openTimerRef.current = null;
-      },
-      Math.max(0, showDelay),
-    );
+    openTimer.start(() => setCurrentOpen(true), showDelay);
   };
 
   const close = () => {
     // 表示前に離れた場合は待機タイマーも取り消す。
-    if (openTimerRef.current !== null) {
-      window.clearTimeout(openTimerRef.current);
-      openTimerRef.current = null;
-    }
-
+    openTimer.clear();
     setCurrentOpen(false);
   };
 

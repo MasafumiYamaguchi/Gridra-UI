@@ -1,8 +1,6 @@
 import {
-  useEffect,
   useId,
   useRef,
-  useState,
   type HTMLAttributes,
   type KeyboardEvent,
   type Ref,
@@ -18,6 +16,7 @@ import {
   type MenuItemButtonProps,
 } from "../internal/useMenuNavigation.js";
 import { useOverlayLayer } from "../internal/useOverlayLayer.js";
+import { usePortalMounted } from "../internal/usePortalMounted.js";
 import type { GridraDropdownMenuItem } from "../menu/menuItems.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
@@ -56,13 +55,11 @@ export function useGridraDropdownMenu({
     defaultOpen,
     onOpenChange,
   );
-  const [portalMounted, setPortalMounted] = useState(false);
+  const portalMounted = usePortalMounted();
   const menuId = useId();
 
-  // document.bodyへPortalするため、SSR/初回renderではmenuを出さない。
-  useEffect(() => {
-    setPortalMounted(true);
-  }, []);
+  // menuのDOMが実際に描画されている間だけ、focusの移動と位置の計測を行う。
+  const visible = currentOpen && !disabled && portalMounted;
 
   const close = () => {
     setCurrentOpen(false);
@@ -78,21 +75,19 @@ export function useGridraDropdownMenu({
     getItemProps: getNavigationItemProps,
   } = useMenuNavigation({
     items,
-    open: currentOpen,
+    open: visible,
     disabled,
     onAction,
     closeOnAction,
     close,
   });
 
-  // 開くたびにactiveIndexを先頭へ戻し、前回hoverしていたitemへ誤ってfocusしないようにする。
   const openMenu = () => {
     if (disabled) {
       return;
     }
 
     setCurrentOpen(true);
-    setActiveIndex(0);
   };
 
   const toggleOpen = () => {
@@ -107,10 +102,9 @@ export function useGridraDropdownMenu({
   const { coords, resolvedPlacement } = useFloatingPosition({
     alignment: "start",
     anchorRef: triggerRef,
-    disabled,
     floatingRef: menuRef,
     offset,
-    open: currentOpen,
+    open: visible,
     placement,
   });
 
@@ -145,7 +139,7 @@ export function useGridraDropdownMenu({
         event.preventDefault();
         if (!currentOpen) {
           openMenu();
-          setActiveIndex(enabledIds.length > 0 ? enabledIds.length - 1 : 0);
+          setActiveIndex(Math.max(0, enabledIds.length - 1));
         }
 
         break;

@@ -1,8 +1,6 @@
 import {
-  useEffect,
   useId,
   useRef,
-  useState,
   type HTMLAttributes,
   type Ref,
   type CSSProperties,
@@ -12,6 +10,7 @@ import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
 import { useOverlayLayer } from "../internal/useOverlayLayer.js";
+import { usePortalMounted } from "../internal/usePortalMounted.js";
 import { useFloatingPosition } from "../internal/useFloatingPosition.js";
 import type { Placement } from "../internal/floating.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
@@ -47,21 +46,15 @@ export function useGridraPopover({
     defaultOpen,
     onOpenChange,
   );
-  const [portalMounted, setPortalMounted] = useState(false);
+  const portalMounted = usePortalMounted();
   const popoverId = useId();
-
-  useEffect(() => {
-    // documentが存在するクライアント側でのみPortalを描画する。
-    setPortalMounted(true);
-  }, []);
 
   // アンカーとPopoverの実寸から、はみ出しを考慮した座標・向きを求める。
   const { coords, resolvedPlacement } = useFloatingPosition({
     anchorRef,
-    disabled,
     floatingRef: popoverRef,
     offset,
-    open: currentOpen,
+    open: currentOpen && !disabled && portalMounted,
     placement,
   });
 

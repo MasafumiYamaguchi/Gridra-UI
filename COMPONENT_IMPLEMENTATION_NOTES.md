@@ -328,13 +328,13 @@ Implemented:
 - Opens by `hover` and `focus`, closes on `mouseleave` and `blur`.
 - Supports configurable `showDelay`.
 - Supports `size` tokens (`sm` / `md` / `lg`) and `maxWidth` override (`number | string`).
-- Applies simple viewport collision handling by flipping to the opposite side.
+- Flips to the opposite side when the requested side lacks room, and shifts along the anchor to stay inside the viewport.
 
 Not implemented yet:
 
 - Start/end aligned placements.
 - Arrow rendering.
-- Advanced collision strategy beyond opposite-side flip.
+- Collision strategy beyond flipping, shifting, and stacking left/right placements vertically on narrow screens.
 - Interactive tooltip content.
 
 Current data flow:
@@ -344,7 +344,7 @@ anchor hover/focus
   -> optional showDelay timer
   -> open state update (internal or controlled callback)
   -> measure anchor + tooltip rect
-  -> compute placement and optional opposite-side flip
+  -> compute placement, optional flip, and shift into the viewport
    -> render tooltip with fixed coordinates
 ```
 
@@ -361,7 +361,7 @@ Implemented:
 - Supports controlled/uncontrolled open state (`open` / `defaultOpen` / `onOpenChange`).
 - Opens on trigger click, closes on Escape key or outside pointerdown (both configurable).
 - Supports `size` tokens (`sm` / `md` / `lg`) and `maxWidth` override (`number | string`).
-- Applies viewport collision handling by flipping to the opposite side.
+- Flips to the opposite side when the requested side lacks room, and shifts along the anchor to stay inside the viewport.
 - Wires `aria-expanded` and `aria-controls` on the trigger.
 - Composes with existing trigger `onClick` and `ref` without breaking them.
 
@@ -380,7 +380,7 @@ Current data flow:
 trigger click
   -> open state update (internal or controlled callback)
   -> measure anchor + popover rect
-  -> compute placement and optional opposite-side flip
+  -> compute placement, optional flip, and shift into the viewport
   -> render popover with fixed coordinates
   -> outside pointerdown / Escape key
   -> close

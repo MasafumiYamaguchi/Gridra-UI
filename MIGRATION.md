@@ -1,5 +1,24 @@
 # Gridra UI migration guide
 
+## Upgrading from 0.3.0
+
+These changes are not released yet. No exports or props change.
+
+- Popovers, dropdown menus, hover cards and tooltips stay inside the left and right
+  edges of the screen. They shift along the trigger instead of flipping to the
+  opposite side, and flip only when that side has more room. With `placement="left"`
+  or `"right"`, they move below or above the trigger when neither side has room.
+- Their width comes from the content (`width: max-content`) and is limited to the
+  screen width. It no longer shrinks near the right edge of the screen. Set `width` in
+  your own CSS if you relied on the previous sizing.
+- `GridraCommandPalette`, `GridraDropdownMenu` and `GridraContextMenu` move focus
+  inside when they are open from the first render.
+- ArrowUp on a closed `GridraDropdownMenu` trigger opens the menu at its last item.
+- `GridraDialog` returns focus to its trigger when the content uses `autoFocus`, or
+  when nothing was focused before it opened.
+- `onHierarchyInvalid` in `useGridraBreadcrumb` runs when the reported problems
+  change, not each time `items` or the callback is a new reference.
+
 ## Upgrading from 0.2.0 to 0.3.0
 
 No exports, props or theme CSS selectors were removed from `@gridra-ui/react`,
