@@ -13,6 +13,7 @@ import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
 import { useDocumentEvent } from "../internal/useDocumentEvent.js";
+import { useEscapeLayer } from "../internal/useEscapeLayer.js";
 import { useFloatingPosition } from "../internal/useFloatingPosition.js";
 import type { Placement } from "../internal/floating.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
@@ -66,17 +67,12 @@ export function useGridraPopover({
     placement,
   });
 
-  const handleEscape = useCallback(
-    (event: KeyboardEvent) => {
-      if (event.key === "Escape" && closeOnEscape && currentOpen) {
-        event.preventDefault();
-        setCurrentOpen(false);
-      }
-    },
-    [closeOnEscape, currentOpen, setCurrentOpen],
-  );
-
-  useDocumentEvent("keydown", handleEscape, currentOpen);
+  useEscapeLayer({
+    open: currentOpen,
+    closeOnEscape,
+    disabled,
+    onEscape: () => setCurrentOpen(false),
+  });
 
   const handleOutsidePointerDown = useCallback(
     (event: PointerEvent) => {

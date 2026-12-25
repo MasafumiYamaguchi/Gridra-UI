@@ -70,7 +70,7 @@ export const dialogDoc: ComponentDoc = {
       name: "closeOnEscape",
       type: "boolean",
       default: "true",
-      description: "Whether Escape key closes the dialog.",
+      description: "Whether Escape closes the dialog while it is the front overlay. When false, overlays behind it also stay open.",
     },
     {
       name: "closeOnBackdropPointerDown",

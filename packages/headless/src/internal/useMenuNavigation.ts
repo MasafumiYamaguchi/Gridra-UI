@@ -13,6 +13,7 @@ import {
 import { clampIndex } from "@gridra-ui/core";
 import { composeHandlers } from "./composeHandlers.js";
 import { mergeRefs } from "./mergeRefs.js";
+import { useEscapeLayer } from "./useEscapeLayer.js";
 import {
   isCommand,
   type GridraDropdownMenuCommandItem,
@@ -247,6 +248,7 @@ export function useMenuNavigation({
 
 export interface UseMenuDismissOptions {
   open: boolean;
+  disabled: boolean;
   closeOnEscape: boolean;
   closeOnOutsidePointerDown: boolean;
   /** この要素の内側でのpointerdownでは閉じない。 */
@@ -262,6 +264,7 @@ export interface UseMenuDismissOptions {
  */
 export function useMenuDismiss({
   open,
+  disabled,
   closeOnEscape,
   closeOnOutsidePointerDown,
   menuRef,
@@ -272,17 +275,12 @@ export function useMenuDismiss({
   const closeRef = useRef(close);
   closeRef.current = close;
 
+  useEscapeLayer({ open, closeOnEscape, disabled, onEscape: close });
+
   useEffect(() => {
     if (!open) {
       return;
     }
-
-    const handleEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" && closeOnEscape) {
-        event.preventDefault();
-        closeRef.current();
-      }
-    };
 
     const handleOutsidePointerDown = (event: PointerEvent) => {
       if (!closeOnOutsidePointerDown) {
@@ -299,16 +297,14 @@ export function useMenuDismiss({
       }
     };
 
-    document.addEventListener("keydown", handleEscape);
     document.addEventListener("pointerdown", handleOutsidePointerDown, true);
 
     return () => {
-      document.removeEventListener("keydown", handleEscape);
       document.removeEventListener(
         "pointerdown",
         handleOutsidePointerDown,
         true,
       );
     };
-  }, [closeOnEscape, closeOnOutsidePointerDown, open]);
+  }, [closeOnOutsidePointerDown, open]);
 }

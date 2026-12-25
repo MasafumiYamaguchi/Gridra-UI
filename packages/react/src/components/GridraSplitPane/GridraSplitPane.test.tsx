@@ -219,6 +219,23 @@ describe("GridraSplitPane", () => {
     expect(style).toContain("--gridra-split-pane-size-c: 40%");
   });
 
+  it("keeps skewed three-pane defaults within minSize", () => {
+    render(
+      <GridraSplitPane defaultSizes={[98, 1, 1]} maxSize={90} minSize={10}>
+        <div>A</div>
+        <div>B</div>
+        <div>C</div>
+      </GridraSplitPane>,
+    );
+
+    // separatorの値は先頭からの累積なので、[80, 10, 10]なら80と90になる。
+    expect(
+      screen
+        .getAllByRole("separator")
+        .map((separator) => separator.getAttribute("aria-valuenow")),
+    ).toEqual(["80", "90"]);
+  });
+
   it("updates adjacent panes through first separator drag in three-pane mode", () => {
     const handleSizesChange = vi.fn();
     render(

@@ -47,14 +47,14 @@ export const splitPaneDoc: ComponentDoc = {
       type: "number",
       default: "10",
       description:
-        "Minimum primary size for two panes; adjacent-pane lower bound when resizing three panes.",
+        "Minimum primary size for two panes; lower bound for every pane with three panes. Limits that cannot total 100% split the panes evenly.",
     },
     {
       name: "maxSize",
       type: "number",
       default: "90",
       description:
-        "Maximum primary size for two panes; adjacent-pane upper bound when resizing three panes.",
+        "Maximum primary size for two panes; upper bound for every pane with three panes.",
     },
     {
       name: "onSizeChange",

@@ -13,7 +13,7 @@ import {
 import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
-import { useDocumentEvent } from "../internal/useDocumentEvent.js";
+import { useEscapeLayer } from "../internal/useEscapeLayer.js";
 import { useFloatingPosition } from "../internal/useFloatingPosition.js";
 import type { Placement } from "../internal/floating.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
@@ -120,11 +120,10 @@ export function useGridraHoverCard({
   };
 
   // Escapeなど明示的な閉じ操作ではdelayを待たず、残っているtimerも同時に破棄する。
-  // documentのlistener(handleEscape)が依存するため、参照を安定させる。
-  const close = useCallback(() => {
+  const close = () => {
     clearTimers();
     setCurrentOpen(false);
-  }, [clearTimers, setCurrentOpen]);
+  };
 
   // カード内へ入った時はhideだけを止め、すでに予約されたshowはclearTimers側で管理する。
   const cancelHide = () => {
@@ -134,18 +133,12 @@ export function useGridraHoverCard({
     }
   };
 
-  const handleEscape = useCallback(
-    (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" && closeOnEscape && currentOpen) {
-        event.preventDefault();
-        close();
-      }
-    },
-    [closeOnEscape, currentOpen, close],
-  );
-
-  // document listenerの登録/解除は共通hookへ寄せ、HoverCard本体は閉じる条件だけを持つ。
-  useDocumentEvent("keydown", handleEscape, currentOpen);
+  useEscapeLayer({
+    open: currentOpen,
+    closeOnEscape,
+    disabled,
+    onEscape: close,
+  });
 
   // focus がアンカーとカードの間を移動しただけの場合は HoverCard を閉じない。
   // relatedTarget が DOM Node でない場合もあるため、contains の前に型を確認する。
