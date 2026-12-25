@@ -1,1 +1,1 @@
-export * from "./GridraBadge";
+export * from "./GridraBadge.js";

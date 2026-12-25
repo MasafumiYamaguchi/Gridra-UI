@@ -1,5 +1,5 @@
-import type { GridraCanvasNode, GridraCanvasState } from "./types";
-import { connectionsEqual } from "./connectionUtils";
+import type { GridraCanvasNode, GridraCanvasState } from "./types.js";
+import { connectionsEqual } from "./connectionUtils.js";
 
 function arraysEqual<T>(first: T[], second: T[], equals: (a: T, b: T) => boolean = Object.is) {
   return first === second || (first.length === second.length && first.every((item, index) => equals(item, second[index])));

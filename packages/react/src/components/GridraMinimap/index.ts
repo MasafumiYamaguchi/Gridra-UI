@@ -1,1 +1,1 @@
-export * from "./GridraMinimap";
+export * from "./GridraMinimap.js";

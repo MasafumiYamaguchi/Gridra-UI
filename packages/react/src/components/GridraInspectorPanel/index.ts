@@ -1,1 +1,1 @@
-export * from "./GridraInspectorPanel";
+export * from "./GridraInspectorPanel.js";

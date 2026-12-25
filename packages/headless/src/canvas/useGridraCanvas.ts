@@ -1,31 +1,40 @@
 import {
   useCallback, useEffect, useId, useMemo, useRef, useState,
   type ButtonHTMLAttributes, type HTMLAttributes, type PointerEvent, type Ref,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
 } from "react";
 import type { GridraId, GridraPoint } from "@gridra-ui/core";
-import type { GridraConnectionHandleKind } from "./types";
-import { composeHandlers } from "../internal/composeHandlers";
-import { mergeRefs } from "../internal/mergeRefs";
+import type { GridraConnectionHandleKind } from "./types.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
+import { mergeRefs } from "../internal/mergeRefs.js";
 import {
   createRect, getCanvasPoint,
   normalizeGridCount, normalizeGridPlacement, placementsEqual,
-} from "./geometry";
-import { computeDragPlacement, computeResizePlacement } from "./interactionUtils";
-import { hitTestConnections, hitTestNodes } from "./hitTesting";
-import { createNodeConnection, getConnectionKey, hasConnection } from "./connectionUtils";
-import { getSelectionMode, mergeSelectedIds } from "./selectionUtils";
-import { useClientLayoutEffect } from "../internal/useClientLayoutEffect";
-import { useGridGeometry } from "./useGridGeometry";
-import { computeOverlay } from "./overlayUtils";
-import { canvasStatesEqual } from "./stateUtils";
-import type { Operation, OperationRequest } from "./operation";
+} from "./geometry.js";
+import { computeDragPlacement, computeResizePlacement } from "./interactionUtils.js";
+import { hitTestConnections, hitTestNodes } from "./hitTesting.js";
+import { createNodeConnection, getConnectionKey, hasConnection } from "./connectionUtils.js";
+import { getSelectionMode, mergeSelectedIds } from "./selectionUtils.js";
+import { useClientLayoutEffect } from "../internal/useClientLayoutEffect.js";
+import { useGridGeometry } from "./useGridGeometry.js";
+import { computeOverlay } from "./overlayUtils.js";
+import { canvasStatesEqual } from "./stateUtils.js";
+import type { Operation, OperationRequest } from "./operation.js";
 import type {
   GridraCanvasNode, GridraCanvasState, GridraCanvasOverlayProps,
   UseGridraCanvasOptions,
-} from "./types";
+} from "./types.js";
+import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 type DOMProps<T extends HTMLElement> = HTMLAttributes<T> & { ref?: Ref<T> };
 type NodeProps = ButtonHTMLAttributes<HTMLButtonElement> & { ref?: Ref<HTMLButtonElement> };
+type HandleProps = MergeProps<DOMProps<HTMLElement>, {
+  style: MergeProps<CSSProperties, { touchAction: "none" }>;
+  onPointerDown: (event: PointerEvent<HTMLElement>) => void;
+  onClick: (event: ReactMouseEvent<HTMLElement>) => void;
+}>;
 /** 利用側が用意した均等なCSS Gridへ操作を取り付ける。確定状態は利用側が管理する。 */
 export function useGridraCanvas<TNode extends GridraCanvasNode = GridraCanvasNode>(
   options: UseGridraCanvasOptions<TNode>,
@@ -172,7 +181,22 @@ export function useGridraCanvas<TNode extends GridraCanvasNode = GridraCanvasNod
     if (operationRef.current?.pointerId === event.pointerId) clearOperation();
   };
 
-  const getContainerProps = (props: DOMProps<HTMLElement> = {}) => ({
+  const getContainerProps = (props: DOMProps<HTMLElement> = {}): MergeProps<DOMProps<HTMLElement>, {
+    ref: (element: HTMLElement | null) => void;
+    tabIndex: number;
+    style: MergeProps<CSSProperties, {
+      position: "relative";
+      display: string;
+      gridTemplateColumns: string;
+      gridTemplateRows: string;
+    }>;
+    onPointerDown: (event: PointerEvent<HTMLElement>) => void;
+    onPointerMove: (event: PointerEvent<HTMLElement>) => void;
+    onPointerUp: (event: PointerEvent<HTMLElement>) => void;
+    onPointerCancel: (event: PointerEvent<HTMLElement>) => void;
+    onLostPointerCapture: (event: PointerEvent<HTMLElement>) => void;
+    onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => void;
+  }> => ({
     ...props,
     ref: props.ref ? mergeRefs<HTMLElement>(props.ref, attachContainer) : attachContainer,
     tabIndex: props.tabIndex ?? -1,
@@ -203,7 +227,13 @@ export function useGridraCanvas<TNode extends GridraCanvasNode = GridraCanvasNod
       }
     }),
   });
-  const getNodeProps = (id: GridraId, props: NodeProps = {}) => {
+  const getNodeProps = (id: GridraId, props: NodeProps = {}): MergeProps<NodeProps, {
+    type: "button" | "submit" | "reset";
+    "data-gridra-node-id": string;
+    "aria-pressed": boolean;
+    style: CSSProperties;
+    onClick: (event: ReactMouseEvent<HTMLButtonElement>) => void;
+  }> => {
     const node = findNode(id);
     return {
       ...props, type: props.type ?? "button" as const,
@@ -219,14 +249,18 @@ export function useGridraCanvas<TNode extends GridraCanvasNode = GridraCanvasNod
       }),
     };
   };
-  const getHandleProps = (request: Exclude<OperationRequest, { type: "range" }>, props: DOMProps<HTMLElement>) => ({
+  const getHandleProps = (request: Exclude<OperationRequest, { type: "range" }>, props: DOMProps<HTMLElement>): HandleProps => ({
     ...props, style: { ...props.style, touchAction: "none" as const },
     onPointerDown: composeHandlers(props.onPointerDown, (event: PointerEvent<HTMLElement>) => start(event, request)),
     onClick: composeHandlers(props.onClick, (event) => event.stopPropagation()),
   });
-  const getDragHandleProps = (id: GridraId, props: DOMProps<HTMLElement> = {}) => getHandleProps({ type: "drag", id }, props);
-  const getResizeHandleProps = (id: GridraId, props: DOMProps<HTMLElement> = {}) => getHandleProps({ type: "resize", id }, props);
-  const getConnectionHandleProps = (id: GridraId, kind: GridraConnectionHandleKind, props: DOMProps<HTMLElement> = {}) => ({
+  const getDragHandleProps = (id: GridraId, props: DOMProps<HTMLElement> = {}): HandleProps => getHandleProps({ type: "drag", id }, props);
+  const getResizeHandleProps = (id: GridraId, props: DOMProps<HTMLElement> = {}): HandleProps => getHandleProps({ type: "resize", id }, props);
+  const getConnectionHandleProps = (id: GridraId, kind: GridraConnectionHandleKind, props: DOMProps<HTMLElement> = {}): MergeProps<HandleProps, {
+    "data-gridra-connection-node-id": string;
+    "data-gridra-connection-kind": GridraConnectionHandleKind;
+    "data-gridra-canvas-owner": string;
+  }> => ({
     ...getHandleProps({ type: "connect", id, kind }, props),
     "data-gridra-connection-node-id": id, "data-gridra-connection-kind": kind, "data-gridra-canvas-owner": owner,
   });

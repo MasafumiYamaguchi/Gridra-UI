@@ -5,12 +5,16 @@ import {
   useState,
   type HTMLAttributes,
   type Ref,
+  type CSSProperties,
+  type FocusEvent as ReactFocusEvent,
+  type MouseEvent as ReactMouseEvent,
 } from "react";
-import { useControllableValue } from "../useControllableValue";
-import { composeHandlers } from "../internal/composeHandlers";
-import { mergeRefs } from "../internal/mergeRefs";
-import { useFloatingPosition } from "../internal/useFloatingPosition";
-import type { Placement } from "../internal/floating";
+import { useControllableValue } from "../useControllableValue.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
+import { mergeRefs } from "../internal/mergeRefs.js";
+import { useFloatingPosition } from "../internal/useFloatingPosition.js";
+import type { Placement } from "../internal/floating.js";
+import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export interface UseGridraTooltipOptions {
   open?: boolean;
@@ -105,7 +109,14 @@ export function useGridraTooltip({
    */
   const getTriggerProps = <T extends HTMLElement = HTMLButtonElement>(
     props: HTMLAttributes<T> & { ref?: Ref<T> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<T>, {
+    "aria-describedby": string | undefined;
+    onBlur: (event: ReactFocusEvent<T>) => void;
+    onFocus: (event: ReactFocusEvent<T>) => void;
+    onMouseEnter: (event: ReactMouseEvent<T>) => void;
+    onMouseLeave: (event: ReactMouseEvent<T>) => void;
+    ref: MergedRef<T>;
+  }> => ({
     ...props,
     "aria-describedby":
       !disabled && currentOpen
@@ -127,7 +138,12 @@ export function useGridraTooltip({
    */
   const getContentProps = (
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<HTMLDivElement>, {
+    id: string;
+    role: "tooltip";
+    ref: MergedRef<HTMLDivElement>;
+    style: MergeProps<CSSProperties, { position: "fixed"; top: number; left: number }>;
+  }> => ({
     ...props,
     id: tooltipId,
     role: "tooltip" as const,

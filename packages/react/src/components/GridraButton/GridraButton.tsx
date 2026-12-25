@@ -1,7 +1,7 @@
 import { getGridraButtonProps } from "@gridra-ui/headless";
 import type { ButtonHTMLAttributes } from "react";
-import { cx } from "../../internal/classNames";
-import { GridraSpinner } from "../GridraSpinner";
+import { cx } from "../../internal/classNames.js";
+import { GridraSpinner } from "../GridraSpinner/index.js";
 
 export type GridraButtonSize = "sm" | "md" | "lg";
 

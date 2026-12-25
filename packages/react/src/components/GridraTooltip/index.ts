@@ -1,1 +1,1 @@
-export * from "./GridraTooltip";
+export * from "./GridraTooltip.js";

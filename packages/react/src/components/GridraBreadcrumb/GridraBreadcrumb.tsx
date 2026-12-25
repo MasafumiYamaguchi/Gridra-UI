@@ -4,7 +4,7 @@ import {
   type GridraBreadcrumbItem,
 } from "@gridra-ui/headless";
 import type { HTMLAttributes, ReactNode } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type GridraBreadcrumbSize = "sm" | "md" | "lg";
 

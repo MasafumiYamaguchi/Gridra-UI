@@ -1,1 +1,1 @@
-export * from "./GridraCheckbox";
+export * from "./GridraCheckbox.js";

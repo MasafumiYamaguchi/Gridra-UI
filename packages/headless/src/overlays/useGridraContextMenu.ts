@@ -8,13 +8,15 @@ import {
   type KeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type Ref,
+  type CSSProperties,
 } from "react";
 import { clampNumber } from "@gridra-ui/core";
-import { useControllableValue } from "../useControllableValue";
-import { composeHandlers } from "../internal/composeHandlers";
-import { mergeRefs } from "../internal/mergeRefs";
-import { useMenuDismiss, useMenuNavigation } from "../internal/useMenuNavigation";
-import type { GridraDropdownMenuItem } from "../menu/menuItems";
+import { useControllableValue } from "../useControllableValue.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
+import { mergeRefs } from "../internal/mergeRefs.js";
+import { useMenuDismiss, useMenuNavigation } from "../internal/useMenuNavigation.js";
+import type { GridraDropdownMenuItem } from "../menu/menuItems.js";
+import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export interface UseGridraContextMenuOptions {
   items: GridraDropdownMenuItem[];
@@ -176,7 +178,14 @@ export function useGridraContextMenu({
 
   const getTargetProps = <T extends HTMLElement = HTMLButtonElement>(
     props: HTMLAttributes<T> & { ref?: Ref<T> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<T>, {
+    "aria-controls": string | undefined;
+    "aria-expanded": boolean | undefined;
+    "aria-haspopup": "menu";
+    onContextMenu: (event: ReactMouseEvent<T>) => void;
+    onKeyDown: (event: KeyboardEvent<T>) => void;
+    ref: MergedRef<T>;
+  }> => ({
     ...props,
     "aria-controls": currentOpen && !disabled ? menuId : undefined,
     "aria-expanded": !disabled ? currentOpen : undefined,
@@ -190,7 +199,13 @@ export function useGridraContextMenu({
 
   const getMenuProps = (
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<HTMLDivElement>, {
+    id: string;
+    role: "menu";
+    onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
+    ref: MergedRef<HTMLDivElement>;
+    style: MergeProps<CSSProperties, { position: "fixed"; top: number; left: number }>;
+  }> => ({
     ...props,
     id: menuId,
     role: "menu" as const,

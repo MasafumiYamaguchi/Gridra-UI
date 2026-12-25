@@ -1,5 +1,5 @@
 import type { TextareaHTMLAttributes } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 import { resolveAriaInvalid } from "@gridra-ui/headless";
 
 export type GridraTextareaSize = "sm" | "md" | "lg";

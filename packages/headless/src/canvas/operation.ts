@@ -1,6 +1,6 @@
 import type { GridraId, GridraPoint } from "@gridra-ui/core";
-import type { GridraNodePlacement } from "./types";
-import type { GridraConnectionHandleKind } from "./types";
+import type { GridraNodePlacement } from "./types.js";
+import type { GridraConnectionHandleKind } from "./types.js";
 
 type PointerState = { pointerId: number; origin: GridraPoint; point: GridraPoint };
 export type Operation = PointerState & (

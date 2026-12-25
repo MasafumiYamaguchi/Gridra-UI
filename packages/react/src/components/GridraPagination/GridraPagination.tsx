@@ -3,8 +3,8 @@ import {
   useGridraPagination,
   type UseGridraPaginationOptions,
 } from "@gridra-ui/headless";
-import { cx } from "../../internal/classNames";
-import { GridraSelect } from "../GridraSelect";
+import { cx } from "../../internal/classNames.js";
+import { GridraSelect } from "../GridraSelect/index.js";
 
 export type GridraPaginationSize = "sm" | "md" | "lg";
 

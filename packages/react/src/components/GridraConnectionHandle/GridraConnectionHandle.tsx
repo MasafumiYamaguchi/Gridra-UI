@@ -1,6 +1,6 @@
 import type { GridraConnectionHandleKind } from "@gridra-ui/headless";
 import type { HTMLAttributes, ReactNode } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type GridraConnectionHandlePosition =
   | "top"

@@ -6,15 +6,15 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { cx } from "../../internal/classNames";
-import { GridraCheckbox } from "../GridraCheckbox";
-import { GridraErrorMessage } from "../GridraErrorMessage";
-import { GridraInput } from "../GridraInput";
-import { GridraLabel } from "../GridraLabel";
-import { GridraRadio } from "../GridraRadio";
-import { GridraSelect } from "../GridraSelect";
-import { GridraSwitch } from "../GridraSwitch";
-import { GridraTextarea } from "../GridraTextarea";
+import { cx } from "../../internal/classNames.js";
+import { GridraCheckbox } from "../GridraCheckbox/index.js";
+import { GridraErrorMessage } from "../GridraErrorMessage/index.js";
+import { GridraInput } from "../GridraInput/index.js";
+import { GridraLabel } from "../GridraLabel/index.js";
+import { GridraRadio } from "../GridraRadio/index.js";
+import { GridraSelect } from "../GridraSelect/index.js";
+import { GridraSwitch } from "../GridraSwitch/index.js";
+import { GridraTextarea } from "../GridraTextarea/index.js";
 
 export interface GridraFieldProps extends HTMLAttributes<HTMLDivElement> {
   /** Recommended single-control composition. The control must forward id and ARIA attributes to a labelable element. */

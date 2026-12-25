@@ -11,13 +11,13 @@ import {
   type SetStateAction,
 } from "react";
 import { clampIndex } from "@gridra-ui/core";
-import { composeHandlers } from "./composeHandlers";
-import { mergeRefs } from "./mergeRefs";
+import { composeHandlers } from "./composeHandlers.js";
+import { mergeRefs } from "./mergeRefs.js";
 import {
   isCommand,
   type GridraDropdownMenuCommandItem,
   type GridraDropdownMenuItem,
-} from "../menu/menuItems";
+} from "../menu/menuItems.js";
 
 export type MenuItemButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   ref?: Ref<HTMLButtonElement>;

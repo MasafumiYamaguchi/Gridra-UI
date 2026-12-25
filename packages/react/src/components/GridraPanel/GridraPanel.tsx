@@ -1,5 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 // パネルのコンポーネントに必要なプロパティを定義するインターフェース
 export interface GridraPanelProps extends HTMLAttributes<HTMLElement> {

@@ -1,2 +1,2 @@
-export * from "./GridraSnapGuide";
-export * from "./GridraSnapGuides";
+export * from "./GridraSnapGuide.js";
+export * from "./GridraSnapGuides.js";

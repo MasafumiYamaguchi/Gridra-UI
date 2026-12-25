@@ -8,11 +8,13 @@ import {
   type Ref,
   type RefObject,
   type ButtonHTMLAttributes,
+  type MouseEvent as ReactMouseEvent,
 } from "react";
-import { useControllableValue } from "../useControllableValue";
-import { composeHandlers } from "../internal/composeHandlers";
-import { mergeRefs } from "../internal/mergeRefs";
-import { FOCUSABLE_SELECTOR, trapTabFocus } from "../internal/focus";
+import { useControllableValue } from "../useControllableValue.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
+import { mergeRefs } from "../internal/mergeRefs.js";
+import { FOCUSABLE_SELECTOR, trapTabFocus } from "../internal/focus.js";
+import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export interface UseGridraDialogOptions {
   open?: boolean;
@@ -141,7 +143,13 @@ export function useGridraDialog({
 
   const getTriggerProps = <T extends HTMLElement = HTMLButtonElement>(
     props: HTMLAttributes<T> & { ref?: Ref<T> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<T>, {
+    "aria-controls": string | undefined;
+    "aria-expanded": boolean;
+    "aria-haspopup": "dialog";
+    onClick: (event: ReactMouseEvent<T>) => void;
+    ref: MergedRef<T>;
+  }> => ({
     ...props,
     "aria-controls": currentOpen ? dialogId : undefined,
     "aria-expanded": currentOpen,
@@ -154,7 +162,15 @@ export function useGridraDialog({
 
   const getDialogProps = (
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
-  ) => ({
+  ): MergeProps<HTMLAttributes<HTMLDivElement>, {
+    id: string;
+    role: "dialog";
+    "aria-modal": true;
+    "aria-labelledby": string;
+    "aria-describedby": string | undefined;
+    tabIndex: number;
+    ref: MergedRef<HTMLDivElement>;
+  }> => ({
     ...props,
     // triggerのaria-controlsと食い違わないよう、通常はoptionsのidで指定する。
     // 直接渡されたidも利用者の指定として上書きしない。
@@ -169,7 +185,9 @@ export function useGridraDialog({
     }),
   });
 
-  const getBackdropProps = (props: HTMLAttributes<HTMLDivElement> = {}) => ({
+  const getBackdropProps = (props: HTMLAttributes<HTMLDivElement> = {}): MergeProps<HTMLAttributes<HTMLDivElement>, {
+    onPointerDown: (event: PointerEvent<HTMLDivElement>) => void;
+  }> => ({
     ...props,
     onPointerDown: composeHandlers(
       props.onPointerDown,
@@ -179,7 +197,10 @@ export function useGridraDialog({
 
   const getCloseProps = (
     props: ButtonHTMLAttributes<HTMLButtonElement> = {},
-  ) => ({
+  ): MergeProps<ButtonHTMLAttributes<HTMLButtonElement>, {
+    type: "button";
+    onClick: (event: ReactMouseEvent<HTMLButtonElement>) => void;
+  }> => ({
     ...props,
     type: "button" as const,
     onClick: composeHandlers(props.onClick, close),

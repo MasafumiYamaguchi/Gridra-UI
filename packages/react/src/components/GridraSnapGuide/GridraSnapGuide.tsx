@@ -1,7 +1,7 @@
 import type { GridraSnapGuideOrientation } from "@gridra-ui/headless";
 import type { CSSProperties, HTMLAttributes } from "react";
 import { clampNumber, normalizeGridLine, normalizeGridSpan } from "@gridra-ui/core";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export type { GridraSnapGuideOrientation } from "@gridra-ui/headless";
 

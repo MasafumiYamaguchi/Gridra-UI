@@ -1,6 +1,6 @@
-import type { GridraNodePlacement } from "./types";
+import type { GridraNodePlacement } from "./types.js";
 import type { GridraPoint } from "@gridra-ui/core";
-import { normalizeGridPlacement, normalizeGridPlacementForDrag, normalizeGridSpan, type GridMetrics } from "./geometry";
+import { normalizeGridPlacement, normalizeGridPlacementForDrag, normalizeGridSpan, type GridMetrics } from "./geometry.js";
 
 export interface PlacementInput {
   metrics: GridMetrics;

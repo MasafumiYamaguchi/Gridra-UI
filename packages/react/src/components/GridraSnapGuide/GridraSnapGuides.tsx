@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from "react";
-import { cx } from "../../internal/classNames";
-import { GridraSnapGuide, type GridraSnapGuideProps } from "./GridraSnapGuide";
+import { cx } from "../../internal/classNames.js";
+import { GridraSnapGuide, type GridraSnapGuideProps } from "./GridraSnapGuide.js";
 
 export interface GridraSnapGuidesProps extends HTMLAttributes<HTMLDivElement> {
   guides: GridraSnapGuideProps[];

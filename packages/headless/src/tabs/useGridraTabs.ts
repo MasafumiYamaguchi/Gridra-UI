@@ -10,10 +10,10 @@ import {
   type Ref,
 } from "react";
 import { wrapIndex } from "@gridra-ui/core";
-import { useControllableValue } from "../useControllableValue";
-import { composeHandlers } from "../internal/composeHandlers";
-import { mergeRefs } from "../internal/mergeRefs";
-import { uniqueById } from "../internal/uniqueById";
+import { useControllableValue } from "../useControllableValue.js";
+import { composeHandlers } from "../internal/composeHandlers.js";
+import { mergeRefs } from "../internal/mergeRefs.js";
+import { uniqueById } from "../internal/uniqueById.js";
 
 export type GridraTabsOrientation = "horizontal" | "vertical";
 

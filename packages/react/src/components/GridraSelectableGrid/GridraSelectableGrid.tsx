@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { GridraId, GridraSelectableItem } from "@gridra-ui/core";
 import { useGridraSelectableGrid } from "@gridra-ui/headless";
-import { cx } from "../../internal/classNames";
+import { cx } from "../../internal/classNames.js";
 
 export interface GridraSelectableGridItem extends GridraSelectableItem {
   label?: ReactNode;

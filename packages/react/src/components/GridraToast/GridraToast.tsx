@@ -1,9 +1,9 @@
 import { useGridraToastQueue, GridraToastContext } from "@gridra-ui/headless";
-import { cx } from "../../internal/classNames";
-import type { GridraThemeName } from "../../theme";
+import { cx } from "../../internal/classNames.js";
+import type { GridraThemeName } from "../../theme.js";
 import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
-import { useGridraPortalTheme } from "../../internal/portalTheme";
+import { useGridraPortalTheme } from "../../internal/portalTheme.js";
 
 export type GridraToastPosition = "top" | "bottom";
 
