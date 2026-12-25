@@ -33,6 +33,14 @@ See [Stepper designs](#stepper-designs) for the complete behavior.
   `GridraDialog` behind an open popover, menu, hover card, command palette or
   nested dialog. A front dialog with `closeOnEscape={false}` keeps the overlays
   behind it open; other overlays with that setting pass Escape to the next one.
+- Overlays now stack in the order they open. Previously, popovers, dropdown menus,
+  hover cards and tooltips opened inside a `GridraDialog` were drawn under its
+  backdrop and could not be clicked. All of these overlays, along with dialogs,
+  context menus and command palettes, now share `z-index: 100`; toasts stay in front
+  at `1000`. In 0.2.0 popovers and hover cards used `20`, dropdown menus `50` and
+  tooltips `10`, so review page elements with a `z-index` between those values
+  and `100`. If you override the `z-index` of one overlay, give the others the
+  same value to keep the drawing order and the Escape order aligned.
 - `GridraDialog` moves focus inside when it is open from the first render.
 - Three-pane `GridraSplitPane` sizes stay within `minSize` and `maxSize`. If the
   limits cannot add up to 100%, for example `minSize={40}`, the panes are split evenly.

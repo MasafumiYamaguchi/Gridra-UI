@@ -1,11 +1,15 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createRef, type ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { GridraCommandPalette } from "../GridraCommandPalette";
 import { GridraContextMenu } from "../GridraContextMenu";
 import { GridraDropdownMenu } from "../GridraDropdownMenu";
 import { GridraHoverCard } from "../GridraHoverCard";
 import { GridraPopover } from "../GridraPopover";
+import { GridraToastProvider, useToast } from "../GridraToast";
+import { GridraTooltip } from "../GridraTooltip";
 import { GridraDialog } from "./GridraDialog";
 
 afterEach(cleanup);
@@ -194,5 +198,189 @@ describe("GridraDialog nested overlays", () => {
 
     pressEscape();
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false, true);
+  });
+});
+
+describe("GridraDialog stacking order", () => {
+  // 重なり順はテーマのz-indexとPortalのDOM順で決まるため、実際のCSSを読み込んで両方を確かめる。
+  const themeStyle = document.createElement("style");
+
+  beforeAll(() => {
+    themeStyle.textContent = readFileSync(
+      resolve("../theme/src/base.css"),
+      "utf8",
+    );
+    document.head.append(themeStyle);
+  });
+
+  afterAll(() => {
+    themeStyle.remove();
+  });
+
+  /** body直下のPortalのうち、最前面に描画されるもの。z-indexが同じなら後のDOMが前面になる。 */
+  function getFrontPortal() {
+    const portals = Array.from(
+      document.querySelectorAll<HTMLElement>("body > .gridra-portal-root"),
+    );
+    const zIndexOf = (element: HTMLElement) =>
+      Number(getComputedStyle(element).zIndex);
+
+    return portals.reduce((front, portal) =>
+      zIndexOf(portal) >= zIndexOf(front) ? portal : front,
+    );
+  }
+
+  const target = <button>Target</button>;
+  const clickTarget = () => fireEvent.click(screen.getByText("Target"));
+
+  it.each([
+    {
+      name: "Popover",
+      content: <GridraPopover content="Inner overlay">{target}</GridraPopover>,
+      open: clickTarget,
+      className: "gridra-popover",
+    },
+    {
+      name: "DropdownMenu",
+      content: <GridraDropdownMenu items={items}>{target}</GridraDropdownMenu>,
+      open: clickTarget,
+      className: "gridra-dropdown-menu",
+    },
+    {
+      name: "ContextMenu",
+      content: <GridraContextMenu items={items}>{target}</GridraContextMenu>,
+      open: () => fireEvent.contextMenu(screen.getByText("Target")),
+      className: "gridra-context-menu",
+    },
+    {
+      name: "HoverCard",
+      content: (
+        <GridraHoverCard content="Inner overlay" defaultOpen>
+          {target}
+        </GridraHoverCard>
+      ),
+      open: () => {},
+      className: "gridra-hover-card",
+    },
+    {
+      name: "Tooltip",
+      content: (
+        <GridraTooltip content="Inner overlay" defaultOpen>
+          {target}
+        </GridraTooltip>
+      ),
+      open: () => {},
+      className: "gridra-tooltip",
+    },
+    {
+      name: "CommandPalette",
+      content: <GridraCommandPalette defaultOpen items={items} />,
+      open: () => {},
+      className: "gridra-command-palette__backdrop",
+    },
+  ])("puts the $name opened inside in front", ({ content, open, className }) => {
+    render(<GridraDialog defaultOpen title="Outer" content={content} />);
+    open();
+
+    expect(getFrontPortal().classList.contains(className)).toBe(true);
+  });
+
+  it("puts a nested dialog in front of the outer one", () => {
+    render(
+      <GridraDialog
+        defaultOpen
+        title="Outer"
+        content={
+          <GridraDialog title="Inner" content="Inner overlay">
+            {target}
+          </GridraDialog>
+        }
+      />,
+    );
+    clickTarget();
+
+    expect(getFrontPortal().textContent).toContain("Inner overlay");
+  });
+
+  it("keeps a toast in front of overlays opened after it", () => {
+    function ShowToast() {
+      const { show } = useToast();
+
+      return <button onClick={() => show("Saved")}>Show toast</button>;
+    }
+    render(
+      <GridraToastProvider>
+        <GridraDialog
+          defaultOpen
+          title="Outer"
+          content={
+            <>
+              <ShowToast />
+              <GridraPopover content="Inner overlay">{target}</GridraPopover>
+            </>
+          }
+        />
+      </GridraToastProvider>,
+    );
+    fireEvent.click(screen.getByText("Show toast"));
+    clickTarget();
+
+    expect(screen.getByText("Inner overlay")).toBeTruthy();
+    expect(getFrontPortal().textContent).toBe("Saved");
+  });
+
+  it.each(["before", "after"])(
+    "covers a popover that was already open when it is placed %s the dialog",
+    (position) => {
+      const popover = (
+        <GridraPopover content="Page overlay" defaultOpen>
+          <button>Anchor</button>
+        </GridraPopover>
+      );
+      const view = (open: boolean) => (
+        <>
+          {position === "before" ? popover : null}
+          <GridraDialog open={open} title="Dialog" content="Body" />
+          {position === "after" ? popover : null}
+        </>
+      );
+      const { rerender } = render(view(false));
+      rerender(view(true));
+
+      expect(screen.getByText("Page overlay")).toBeTruthy();
+      expect(getFrontPortal().contains(screen.getByRole("dialog"))).toBe(true);
+    },
+  );
+
+  it("closes a re-enabled popover first because it is drawn in front again", () => {
+    const onPopoverChange = vi.fn();
+    const onDialogChange = vi.fn();
+    const view = (disabled: boolean, open: boolean) => (
+      <>
+        <GridraPopover
+          content="Page overlay"
+          disabled={disabled}
+          onOpenChange={onPopoverChange}
+          open
+        >
+          <button>Anchor</button>
+        </GridraPopover>
+        <GridraDialog
+          onOpenChange={onDialogChange}
+          open={open}
+          title="Dialog"
+          content="Body"
+        />
+      </>
+    );
+    // 先に開いていたPopoverを一度隠し、Dialogを開いた後に再び表示する。
+    const { rerender } = render(view(false, false));
+    rerender(view(true, true));
+    rerender(view(false, true));
+
+    expect(getFrontPortal().textContent).toBe("Page overlay");
+    pressEscape();
+    expect(onPopoverChange).toHaveBeenCalledExactlyOnceWith(false, true);
+    expect(onDialogChange).not.toHaveBeenCalled();
   });
 });
