@@ -124,6 +124,7 @@ export function rectContainsPoint(
   );
 }
 
-export * from "./numeric";
+// Nodeのネイティブ ESM でも読み込めるよう、相対importには拡張子を付ける。
+export * from "./numeric.js";
 
-export * from "./minimap";
+export * from "./minimap.js";

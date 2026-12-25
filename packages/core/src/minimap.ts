@@ -1,4 +1,4 @@
-import { clampInt, clampNumber } from "./numeric";
+import { clampInt, clampNumber } from "./numeric.js";
 
 export interface GridraMinimapPlacement {
   column: number;

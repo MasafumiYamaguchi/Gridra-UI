@@ -14,7 +14,7 @@ GRIDRA UI is a React-first component library for building dense, panel-based GRI
 
 - [`@gridra-ui/react`](https://www.npmjs.com/package/@gridra-ui/react): React components and interaction wiring.
 - [`@gridra-ui/core`](https://www.npmjs.com/package/@gridra-ui/core): framework-independent IDs, geometry types, and state helpers.
-- `@gridra-ui/headless`: React state and interaction hooks, accessibility bindings, and event/ref composition. New workspace package; publication is pending.
+- [`@gridra-ui/headless`](https://www.npmjs.com/package/@gridra-ui/headless): React state and interaction hooks, accessibility bindings, and event/ref composition.
 - [`@gridra-ui/theme`](https://www.npmjs.com/package/@gridra-ui/theme): CSS variable tokens and five built-in theme presets.
 - `@gridra-ui/playground`: Vite app for local visual checks and component documentation.
 
@@ -31,6 +31,12 @@ Install the published runtime packages with:
 
 ```bash
 npm install @gridra-ui/react @gridra-ui/theme
+```
+
+To use only the unstyled hooks with your own markup and CSS, install the headless package instead:
+
+```bash
+npm install @gridra-ui/headless
 ```
 
 Applications should import the theme CSS explicitly:

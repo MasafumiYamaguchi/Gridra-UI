@@ -1,6 +1,6 @@
 {
   "name": "@gridra-ui/core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Framework-independent IDs, geometry types, and state helpers for Gridra UI.",
   "license": "MIT",
   "repository": {
@@ -28,6 +28,6 @@
   "scripts": {
     "build": "tsc -b tsconfig.json --force",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run --pool=threads --environment node"
+    "test": "vitest run --dir src --pool=threads --environment node"
   }
 }

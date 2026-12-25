@@ -1,21 +1,21 @@
 {
   "name": "@gridra-ui/playground",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "tsc -b && vite build",
     "dev": "vite --host 127.0.0.1",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run --pool=threads --environment jsdom"
+    "test": "vitest run --dir src --pool=threads --environment jsdom"
   },
   "dependencies": {
-    "@gridra-ui/react": "0.2.0",
-    "@gridra-ui/theme": "0.2.0",
+    "@gridra-ui/react": "0.3.0",
+    "@gridra-ui/theme": "0.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "shiki": "^4.0.2",
-    "@gridra-ui/headless": "0.2.0"
+    "@gridra-ui/headless": "0.3.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
