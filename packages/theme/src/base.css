@@ -2498,7 +2498,7 @@
  * bodyへPortalするoverlayの重なり順。
  * 種類ごとに値を変えると、Dialog内から開いたPopoverなどが背景の下に隠れる。
  * 値をそろえると、開いた順にbodyの末尾へ加わるDOM順で重なり、後から開いたものが前面になる。
- * Escapeで閉じる順序（useEscapeLayer）も開いた順なので、個別のz-indexは指定しない。
+ * Escapeで閉じる順序（useOverlayLayer）も開いた順なので、個別のz-indexは指定しない。
  * Toastだけは常に最前面へ出すため、.gridra-toast__viewportでより大きい値を使う。
  */
 .gridra-popover,

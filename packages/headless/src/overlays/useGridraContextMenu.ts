@@ -14,7 +14,8 @@ import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
 import { useClientLayoutEffect } from "../internal/useClientLayoutEffect.js";
-import { useMenuDismiss, useMenuNavigation } from "../internal/useMenuNavigation.js";
+import { useMenuNavigation } from "../internal/useMenuNavigation.js";
+import { useOverlayLayer } from "../internal/useOverlayLayer.js";
 import type { GridraDropdownMenuItem } from "../menu/menuItems.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
@@ -81,12 +82,12 @@ export function useGridraContextMenu({
     close,
   });
 
-  useMenuDismiss({
+  useOverlayLayer({
     open: currentOpen,
     disabled,
     closeOnEscape,
     closeOnOutsidePointerDown,
-    menuRef,
+    contentRef: menuRef,
     triggerRef: targetRef,
     close,
   });

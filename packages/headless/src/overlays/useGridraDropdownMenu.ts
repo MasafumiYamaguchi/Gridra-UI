@@ -14,10 +14,10 @@ import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
 import { useFloatingPosition } from "../internal/useFloatingPosition.js";
 import {
-  useMenuDismiss,
   useMenuNavigation,
   type MenuItemButtonProps,
 } from "../internal/useMenuNavigation.js";
+import { useOverlayLayer } from "../internal/useOverlayLayer.js";
 import type { GridraDropdownMenuItem } from "../menu/menuItems.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
@@ -114,12 +114,12 @@ export function useGridraDropdownMenu({
     placement,
   });
 
-  useMenuDismiss({
+  useOverlayLayer({
     open: currentOpen,
     disabled,
     closeOnEscape,
     closeOnOutsidePointerDown,
-    menuRef,
+    contentRef: menuRef,
     triggerRef,
     close,
   });

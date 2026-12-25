@@ -13,8 +13,8 @@ import {
 import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
-import { FOCUSABLE_SELECTOR, trapTabFocus } from "../internal/focus.js";
-import { useEscapeLayer } from "../internal/useEscapeLayer.js";
+import { FOCUSABLE_SELECTOR } from "../internal/focus.js";
+import { useOverlayLayer } from "../internal/useOverlayLayer.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export interface UseGridraDialogOptions {
@@ -109,32 +109,13 @@ export function useGridraDialog({
     initialFocusTarget?.focus();
   }, [currentOpen, initialFocusRef, portalMounted]);
 
-  useEscapeLayer({
+  useOverlayLayer({
     open: currentOpen,
-    closeOnEscape,
     modal: true,
-    onEscape: close,
+    closeOnEscape,
+    contentRef: dialogRef,
+    close,
   });
-
-  useEffect(() => {
-    if (!currentOpen) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      // Tabはdialog内で循環させ、背後のページへfocusが抜けないようにする。
-      const dialog = dialogRef.current;
-      if (dialog) {
-        trapTabFocus(dialog, event);
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [currentOpen]);
 
   const handleBackdropPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (!closeOnBackdropPointerDown) {

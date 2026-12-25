@@ -14,10 +14,9 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useControllableValue } from "../useControllableValue.js";
-import { trapTabFocus } from "../internal/focus.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
-import { useEscapeLayer } from "../internal/useEscapeLayer.js";
+import { useOverlayLayer } from "../internal/useOverlayLayer.js";
 import { clampIndex } from "@gridra-ui/core";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
@@ -213,11 +212,12 @@ export function useGridraCommandPalette({
     }
   };
 
-  useEscapeLayer({
+  useOverlayLayer({
     open: currentOpen,
-    closeOnEscape,
     modal: true,
-    onEscape: close,
+    closeOnEscape,
+    contentRef: dialogRef,
+    close,
   });
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -225,19 +225,6 @@ export function useGridraCommandPalette({
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Tab") {
-      const dialog = dialogRef.current;
-      if (!dialog) {
-        return;
-      }
-
-      trapTabFocus(dialog, event);
-      // dialog内のTabは循環させて処理済みとし、外側のキーボード処理へ渡さない。
-      event.stopPropagation();
-
-      return;
-    }
-
     if (enabledIds.length === 0) {
       return;
     }
