@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createRef } from "react";
 import { GridraCheckbox } from "./GridraCheckbox";
 
 afterEach(() => {
@@ -91,5 +92,12 @@ describe("GridraCheckbox", () => {
     expect(checkbox.name).toBe("snap");
     expect(checkbox.required).toBe(true);
     expect(checkbox.value).toBe("enabled");
+  });
+
+  it("forwards ref to the input, not the label", () => {
+    const ref = createRef<HTMLInputElement>();
+    render(<GridraCheckbox label="Ref" ref={ref} />);
+
+    expect(ref.current).toBe(screen.getByRole("checkbox", { name: "Ref" }));
   });
 });

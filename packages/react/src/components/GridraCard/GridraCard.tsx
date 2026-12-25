@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
 export type GridraCardPadding = "sm" | "md" | "lg";
@@ -14,7 +14,7 @@ export interface GridraCardProps extends HTMLAttributes<HTMLDivElement> {
   surface?: GridraCardSurface;
 }
 
-export function GridraCard({
+export const GridraCard = forwardRef<HTMLDivElement, GridraCardProps>(function GridraCard({
   actions,
   children,
   className,
@@ -25,7 +25,7 @@ export function GridraCard({
   padding = "md",
   surface = "surface",
   ...props
-}: GridraCardProps) {
+}, ref) {
   // Cardはslotの有無から構造classを決めるだけにし、各slotの中身の責務は呼び出し側に残す。
   const rootClassName = cx(
     "gridra-card",
@@ -36,7 +36,7 @@ export function GridraCard({
   );
 
   return (
-    <div className={rootClassName} {...props}>
+    <div className={rootClassName} {...props} ref={ref}>
       {media ? <div className="gridra-card__media">{media}</div> : null}
       {heading || description || actions ? (
         <div className="gridra-card__header">
@@ -55,4 +55,4 @@ export function GridraCard({
       {footer ? <div className="gridra-card__footer">{footer}</div> : null}
     </div>
   );
-}
+});

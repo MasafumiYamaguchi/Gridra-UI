@@ -1,5 +1,5 @@
 import { getGridraSwitchProps } from "@gridra-ui/headless";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
 export type GridraSwitchSize = "sm" | "md" | "lg";
@@ -16,7 +16,7 @@ export interface GridraSwitchProps extends Omit<
   size?: GridraSwitchSize;
 }
 
-export function GridraSwitch({
+export const GridraSwitch = forwardRef<HTMLButtonElement, GridraSwitchProps>(function GridraSwitch({
   checked = false,
   className,
   description,
@@ -27,7 +27,7 @@ export function GridraSwitch({
   size = "md",
   type = "button",
   ...props
-}: GridraSwitchProps) {
+}, ref) {
   // checkedは外部が保持するcontrolled値で、コンポーネント内では反転後の値だけを通知する。
   const switchClassName = cx(
     "gridra-switch",
@@ -48,6 +48,7 @@ export function GridraSwitch({
         ...props,
       })}
       className={switchClassName}
+      ref={ref}
     >
       {/* trackとthumbは装飾として隠し、状態はroleとaria-checkedで伝える。 */}
       <span className="gridra-switch__track" aria-hidden="true">
@@ -63,4 +64,4 @@ export function GridraSwitch({
       ) : null}
     </button>
   );
-}
+});

@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { createRef } from "react";
 import { GridraCard } from "./GridraCard";
 
 afterEach(() => {
@@ -81,5 +82,12 @@ describe("GridraCard", () => {
     expect(card.querySelector(".gridra-card__header")).not.toBeNull();
     expect(card.querySelector(".gridra-card__heading")).toBeNull();
     expect(screen.getByRole("button", { name: "Edit" }).closest(".gridra-card__actions")).not.toBeNull();
+  });
+
+  it("forwards ref to the root div", () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<GridraCard data-testid="ref" ref={ref}>Body</GridraCard>);
+
+    expect(ref.current).toBe(screen.getByTestId("ref"));
   });
 });

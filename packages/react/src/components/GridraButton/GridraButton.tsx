@@ -1,5 +1,5 @@
 import { getGridraButtonProps } from "@gridra-ui/headless";
-import type { ButtonHTMLAttributes } from "react";
+import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
 import { GridraSpinner } from "../GridraSpinner/index.js";
 
@@ -15,7 +15,7 @@ export interface GridraButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
   variant?: GridraButtonVariant;
 }
 
-export function GridraButton({
+export const GridraButton = forwardRef<HTMLButtonElement, GridraButtonProps>(function GridraButton({
   children,
   className,
   disabled,
@@ -26,7 +26,7 @@ export function GridraButton({
   type = "button",
   variant = "default",
   ...props
-}: GridraButtonProps) {
+}, ref) {
   const buttonClassName = cx(
     "gridra-button",
     `gridra-button--${variant}`,
@@ -41,6 +41,7 @@ export function GridraButton({
     <button
       {...getGridraButtonProps({ loading, pressed, disabled, type, ...props })}
       className={buttonClassName}
+      ref={ref}
     >
       {loading ? (
         <GridraSpinner aria-hidden="true" label="Loading" size="sm" />
@@ -48,4 +49,4 @@ export function GridraButton({
       {children}
     </button>
   );
-}
+});

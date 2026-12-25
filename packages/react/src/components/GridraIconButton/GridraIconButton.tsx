@@ -1,5 +1,5 @@
 import { getGridraIconButtonProps } from "@gridra-ui/headless";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 import { GridraSpinner } from "../GridraSpinner/index.js";
 
@@ -15,7 +15,7 @@ export interface GridraIconButtonProps extends ButtonHTMLAttributes<HTMLButtonEl
   variant?: GridraIconButtonVariant;
 }
 
-export function GridraIconButton({
+export const GridraIconButton = forwardRef<HTMLButtonElement, GridraIconButtonProps>(function GridraIconButton({
   children,
   className,
   disabled,
@@ -27,7 +27,7 @@ export function GridraIconButton({
   type = "button",
   variant = "default",
   ...props
-}: GridraIconButtonProps) {
+}, ref) {
   const iconButtonClassName = cx(
     "gridra-icon-button",
     `gridra-icon-button--${variant}`,
@@ -56,8 +56,9 @@ export function GridraIconButton({
         ...props,
       })}
       className={iconButtonClassName}
+      ref={ref}
     >
       {icon}
     </button>
   );
-}
+});

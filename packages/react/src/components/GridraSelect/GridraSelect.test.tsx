@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createRef } from "react";
 import { GridraSelect } from "./GridraSelect";
 
 afterEach(() => {
@@ -95,5 +96,12 @@ describe("GridraSelect", () => {
     expect(select.required).toBe(true);
     expect(select.className).toContain("gridra-select--lg");
     expect(select.className).toContain("custom-select");
+  });
+
+  it("forwards ref to the select element", () => {
+    const ref = createRef<HTMLSelectElement>();
+    render(<GridraSelect aria-label="Ref" ref={ref} />);
+
+    expect(ref.current).toBe(screen.getByRole("combobox", { name: "Ref" }));
   });
 });

@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createRef } from "react";
 import { GridraInput } from "./GridraInput";
 
 afterEach(() => {
@@ -96,5 +97,19 @@ describe("GridraInput", () => {
     render(<GridraInput id="project-name" label="Project name" />);
 
     expect(screen.getByLabelText("Project name").id).toBe("project-name");
+  });
+
+  it("forwards ref to the input with and without a label", () => {
+    const bareRef = createRef<HTMLInputElement>();
+    const labelledRef = createRef<HTMLInputElement>();
+    render(
+      <>
+        <GridraInput aria-label="Bare" ref={bareRef} />
+        <GridraInput label="Labelled" ref={labelledRef} />
+      </>,
+    );
+
+    expect(bareRef.current).toBe(screen.getByRole("textbox", { name: "Bare" }));
+    expect(labelledRef.current).toBe(screen.getByRole("textbox", { name: "Labelled" }));
   });
 });

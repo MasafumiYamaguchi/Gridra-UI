@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { createRef } from "react";
 import { GridraBox } from "./GridraBox";
 
 afterEach(() => {
@@ -133,5 +134,12 @@ describe("GridraBox", () => {
 
     expect(box.style.marginInline).toBe("auto");
     expect(box.style.maxWidth).toBe("720px");
+  });
+
+  it("forwards ref to the element chosen by as", () => {
+    const ref = createRef<HTMLElement>();
+    render(<GridraBox as="section" ref={ref}>Ref</GridraBox>);
+
+    expect(ref.current).toBe(screen.getByText("Ref"));
   });
 });

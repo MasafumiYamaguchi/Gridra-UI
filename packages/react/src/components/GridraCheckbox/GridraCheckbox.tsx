@@ -1,5 +1,5 @@
 import { useGridraCheckbox } from "@gridra-ui/headless";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
 export type GridraCheckboxSize = "sm" | "md" | "lg";
@@ -15,7 +15,7 @@ export interface GridraCheckboxProps extends Omit<
   size?: GridraCheckboxSize;
 }
 
-export function GridraCheckbox({
+export const GridraCheckbox = forwardRef<HTMLInputElement, GridraCheckboxProps>(function GridraCheckbox({
   "aria-invalid": ariaInvalid,
   className,
   description,
@@ -23,7 +23,7 @@ export function GridraCheckbox({
   label,
   size = "md",
   ...props
-}: GridraCheckboxProps) {
+}, ref) {
   // id/descriptionId/aria-invalidの解決はuseGridraCheckboxに任せ、Checkbox本体はlabel構造と見た目に集中する。
   const { descriptionId, inputProps } = useGridraCheckbox({
     inputProps: { ...props, "aria-invalid": ariaInvalid },
@@ -39,7 +39,7 @@ export function GridraCheckbox({
 
   return (
     <label className={checkboxClassName}>
-      <input className="gridra-checkbox__input" {...inputProps} />
+      <input className="gridra-checkbox__input" {...inputProps} ref={ref} />
       <span className="gridra-checkbox__mark" aria-hidden="true" />
       {label || description ? (
         <span className="gridra-checkbox__content">
@@ -59,4 +59,4 @@ export function GridraCheckbox({
       ) : null}
     </label>
   );
-}
+});

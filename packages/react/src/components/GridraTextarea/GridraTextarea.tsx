@@ -1,4 +1,4 @@
-import type { TextareaHTMLAttributes } from "react";
+import { forwardRef, type TextareaHTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
 import { resolveAriaInvalid } from "@gridra-ui/headless";
 
@@ -9,19 +9,20 @@ export interface GridraTextareaProps extends TextareaHTMLAttributes<HTMLTextArea
   size?: GridraTextareaSize;
 }
 
-export function GridraTextarea({
+export const GridraTextarea = forwardRef<HTMLTextAreaElement, GridraTextareaProps>(function GridraTextarea({
   "aria-invalid": ariaInvalid,
   className,
   invalid = false,
   size = "md",
   ...props
-}: GridraTextareaProps) {
+}, ref) {
   // ネイティブtextareaの挙動を保ち、invalid状態とサイズvariantだけを共通化する。
   return (
     <textarea
       aria-invalid={resolveAriaInvalid(ariaInvalid, invalid)}
       className={cx("gridra-textarea", `gridra-textarea--${size}`, className)}
       {...props}
+      ref={ref}
     />
   );
-}
+});

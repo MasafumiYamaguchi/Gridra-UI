@@ -2,7 +2,7 @@
 
 ## Upgrading from 0.3.0
 
-These changes are not released yet. No exports or props change.
+These changes are not released yet. No exports or props are removed.
 
 - Popovers, dropdown menus, hover cards and tooltips stay inside the left and right
   edges of the screen. They shift along the trigger instead of flipping to the
@@ -18,6 +18,20 @@ These changes are not released yet. No exports or props change.
   when nothing was focused before it opened.
 - `onHierarchyInvalid` in `useGridraBreadcrumb` runs when the reported problems
   change, not each time `items` or the callback is a new reference.
+- `ref` reaches the DOM element on React 18 as well as React 19. On React 18,
+  0.3.0 dropped it with a `Function components cannot be given refs` warning, so a
+  `GridraPopover`, `GridraDropdownMenu`, `GridraHoverCard` or `GridraTooltip` with
+  `GridraButton` as its trigger was placed off screen. You can remove a plain `<button>`
+  or wrapper element added to work around this.
+  - Buttons: `GridraButton`, `GridraIconButton`, `GridraToolbarButton`
+  - Form controls: `GridraInput`, `GridraTextarea`, `GridraSelect`, `GridraCheckbox`,
+    `GridraRadio`, `GridraSwitch`, `GridraSlider`. The `ref` points to the native control,
+    not to the surrounding label or field.
+  - Display components: `GridraAvatar`, `GridraBadge`, `GridraBox`, `GridraCard`,
+    `GridraKbd`, `GridraLabel`, `GridraStatusIndicator`
+
+  Other components still need a native element around them to be used as a trigger on
+  React 18, except `GridraNode` and `GridraSidebarToggle`, which already accepted `ref`.
 
 ## Upgrading from 0.2.0 to 0.3.0
 
