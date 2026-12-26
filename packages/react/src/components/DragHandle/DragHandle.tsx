@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { useHandleAttributes } from "../../internal/canvasHandle.js";
 import { cx } from "../../internal/classNames.js";
 
 type DragHandlePosition =
@@ -20,6 +21,7 @@ export function DragHandle({
   ...props
 }: DragHandleProps) {
   // DragHandleは操作開始点の見た目だけを担当し、ドラッグ状態や座標計算は利用側の操作Hookなどに委ねる。
+  const attributes = useHandleAttributes(props, children);
   const handleClassName = cx(
     "gridra-drag-handle",
     `gridra-drag-handle--${position}`,
@@ -28,9 +30,8 @@ export function DragHandle({
 
   return (
     <span
-      aria-hidden={children ? undefined : true}
+      {...attributes}
       className={handleClassName}
-      {...props}
     >
       {children ?? <span className="gridra-drag-handle__grip" />}
     </span>

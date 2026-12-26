@@ -1,4 +1,6 @@
 /* 部品の文言の型、英語の既定値、LabelsProviderから受け取る仕組み。 */
+import type { CanvasLabels } from "@gridra-ui/headless";
+import { defaultCanvasLabels } from "@gridra-ui/headless/internal";
 import { createContext, useContext } from "react";
 
 export interface StepperLabels {
@@ -33,6 +35,8 @@ export interface PaginationLabels {
 
 export interface Labels {
   breadcrumb: { navigation: string };
+  /** useCanvasのハンドルの名前と、読み上げる文。 */
+  canvas: CanvasLabels;
   commandPalette: { title: string; placeholder: string; empty: string; close: string };
   /** CueProviderが出す通知と確認。 */
   cue: { closeToast: string; confirm: string; cancel: string };
@@ -57,6 +61,7 @@ export interface Labels {
 
 export const defaultLabels: Labels = {
   breadcrumb: { navigation: "Breadcrumb" },
+  canvas: defaultCanvasLabels,
   commandPalette: {
     title: "Command Palette",
     placeholder: "Search commands...",

@@ -46,6 +46,18 @@ pointer down
   -> render SelectionBox
 ```
 
+### CanvasNode
+
+Current status: implemented.
+
+Implemented:
+
+- A `div.gridra-node` holds `button.gridra-node__select` and the handle slots as siblings, because controls inside a button cannot be operated with the keyboard.
+- `className` and `style` go to the `div`; `ref` and the other button props go to the button. `aria-pressed` adds `gridra-node--selected`.
+- A pseudo element behind the content makes the whole node pressable. Handle hit areas also sit behind the handles, so they never cover a neighbouring handle.
+- Context menu and hover handlers are attached to the `div`, so that they include the handles.
+- A disabled node marks handles that have a role as `aria-disabled`.
+
 ### DragHandle
 
 Current status: implemented.
@@ -57,13 +69,14 @@ Implemented:
 - Forwards span attributes and pointer handlers so consumers can attach drag behavior.
 - `CanvasNode` exposes a `dragHandle` slot.
 - `useCanvas` enables moving through `interactions.dragging` and `getDragHandleProps`.
+- Keyboard and click-to-move: Enter, Space or a click without dragging picks up; arrows move by one Cell; Escape restores.
+- With the getter the handle is a named button; without it, it is decorative. The hit area is 24px.
 - `cell` belongs to each node in controlled `state.nodes`.
 - `useCanvas` emits updated nodes through `onStateChange(next, previous)`.
 - The playground can toggle node dragging from the toolbar.
 
 Not implemented yet:
 
-- Keyboard repositioning semantics.
 - Multi-node dragging.
 
 Current data flow:
@@ -88,6 +101,7 @@ Implemented:
 - Supports right, bottom, bottom-right, and inline position classes.
 - `CanvasNode` exposes a `resizeHandle` slot.
 - `useCanvas` enables resizing through `interactions.resizing` and `getResizeHandleProps`.
+- Keyboard and click-to-resize follow the same steps as moving; a pressed Cell becomes the bottom-right corner.
 - Resizing updates `columnSpan` and `rowSpan` in each node `cell`.
 - Resizing emits `onStateChange(next, previous)`.
 - The playground can toggle node resizing from the toolbar.
@@ -95,7 +109,6 @@ Implemented:
 Not implemented yet:
 
 - Left/top resizing that changes both origin and span.
-- Keyboard resizing semantics.
 - Multi-node resizing.
 - Min/max span constraints beyond grid bounds.
 
@@ -123,6 +136,8 @@ Implemented:
 - Supports active visual state.
 - `CanvasNode` exposes a `connectionHandles` slot.
 - The caller attaches `getConnectionHandleProps` to handles and enables `interactions.connecting`.
+- A picked handle cycles through end points with the arrows and connects with Enter or a click. Delete removes an existing connection.
+- Results are announced in a hidden `role="status"` element inside the container, from the state after the caller accepted or rejected the change.
 - Connections belong to controlled `state.connections`.
 - Accepted connection changes emit `onStateChange(next, previous)`; previews remain transient.
 - `CanvasOverlay` renders hook-provided connection paths.
@@ -136,7 +151,6 @@ Implemented:
 Not implemented yet:
 
 - Validation rules for allowed source/target pairs.
-- Keyboard connection semantics.
 
 Current data flow:
 
@@ -642,6 +656,27 @@ click / keyboard arrow / Home / End
 
 - English defaults and label types live in `packages/react/src/internal/labels.ts`.
 - Priority: own prop, then the component's `labels`, then providers from nearest to outermost, then English.
+
+### SelectableGrid
+
+Current status: implemented.
+
+Implemented:
+
+- Follows the APG grid pattern. Items are flat `button` elements with `role="gridcell"`, so changing the column count never remounts them.
+- Each row is a separate empty `role="row"` element that owns its cells through `aria-owns`. It is absolutely positioned so that it takes no grid track.
+- Rows are measured from the layout (a new row starts when a cell is below the previous one or its left edge does not advance; mirrored in right-to-left), after render, when the root or first cell is resized, and on focus. Before measuring, one row owns every cell.
+- One Tab stop: last focused cell, otherwise the selected one, otherwise the first enabled one. Arrow keys, Home/End and Ctrl+Home/End move focus without selecting.
+
+### TreeView
+
+Current status: implemented.
+
+Implemented:
+
+- The focusable row is the `treeitem`; `li` elements are `role="none"` and the tree is rendered flat with `aria-level`, `aria-setsize` and `aria-posinset`.
+- One Tab stop: last focused row, otherwise the selected one, otherwise the first enabled one.
+- Enter acts like a click (select and toggle), Space only selects. Key events from controls inside a row are ignored; their clicks still bubble to the row.
 
 ### Pagination
 

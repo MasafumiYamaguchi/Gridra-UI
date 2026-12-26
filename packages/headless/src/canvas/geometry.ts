@@ -1,4 +1,3 @@
-import type { PointerEvent } from "react";
 import type { Point, Rect } from "@gridra-ui/core";
 import {
   normalizeGridLine,
@@ -53,7 +52,7 @@ export function normalizeCellForDrag(
 }
 
 export function getCanvasPoint(
-  event: PointerEvent<Element>,
+  event: { clientX: number; clientY: number },
   canvas: HTMLElement,
 ): Point {
   const bounds = canvas.getBoundingClientRect();

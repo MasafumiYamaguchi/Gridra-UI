@@ -1616,7 +1616,10 @@
 .gridra-slider:focus-visible,
 .gridra-toolbar__button:focus-visible,
 .gridra-grid__item:focus-visible,
-.gridra-node:focus-visible {
+.gridra-node__select:focus-visible::after,
+.gridra-drag-handle:focus-visible,
+.gridra-resize-handle:focus-visible,
+.gridra-connection-handle:focus-visible {
   outline: 1px solid var(--gridra-color-focus);
   outline-offset: 2px;
 }
@@ -1866,6 +1869,7 @@
 .gridra-node {
   position: relative;
   z-index: 2;
+  isolation: isolate;
   display: inline-flex;
   min-width: 0;
   min-height: 0;
@@ -1885,6 +1889,100 @@
   padding: var(--gridra-space-sm) var(--gridra-space-md);
   text-align: left;
   text-transform: uppercase;
+}
+
+/* 重なりは奥から、選ぶボタン、ハンドルの広げた範囲、ハンドルの見た目の順にする。
+ * positionを付けると::afterが外枠いっぱいに広がらないため、flex itemのz-indexだけを使う。
+ * 揃え方は外枠の指定に合わせ、ラベルの位置を変えられるようにする。 */
+.gridra-node__select {
+  z-index: -2;
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 0;
+  align-items: inherit;
+  align-self: stretch;
+  justify-content: inherit;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+  text-align: inherit;
+  text-transform: inherit;
+}
+
+/* 後ろに並ぶものがなければ、Tooltipなどの基準がノードの中央になるように横にも広げる。
+ * 行内のハンドルや自作のハンドルがある時は、右端へ押し出さないように広げない。 */
+.gridra-node:not(:has(
+  > :not(.gridra-node__select, .gridra-node__drag, .gridra-resize-handle, .gridra-connection-handle),
+  > .gridra-resize-handle--inline,
+  > .gridra-connection-handle--inline
+)) > .gridra-node__select {
+  flex-grow: 1;
+}
+
+.gridra-node__select:focus-visible {
+  outline: none;
+}
+
+/* 枠と余白も押せる範囲にする。中身のhoverやスクロールを妨げないよう、背面に置く。 */
+.gridra-node__select::after {
+  position: absolute;
+  z-index: -1;
+  inset: -1px;
+  border-radius: inherit;
+  content: "";
+}
+
+.gridra-node__select:disabled,
+.gridra-node__select:disabled ~ *,
+.gridra-node__select:disabled ~ * > * {
+  cursor: default;
+}
+
+/* 読む順はボタンの後だが、並べる時はラベルの前に置く。 */
+.gridra-node__drag {
+  display: flex;
+  flex: none;
+  order: -1;
+}
+
+/* 見た目の大きさを変えずに、押せる範囲を24pxに広げる。 */
+.gridra-drag-handle::after,
+.gridra-resize-handle::after,
+.gridra-connection-handle::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 24px);
+  height: max(100%, 24px);
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+/* 小さなノードでも、広げた範囲が隣のハンドルを覆わないよう、ハンドルより背面に置く。
+ * ハンドルにtransformを付けると背面に置けなくなるため、中央揃えはcalcで行う。 */
+.gridra-node .gridra-drag-handle,
+.gridra-node .gridra-resize-handle,
+.gridra-node .gridra-connection-handle {
+  z-index: auto;
+}
+
+.gridra-node .gridra-drag-handle::after,
+.gridra-node .gridra-resize-handle::after,
+.gridra-node .gridra-connection-handle::after {
+  z-index: -1;
+}
+
+.gridra-drag-handle[data-gridra-canvas-picked],
+.gridra-resize-handle[data-gridra-canvas-picked],
+.gridra-connection-handle[data-gridra-canvas-picked] {
+  border-color: var(--gridra-color-accent);
+  color: var(--gridra-color-text);
+  box-shadow: var(--gridra-shadow-selected);
 }
 
 .gridra-drag-handle {
@@ -1965,17 +2063,15 @@
 }
 
 .gridra-resize-handle--right {
-  top: 50%;
+  top: calc(50% - 9px);
   right: var(--gridra-space-sm);
   cursor: ew-resize;
-  transform: translateY(-50%);
 }
 
 .gridra-resize-handle--bottom {
   bottom: var(--gridra-space-sm);
-  left: 50%;
+  left: calc(50% - 9px);
   cursor: ns-resize;
-  transform: translateX(-50%);
 }
 
 .gridra-resize-handle--bottom-right {
@@ -2020,26 +2116,22 @@
 
 .gridra-connection-handle--top {
   top: var(--gridra-space-sm);
-  left: 50%;
-  transform: translateX(-50%);
+  left: calc(50% - 7px);
 }
 
 .gridra-connection-handle--right {
-  top: 50%;
+  top: calc(50% - 7px);
   right: var(--gridra-space-sm);
-  transform: translateY(-50%);
 }
 
 .gridra-connection-handle--bottom {
   bottom: var(--gridra-space-sm);
-  left: 50%;
-  transform: translateX(-50%);
+  left: calc(50% - 7px);
 }
 
 .gridra-connection-handle--left {
-  top: 50%;
+  top: calc(50% - 7px);
   left: var(--gridra-space-sm);
-  transform: translateY(-50%);
 }
 
 .gridra-connection-handle--inline {
@@ -2068,6 +2160,7 @@
 }
 
 .gridra-node__label {
+  display: block;
   min-width: 0;
   background: var(--gridra-color-node-label);
   color: var(--gridra-color-muted-text);
@@ -2081,7 +2174,7 @@
   text-transform: uppercase;
 }
 
-.gridra-node[aria-pressed="true"] {
+.gridra-node--selected {
   border-color: var(--gridra-color-accent);
   background:
     radial-gradient(circle, var(--gridra-color-node-pattern) 1px, transparent 1px),
@@ -2090,6 +2183,21 @@
   background-position: 0 0;
   background-size: var(--gridra-node-pattern-size) var(--gridra-node-pattern-size);
   box-shadow: var(--gridra-shadow-selected);
+}
+
+/* 強制カラーでは影と背景色が消えるため、選んだノードは枠で、つかんだハンドルは塗りで示す。 */
+@media (forced-colors: active) {
+  .gridra-node--selected {
+    outline: 2px solid Highlight;
+  }
+
+  .gridra-drag-handle[data-gridra-canvas-picked],
+  .gridra-resize-handle[data-gridra-canvas-picked],
+  .gridra-connection-handle[data-gridra-canvas-picked] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
 }
 
 .gridra-stack {
@@ -3201,12 +3309,6 @@
   list-style: none;
 }
 
-.gridra-tree-view__group {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .gridra-tree-view__item {
   min-width: 0;
 }
@@ -3226,8 +3328,13 @@
 }
 
 .gridra-tree-view__row--focused {
-  border: 1px solid var(--gridra-color-accent);
   background: var(--gridra-color-selected);
+}
+
+/* 枠線だと行が1pxずれるため、内側のoutlineで示す。 */
+.gridra-tree-view__row:focus-visible {
+  outline: 1px solid var(--gridra-color-accent);
+  outline-offset: -1px;
 }
 
 /* hoverやfocusと見分けられるように、選んだ行だけ左に線を引く。 */
@@ -3236,11 +3343,21 @@
   box-shadow: inset 2px 0 0 var(--gridra-color-accent);
 }
 
-/* 強制カラーでは影と背景色が消えるため、枠で選んだ行を示す。 */
+/* 強制カラーでは影と背景色が消えるため、枠で示す。選択は実線、フォーカスは破線、両方なら二重線。 */
 @media (forced-colors: active) {
   .gridra-tree-view__row--selected {
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+
+  .gridra-tree-view__row:focus-visible {
+    outline: 2px dashed CanvasText;
+    outline-offset: -2px;
+  }
+
+  .gridra-tree-view__row--selected:focus-visible {
+    outline: 4px double Highlight;
+    outline-offset: -4px;
   }
 }
 

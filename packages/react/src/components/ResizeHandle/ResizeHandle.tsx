@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { useHandleAttributes } from "../../internal/canvasHandle.js";
 import { cx } from "../../internal/classNames.js";
 
 type ResizeHandlePosition =
@@ -19,6 +20,7 @@ export function ResizeHandle({
   position = "bottom-right",
   ...props
 }: ResizeHandleProps) {
+  const attributes = useHandleAttributes(props, children);
   const handleClassName = cx(
     "gridra-resize-handle",
     `gridra-resize-handle--${position}`,
@@ -27,7 +29,7 @@ export function ResizeHandle({
 
   // 装飾だけの場合は支援技術から隠し、childrenがあれば内容を読めるようにする。
   return (
-    <span aria-hidden={children ? undefined : true} className={handleClassName} {...props}>
+    <span {...attributes} className={handleClassName}>
       {children ?? <span className="gridra-resize-handle__corner" />}
     </span>
   );

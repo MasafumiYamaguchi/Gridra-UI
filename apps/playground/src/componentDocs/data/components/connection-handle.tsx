@@ -16,7 +16,9 @@ export const connectionHandleDoc: ComponentDoc = {
       { name: "className", type: "string", description: "Additional CSS classes." }
     ],
     options: ["type: input | output", "position: top | right | bottom | left | inline", "active", "HTML span attributes"],
-    features: ["Differentiates input and output shape.", "Supports active visual state."],
+    features: ["Differentiates input and output shape.", "Supports active visual state.", "24px hit area around the smaller visual."],
+    accessibility: "Without useCanvas getters the handle is decorative (aria-hidden unless it has children). With canvas.getConnectionHandleProps and connecting enabled it is a button named 'Input' or 'Output' followed by the node name. Enter, Space, or a click without dragging picks it up, arrows cycle through the possible end points, Enter or a click connects, Delete removes an existing connection and Escape cancels.",
+    usage: "Pass handles to the connectionHandles slot of CanvasNode with canvas.getConnectionHandleProps(node.id, kind).",
     examples: [
       {
         title: "Input and output",

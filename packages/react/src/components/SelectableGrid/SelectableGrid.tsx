@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { useSelectableGrid } from "@gridra-ui/headless";
 import { cx } from "../../internal/classNames.js";
 import { useLabels } from "../../internal/labels.js";
@@ -10,12 +10,11 @@ export interface SelectableGridItem {
 
 export interface SelectableGridProps<
   TItem extends SelectableGridItem = SelectableGridItem,
-> {
+> extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "children"> {
   items: TItem[];
   value?: string | null;
   defaultValue?: string | null;
   columns?: number | string;
-  className?: string;
   empty?: ReactNode;
   onValueChange?: (next: string | null, previous: string | null) => void;
   renderItem?: (item: TItem, state: { selected: boolean }) => ReactNode;
@@ -31,7 +30,9 @@ export function SelectableGrid<
   items,
   onValueChange,
   renderItem,
+  style,
   value,
+  ...props
 }: SelectableGridProps<TItem>) {
   const text = useLabels().selectableGrid;
   const grid = useSelectableGrid({
@@ -47,16 +48,19 @@ export function SelectableGrid<
       : columns;
   const gridClassName = cx("gridra-grid", className);
 
+  const rootStyle = { gridTemplateColumns, ...style };
+
   if (items.length === 0) {
+    // 空の場合はgrid roleを作らない。
     return (
-      <div className={gridClassName} style={{ gridTemplateColumns }}>
+      <div {...props} className={gridClassName} style={rootStyle}>
         <div className="gridra-grid__empty">{empty === undefined ? text.empty : empty}</div>
       </div>
     );
   }
 
   return (
-    <div className={gridClassName} style={{ gridTemplateColumns }}>
+    <div {...grid.getRootProps(props)} className={gridClassName} style={rootStyle}>
       {items.map((item) => {
         const selected = item.id === grid.value;
 
@@ -72,6 +76,9 @@ export function SelectableGrid<
           </button>
         );
       })}
+      {grid.rows.map((row) => (
+        <div {...grid.getRowProps(row)} className="gridra-grid__row" key={row.key} />
+      ))}
     </div>
   );
 }

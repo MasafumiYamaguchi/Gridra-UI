@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TreeView, type TreeViewItem } from "./TreeView";
 
@@ -199,10 +200,15 @@ describe("TreeView", () => {
     expect(leaf?.getAttribute("aria-expanded")).toBeNull();
   });
 
-  it("has role group for child lists", () => {
-    render(<TreeView items={makeItems()} defaultExpandedIds={["a"]} />);
-    const groups = screen.getAllByRole("group");
-    expect(groups.length).toBeGreaterThanOrEqual(1);
+  it("renders a flat tree without empty groups", () => {
+    const { container } = render(
+      <TreeView items={makeItems()} defaultExpandedIds={["a"]} />,
+    );
+
+    expect(screen.queryByRole("group")).toBeNull();
+    for (const li of container.querySelectorAll("li")) {
+      expect(li.getAttribute("role")).toBe("none");
+    }
   });
 
   it("navigates with ArrowDown", () => {
@@ -384,5 +390,194 @@ describe("TreeView", () => {
 
     expect(screen.getByText("Item B (selected)")).toBeTruthy();
     expect(screen.queryByText("Item C (selected)")).toBeNull();
+  });
+
+  const tabStops = () =>
+    screen
+      .getAllByRole("treeitem")
+      .filter((element) => element.getAttribute("tabindex") === "0")
+      .map((element) => element.textContent);
+  const focus = (name: string) => act(() => row(name).focus());
+
+  it("puts treeitem semantics on the focusable row", () => {
+    const items = makeItems();
+    items[1].disabled = true;
+    render(<TreeView items={items} defaultExpandedIds={["a"]} />);
+    const attributes = (name: string) =>
+      ["role", "aria-level", "aria-setsize", "aria-posinset", "aria-expanded", "aria-selected", "aria-disabled", "tabindex"]
+        .map((attribute) => row(name).getAttribute(attribute));
+
+    expect(attributes("Item A")).toEqual(["treeitem", "1", "3", "1", "true", "false", null, "0"]);
+    expect(attributes("Item A2")).toEqual(["treeitem", "2", "2", "2", "false", "false", null, "-1"]);
+    expect(attributes("Item B")).toEqual(["treeitem", "1", "3", "2", null, null, "true", null]);
+    expect(screen.getAllByRole("treeitem")).toHaveLength(5);
+  });
+
+  it("has exactly one tab stop: focused, then selected, then first enabled", () => {
+    const items = makeItems();
+    items[0].disabled = true;
+    const { rerender } = render(<TreeView items={items} />);
+    expect(tabStops()).toEqual(["Item B"]);
+
+    rerender(<TreeView items={items} value="c" />);
+    expect(tabStops()).toEqual(["Item C"]);
+
+    focus("Item B");
+    act(() => row("Item B").blur());
+    expect(tabStops()).toEqual(["Item B"]);
+  });
+
+  it("falls back to the first enabled row when the selected row is hidden", () => {
+    render(<TreeView items={makeItems()} defaultValue="a1" />);
+
+    expect(tabStops()).toEqual(["Item A"]);
+  });
+
+  it("marks only the really focused row as focused", () => {
+    const states = new Map<string, boolean>();
+    render(
+      <TreeView
+        items={makeItems()}
+        renderItem={(item, state) => {
+          states.set(item.id, state.focused);
+          return item.label;
+        }}
+      />,
+    );
+    const focused = () => document.querySelectorAll(".gridra-tree-view__row--focused");
+
+    expect(focused()).toHaveLength(0);
+    focus("Item B");
+    expect(focused()).toHaveLength(1);
+    expect(states.get("b")).toBe(true);
+    expect(tabStops()).toEqual(["Item B"]);
+
+    act(() => row("Item B").blur());
+    expect(focused()).toHaveLength(0);
+    expect(states.get("b")).toBe(false);
+  });
+
+  it("returns to the selected or first enabled row when the focused row is collapsed away", () => {
+    const { rerender } = render(<TreeView items={makeItems()} expandedIds={["a"]} value="c" />);
+    focus("Item A1");
+
+    rerender(<TreeView items={makeItems()} expandedIds={[]} value="c" />);
+    expect(tabStops()).toEqual(["Item C"]);
+
+    rerender(<TreeView items={makeItems()} expandedIds={["a"]} value={null} />);
+    focus("Item A1");
+    rerender(<TreeView items={makeItems()} expandedIds={[]} value={null} />);
+    expect(tabStops()).toEqual(["Item A"]);
+    expect(document.querySelector(".gridra-tree-view__row--focused")).toBeNull();
+  });
+
+  it("keeps focus when an item is inserted above and drops it when the row is disabled", () => {
+    const { rerender } = render(<TreeView items={makeItems()} />);
+    focus("Item B");
+
+    rerender(<TreeView items={[{ id: "new", label: "New" }, ...makeItems()]} />);
+    expect(document.activeElement).toBe(row("Item B"));
+
+    act(() => row("Item B").blur());
+    focus("Item B");
+    // disabledになった行からはtabIndexが外れ、ブラウザはblurなしでフォーカスを外す。
+    vi.spyOn(document, "activeElement", "get").mockReturnValue(document.body);
+    rerender(<TreeView items={makeItems().map((item) => (item.id === "b" ? { ...item, disabled: true } : item))} />);
+    vi.restoreAllMocks();
+    expect(document.querySelector(".gridra-tree-view__row--focused")).toBeNull();
+  });
+
+  it("leaves browser shortcuts such as Alt+Left alone", () => {
+    render(<TreeView items={makeItems()} />);
+
+    expect(fireEvent.keyDown(row("Item A"), { key: "ArrowRight", altKey: true })).toBe(true);
+    expect(row("Item A").getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("keeps one tab stop when the focused item is removed", () => {
+    const { rerender } = render(<TreeView items={makeItems()} />);
+    focus("Item B");
+
+    rerender(<TreeView items={makeItems().filter((item) => item.id !== "b")} />);
+
+    expect(tabStops()).toEqual(["Item A"]);
+  });
+
+  it("Enter selects and toggles a branch like a click", () => {
+    const onClick = vi.fn();
+    const onValueChange = vi.fn();
+    render(<TreeView items={makeItems()} onClick={onClick} onValueChange={onValueChange} />);
+
+    expect(fireEvent.keyDown(row("Item A"), { key: "Enter" })).toBe(false);
+
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith("a", null);
+    expect(row("Item A").getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("Space only selects", () => {
+    const onValueChange = vi.fn();
+    render(<TreeView items={makeItems()} onValueChange={onValueChange} />);
+
+    expect(fireEvent.keyDown(row("Item A"), { key: " " })).toBe(false);
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith("a", null);
+    expect(row("Item A").getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("ignores repeated Enter and Space", () => {
+    const onValueChange = vi.fn();
+    render(<TreeView items={makeItems()} onValueChange={onValueChange} />);
+
+    expect(fireEvent.keyDown(row("Item A"), { key: "Enter", repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(row("Item A"), { key: " ", repeat: true })).toBe(false);
+
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("leaves keys of controls inside a row alone", () => {
+    const onValueChange = vi.fn();
+    render(
+      <TreeView
+        items={makeItems()}
+        onValueChange={onValueChange}
+        renderItem={(item) => <input aria-label={String(item.label)} />}
+      />,
+    );
+    const input = screen.getByRole("textbox", { name: "Item A" });
+
+    act(() => input.focus());
+    for (const key of ["Enter", " ", "ArrowRight", "ArrowDown", "Home", "End"]) {
+      expect(fireEvent.keyDown(input, { key })).toBe(true);
+    }
+
+    expect(document.activeElement).toBe(input);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(document.querySelector(".gridra-tree-view__row--focused")).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Item A1" })).toBeNull();
+  });
+
+  it("keeps a single tab stop and selects once in StrictMode", () => {
+    const onValueChange = vi.fn();
+    render(
+      <StrictMode>
+        <TreeView items={makeItems()} onValueChange={onValueChange} />
+      </StrictMode>,
+    );
+
+    focus("Item B");
+    fireEvent.keyDown(row("Item B"), { key: "Enter" });
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith("b", null);
+    expect(tabStops()).toEqual(["Item B"]);
+  });
+
+  it("names the tree element, not the wrapper", () => {
+    const { container } = render(
+      <TreeView aria-label="Files" items={[{ id: "a", label: "A" }]} />,
+    );
+
+    expect(screen.getByRole("tree", { name: "Files" })).toBeTruthy();
+    expect(container.firstElementChild?.hasAttribute("aria-label")).toBe(false);
   });
 });

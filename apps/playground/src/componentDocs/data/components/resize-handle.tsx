@@ -14,7 +14,9 @@ export const resizeHandleDoc: ComponentDoc = {
       { name: "className", type: "string", description: "Additional CSS classes." }
     ],
     options: ["position: right | bottom | bottom-right | inline", "HTML span attributes"],
-    features: ["Forwards pointer handlers.", "Supports right, bottom, corner, and inline rendering."],
+    features: ["Forwards pointer handlers.", "Supports right, bottom, corner, and inline rendering.", "24px hit area around the smaller visual."],
+    accessibility: "Without useCanvas getters the handle is decorative (aria-hidden unless it has children). With canvas.getResizeHandleProps and resizing enabled it is a button named 'Resize' followed by the node name. Enter, Space, or a click without dragging picks it up, arrows change the size by one Cell, Enter confirms and Escape restores.",
+    usage: "Pass it to the resizeHandle slot of CanvasNode: <ResizeHandle {...canvas.getResizeHandleProps(node.id)} />.",
     examples: [
       {
         title: "Corner handle",

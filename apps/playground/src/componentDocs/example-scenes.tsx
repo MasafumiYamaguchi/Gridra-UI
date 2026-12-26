@@ -1621,6 +1621,7 @@ function ExampleSelectableGrid1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-selectable-grid">
       <SelectableGrid
+        aria-label="Ports"
         columns={2}
         items={[
           { id: "a", label: "Input" },
@@ -2407,6 +2408,75 @@ function ExampleUseCanvas1() {
   );
 }
 
+function ExampleUseCanvasKeyboard() {
+  const [state, setState] = useState<CanvasData<CanvasNodeData & { label: string }>>({
+    nodes: [
+      { id: "source", label: "Source", cell: { column: 1, row: 1, columnSpan: 2 } },
+      { id: "target", label: "Target", cell: { column: 4, row: 2, columnSpan: 2 } },
+    ], connections: [], selectedIds: ["source"], selectedConnections: [],
+  });
+  const canvas = useCanvas({
+    state,
+    onStateChange: setState,
+    grid: { columns: 6, rows: 3 },
+    interactions: { dragging: true, resizing: true, connecting: true },
+  });
+  return (
+    <div className="docs-example-content docs-example-content--use-gridra-canvas">
+      <section {...canvas.getContainerProps({ style: { height: 240, gap: 10, padding: 10 } })}>
+          {canvas.nodes.map(node => (
+            <CanvasNode
+              key={node.id}
+              {...canvas.getNodeProps(node.id)}
+              dragHandle={<DragHandle {...canvas.getDragHandleProps(node.id)} position="top-right" />}
+              resizeHandle={<ResizeHandle {...canvas.getResizeHandleProps(node.id)} />}
+              connectionHandles={<>
+                <ConnectionHandle position="left" kind="input" {...canvas.getConnectionHandleProps(node.id, "input")} />
+                <ConnectionHandle kind="output" {...canvas.getConnectionHandleProps(node.id, "output")} />
+              </>}
+            >
+              {node.label}
+            </CanvasNode>
+          ))}
+          <CanvasOverlay {...canvas.overlayProps} />
+        </section>
+    </div>
+  );
+}
+
+function ExampleUseCanvasCustomMarkup() {
+  const [state, setState] = useState<CanvasData<CanvasNodeData & { label: string }>>({
+    nodes: [
+      { id: "source", label: "Source", cell: { column: 1, row: 1, columnSpan: 2 } },
+      { id: "target", label: "Target", cell: { column: 4, row: 2, columnSpan: 2 } },
+    ], connections: [], selectedIds: ["source"], selectedConnections: [],
+  });
+  const canvas = useCanvas({
+    state,
+    onStateChange: setState,
+    grid: { columns: 6, rows: 3 },
+    interactions: { dragging: true },
+  });
+  return (
+    <div className="docs-example-content docs-example-content--use-gridra-canvas">
+      <section {...canvas.getContainerProps({ style: { height: 200, gap: 10 } })}>
+          {canvas.nodes.map(node => {
+            // The wrapper is placed on the grid. The button and the handle are siblings.
+            const { style, ...buttonProps } = canvas.getNodeProps(node.id);
+            return (
+              <div key={node.id} style={{ ...style, display: "flex", gap: 4 }}>
+                <button {...buttonProps} style={{ flex: 1 }}>{node.label}</button>
+                <span {...canvas.getDragHandleProps(node.id, { style: { alignSelf: "start", cursor: "grab" } })}>
+                  Move
+                </span>
+              </div>
+            );
+          })}
+        </section>
+    </div>
+  );
+}
+
 function ExampleHeadlessTabs() {
   const tabs = useTabs({
     items: [
@@ -2462,13 +2532,16 @@ function ExampleHeadlessSelectableGrid() {
   const grid = useSelectableGrid({ items: [{ id: "A" }, { id: "B" }] });
 
   return (
-    <section>
+    <div {...grid.getRootProps({ "aria-label": "Ports" })}>
       {grid.items.map((item) => (
         <button key={item.id} {...grid.getItemProps(item.id)}>
           {item.id}
         </button>
       ))}
-    </section>
+      {grid.rows.map((row) => (
+        <div key={row.key} {...grid.getRowProps(row)} />
+      ))}
+    </div>
   );
 }
 
@@ -2542,19 +2615,10 @@ function ExampleHeadlessTreeView() {
   });
 
   return (
-    <div {...tree.getRootProps()}>
+    <div {...tree.getRootProps({ "aria-label": "Files" })}>
       {tree.flatItems.map((row) => (
-        <div
-          key={row.key}
-          role="treeitem"
-          aria-selected={tree.value === row.item.id}
-          aria-expanded={
-            row.hasChildren ? tree.isExpanded(row.item.id) : undefined
-          }
-        >
-          <div {...tree.getRowProps(row.item)}>
-            {row.item.label}
-          </div>
+        <div key={row.key} {...tree.getRowProps(row.item)}>
+          {row.item.label}
         </div>
       ))}
     </div>
@@ -3242,6 +3306,8 @@ export const examplePreviews: Record<string, Record<string, ReactNode>> = {
   },
   "useCanvas": {
     "Your own container and buttons": <ExampleUseCanvas1 />,
+    "Keyboard and click-to-move": <ExampleUseCanvasKeyboard />,
+    "Custom markup with headless hook": <ExampleUseCanvasCustomMarkup />,
   },
 };
 

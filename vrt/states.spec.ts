@@ -88,6 +88,16 @@ const states: State[] = [
     act: clickThenShow((page) => page.locator(".gridra-toast")),
   },
   { id: "confirm", page: ["useDialogs"], target: button("Delete project"), act: clickThenShow((page) => page.getByRole("alertdialog")) },
+  {
+    id: "canvas-picked",
+    page: ["useCanvas"],
+    target: button("Move Source"),
+    act: async (target) => {
+      // ドラッグせずに押すと、つかんだ状態になる。
+      await target.click();
+      await expect(target).toHaveAttribute("data-gridra-canvas-picked", "");
+    },
+  },
 ];
 
 for (const state of states) {

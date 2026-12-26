@@ -1,5 +1,6 @@
 import type { ConnectionHandleKind } from "@gridra-ui/headless";
 import type { HTMLAttributes, ReactNode } from "react";
+import { useHandleAttributes } from "../../internal/canvasHandle.js";
 import { cx } from "../../internal/classNames.js";
 
 type ConnectionHandlePosition =
@@ -27,6 +28,7 @@ export function ConnectionHandle({
   ...props
 }: ConnectionHandleProps) {
   // 接続処理の状態は利用側と操作Hookが持ち、Handleはkind/position/activeをDOM属性とclassで表すだけにする。
+  const attributes = useHandleAttributes(props, children);
   const handleClassName = cx(
     "gridra-connection-handle",
     `gridra-connection-handle--${kind}`,
@@ -37,10 +39,9 @@ export function ConnectionHandle({
 
   return (
     <span
-      aria-hidden={children ? undefined : true}
-      className={handleClassName}
       data-gridra-connection-kind={kind}
-      {...props}
+      {...attributes}
+      className={handleClassName}
     >
       {children ?? <span className="gridra-connection-handle__dot" />}
     </span>

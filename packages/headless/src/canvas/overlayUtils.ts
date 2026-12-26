@@ -18,7 +18,7 @@ export function computeOverlay<TNode extends CanvasNodeData>(state: CanvasData<T
       path: getConnectionPath(getConnectionPoint(source, "output"), getConnectionPoint(target, "input")) }] : [];
   });
   let previewPath: string | undefined;
-  if (operation?.type === "connect") {
+  if (operation?.type === "connect" && operation.point) {
     const rect = rects.get(operation.id);
     if (rect) {
       const origin = getConnectionPoint(rect, operation.kind);
@@ -28,7 +28,7 @@ export function computeOverlay<TNode extends CanvasNodeData>(state: CanvasData<T
   const moving = operation?.type === "drag" || operation?.type === "resize" ? rects.get(operation.id) : undefined;
   return {
     width: metrics.width, height: metrics.height, segments, previewPath,
-    selectionRect: operation?.type === "range" ? createRect(operation.origin, operation.point) : undefined,
+    selectionRect: operation?.type === "range" && operation.point ? createRect(operation.origin, operation.point) : undefined,
     snapGuides: moving && operation ? createNodeSnapGuides(moving, metrics, operation.type === "drag" ? "start" : "end") : [],
     gridLines: moving ? createGridLines(metrics) : [],
   };

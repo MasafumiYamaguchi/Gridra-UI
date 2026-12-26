@@ -10,7 +10,9 @@ import {
 } from "react";
 import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
+import type { MergedRef, MergeProps } from "../internal/getterProps.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
+import { useClientLayoutEffect } from "../internal/useClientLayoutEffect.js";
 
 export interface TreeViewItem {
   id: string;
@@ -24,6 +26,9 @@ interface FlatItem {
   depth: number;
   hasChildren: boolean;
   key: string;
+  /** 同じ親を持つ項目の中で何番目か（1始まり）。 */
+  posInSet: number;
+  setSize: number;
 }
 
 function buildIdMap(items: TreeViewItem[]): {
@@ -56,13 +61,24 @@ function flattenItems(
 ): FlatItem[] {
   // 展開中の枝だけを再帰的に追加し、現在画面に見える行の順序へ変換する。
   const result: FlatItem[] = [];
+  const counts = new Map<string, number>();
   for (const [index, item] of items.entries()) {
-    // React keyは同一idがあっても階層と位置で区別できるようパス化する。
+    // React keyは階層と、同じidの何個目かで区別する。位置を使うと、上に項目を足した時に
+    // 下の行が作り直され、フォーカスが外れる。
+    const count = counts.get(item.id) ?? 0;
+    counts.set(item.id, count + 1);
     const key = parentKey
-      ? `${parentKey}/${item.id}-${index}`
-      : `${item.id}-${index}`;
+      ? `${parentKey}/${item.id}-${count}`
+      : `${item.id}-${count}`;
     const hasChildren = (item.children?.length ?? 0) > 0;
-    result.push({ item, depth, hasChildren, key });
+    result.push({
+      item,
+      depth,
+      hasChildren,
+      key,
+      posInSet: index + 1,
+      setSize: items.length,
+    });
     if (hasChildren && expandedIds.has(item.id) && item.children) {
       result.push(...flattenItems(item.children, expandedIds, depth + 1, key));
     }
@@ -155,16 +171,35 @@ export function useTreeView({
     [flatItems],
   );
 
+  // 最後にフォーカスした行（Tabで戻る先）と、いま実際にフォーカスがある行。
+  const [lastFocusedId, setLastFocusedId] = useState<string | null>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
 
-  // 折りたたみでフォーカス行が消えた場合は、最初の有効な可視行へ戻す。
+  const isVisible = (id: string) => flatItems.some((f) => f.item.id === id);
+
+  // 折りたたみでフォーカス行が消えた場合は、選んだ行か、最初の有効な可視行へ戻す。
   // どの行にもTabで入れない状態を描画しないよう、render中に直す。
-  if (focusedId && !flatItems.some((f) => f.item.id === focusedId)) {
-    setFocusedId(enabledFlatIds[0] ?? null);
-  }
+  if (lastFocusedId && !isVisible(lastFocusedId)) setLastFocusedId(null);
+  // 消えた行にはblurが届かないことがあるため、ここでも解除する。
+  if (focusedId && !isVisible(focusedId)) setFocusedId(null);
+
+  // disabledになった行や作り直された行は、blurが届かないままフォーカスを失うことがある。
+  useClientLayoutEffect(() => {
+    if (focusedId === null) return;
+    const row = rowRefs.current.get(focusedId);
+    const root = row?.getRootNode() as Document | ShadowRoot | undefined;
+    if (!row || root?.activeElement !== row) setFocusedId(null);
+  });
+
+  const canStop = (id: string | null) =>
+    id !== null && enabledFlatIds.includes(id);
+  const tabStopId = canStop(lastFocusedId)
+    ? lastFocusedId
+    : canStop(currentValue)
+      ? currentValue
+      : (enabledFlatIds[0] ?? null);
 
   const focusRow = useCallback((id: string) => {
-    setFocusedId(id);
     rowRefs.current.get(id)?.focus();
   }, []);
 
@@ -287,35 +322,71 @@ export function useTreeView({
   // 有効な展開idに含まれるかを返す。idは重複し得るため、枝かどうかは行ごとに判定する。
   const isExpanded = (id: string) => expandedSet.has(id);
 
-  // roving tabIndexで現在Tab停止位置になっている行かどうかを返す。
+  // その行に実際にフォーカスがあるかを返す。Tabで止まるだけの行はfalse。
   const isFocused = (id: string) => focusedId === id;
 
-  // role="treeitem"・aria-level・aria-expandedは、treeitemをどの要素に置くかが
-  // 描画側の構造に依存するため、行propsには含めず利用側が付与する。
+  // 行はフォーカスを受ける要素そのものがtreeitemになる。
   const getRowProps = (
     item: TreeViewItem,
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
-  ): HTMLAttributes<HTMLDivElement> & {
-    ref?: (element: HTMLDivElement | null) => void;
-  } => {
+  ): MergeProps<
+    HTMLAttributes<HTMLDivElement>,
+    { ref: MergedRef<HTMLDivElement> }
+  > => {
     const isDisabled = Boolean(item.disabled);
     const hasChildren = (item.children?.length ?? 0) > 0;
+    // idが重複しても取り違えないよう、まず同じオブジェクトの行を探す。
+    const row =
+      flatItems.find((f) => f.item === item) ??
+      flatItems.find((f) => f.item.id === item.id);
 
     return {
       ...props,
+      "role": "treeitem",
+      "aria-level": row ? row.depth + 1 : undefined,
+      "aria-setsize": row?.setSize,
+      "aria-posinset": row?.posInSet,
+      "aria-expanded": hasChildren
+        ? !isDisabled && isExpanded(item.id)
+        : undefined,
+      "aria-selected": isDisabled ? undefined : item.id === currentValue,
+      "aria-disabled": isDisabled || undefined,
       "ref": mergeRefs<HTMLDivElement>(props.ref, (el) => {
         // アンマウント時にはMapから削除し、古いDOM参照を残さない。
         if (el) rowRefs.current.set(item.id, el);
         else rowRefs.current.delete(item.id);
       }),
-      "tabIndex": isFocused(item.id) ? 0 : -1,
+      "tabIndex": isDisabled ? undefined : item.id === tabStopId ? 0 : -1,
+      // 行の中の入力欄などのフォーカスは、行のフォーカスに数えない。
+      "onFocus": composeHandlers(props.onFocus, (e) => {
+        if (isDisabled || e.target !== e.currentTarget) return;
+        setFocusedId(item.id);
+        setLastFocusedId(item.id);
+      }),
+      "onBlur": composeHandlers(props.onBlur, (e) => {
+        if (e.target === e.currentTarget) setFocusedId(null);
+      }),
       "onClick": composeHandlers(props.onClick, () => {
         if (!isDisabled) setValue(item.id);
 
         if (!isDisabled && hasChildren) toggleExpand(item.id);
       }),
       "onKeyDown": composeHandlers(props.onKeyDown, (e) => {
-        if (!isDisabled) handleRowKeyDown(e, item, hasChildren);
+        // 行の中の入力欄やリンクのキー操作は奪わない。
+        if (isDisabled || e.target !== e.currentTarget) return;
+        // ブラウザの「戻る」（Alt+←）などを奪わない。
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          if (e.repeat) return;
+          // Enterはクリックと同じ扱いにし、利用側のonClickにも届ける。Spaceは選ぶだけ。
+          if (e.key === "Enter") (e.currentTarget as HTMLElement).click();
+          else setValue(item.id);
+          return;
+        }
+
+        handleRowKeyDown(e, item, hasChildren);
       }),
     };
   };

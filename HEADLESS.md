@@ -80,6 +80,35 @@ every entry of `currentDialogs`, pass its `id` to `useDialog({ id })` and report
 answer with `settle(id, confirmed)`. Use `getContentProps({ role: "alertdialog" })`
 and `closeOnOutsidePress: false` to match the styled provider.
 
+`useSelectableGrid` implements the grid pattern. Spread `getRootProps` on the
+container and `getItemProps` on flat native buttons, then render one empty element
+per entry of `rows` with `getRowProps`. Name the root with `aria-label` or
+`aria-labelledby`.
+
+`useTreeView` puts the `treeitem` role on the element that receives
+`getRowProps`; do not wrap it in another element with that role.
+
+`useCanvas` also moves, resizes and connects with the keyboard and without
+dragging. A plain `<button {...getNodeProps(id)}>` is enough for selection. A
+handle cannot be operated inside a button, so with handles put `style` from
+`getNodeProps` on a wrapper, the other props on a button, and the handles next to
+that button:
+
+```tsx
+const { style, ...buttonProps } = canvas.getNodeProps(node.id);
+
+return (
+  <div style={style}>
+    <button {...buttonProps}>{node.label}</button>
+    <span {...canvas.getDragHandleProps(node.id)}>Move</span>
+  </div>
+);
+```
+
+The hook adds a hidden `role="status"` element inside the container for
+announcements. Pass `labels` to translate handle names and messages; this hook
+does not read `LabelsProvider`.
+
 ## Components that remain styled
 
 Every existing component was checked for owned state, events, subscriptions,
