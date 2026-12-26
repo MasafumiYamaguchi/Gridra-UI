@@ -22,6 +22,8 @@ export interface UseOverlayLayerOptions {
   /** 開くために操作した要素。内側のpointerdownで閉じると、開閉の操作と競合するため除外する。 */
   triggerRef?: RefObject<HTMLElement | null>;
   close: () => void;
+  /** Escapeで閉じる時だけfocusを戻すなど、処理を分けたい場合に指定する。省略時は `close` を使う。 */
+  closeByEscape?: () => void;
 }
 
 interface OverlayLayer {
@@ -46,7 +48,7 @@ function handleEscape(event: KeyboardEvent) {
 
   if (top?.closeOnEscape) {
     event.preventDefault();
-    top.close();
+    (top.closeByEscape ?? top.close)();
   }
 }
 

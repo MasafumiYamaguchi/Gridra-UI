@@ -2621,6 +2621,9 @@
 }
 
 .gridra-dialog__close {
+  /* 説明文は2列分を使うため、場所を決めないと説明文の下へ押し出される。 */
+  grid-column: 2;
+  grid-row: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;

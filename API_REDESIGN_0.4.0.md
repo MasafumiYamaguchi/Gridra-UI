@@ -299,6 +299,7 @@ hook が返すまとまりを、試験導入中の用語で Rig と呼ぶ。**Ri
 | Toast | 既定の表示時間を3秒から5秒にする。マウスを載せるかフォーカスすると止まる。閉じるボタンを付ける | 読む時間を確保する |
 | Toast | `tone` が `warning` か `danger` なら、すぐに読み上げる | Alert と同じ規則にする |
 | Dialog | 最初のフォーカスを `initialFocusRef`、`autoFocus`、最初の操作できる要素の順に選ぶ | 今は閉じるボタンが `autoFocus` より優先される |
+| Popover、HoverCard | 中にフォーカスがある時に Escape で閉じると、フォーカスを `trigger` へ戻す | 今はフォーカスがページの先頭へ戻り、操作を続けられない |
 | Field | 中に置いた GRIDRA の入力欄と自動で結び付く。それ以外の入力欄は `htmlFor` を使う | ID の管理をなくす |
 | Dialog、Popover、HoverCard | `children` に `({ close }) => ...` を渡すと、中から閉じられる。Dialog の `actions` も同じ | `open` を自分で管理しなくても閉じられるようにする |
 

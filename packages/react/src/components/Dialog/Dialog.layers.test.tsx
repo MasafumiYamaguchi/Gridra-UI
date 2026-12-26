@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { createRef, type ReactNode } from "react";
+import { createRef, StrictMode, useState, type ReactNode } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { CommandPalette } from "../CommandPalette";
 import { ContextMenu } from "../ContextMenu";
@@ -37,6 +37,53 @@ describe("Dialog initial focus", () => {
     const ref = createRef<HTMLButtonElement>();
     render(
       <Dialog {...props} title="Title" initialFocusRef={ref}>
+        <button ref={ref}>OK</button>
+      </Dialog>,
+    );
+
+    expect(document.activeElement).toBe(ref.current);
+  });
+
+  // 閉じるボタンより後ろにあっても、autoFocusを付けた要素を選ぶ。
+  it.each([
+    { name: "a trigger", conditional: false },
+    { name: "a conditional render", conditional: true },
+  ])("prefers autoFocus when opened by $name in StrictMode", ({ conditional }) => {
+    function Example() {
+      const [open, setOpen] = useState(false);
+
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Open</button>
+          {!conditional || open ? (
+            <Dialog open={open} onOpenChange={setOpen} title="Title">
+              <button>First</button>
+              <input autoFocus aria-label="Name" />
+            </Dialog>
+          ) : null}
+        </>
+      );
+    }
+    render(<StrictMode><Example /></StrictMode>);
+    const opener = screen.getByRole("button", { name: "Open" });
+
+    // 2回目に開いた時も、前回の要素を覚えたままにしない。
+    for (let count = 0; count < 2; count += 1) {
+      opener.focus();
+      fireEvent.click(opener);
+      expect(document.activeElement).toBe(screen.getByLabelText("Name"));
+
+      pressEscape();
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(document.activeElement).toBe(opener);
+    }
+  });
+
+  it("prefers initialFocusRef over autoFocus", () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(
+      <Dialog defaultOpen title="Title" initialFocusRef={ref}>
+        <input autoFocus />
         <button ref={ref}>OK</button>
       </Dialog>,
     );

@@ -91,13 +91,13 @@ export function useHoverCard({
     hideTimer.start(() => setCurrentOpen(false), closeDelay);
   };
 
-  // Escapeなど明示的な閉じ操作ではdelayを待たず、残っているtimerも同時に破棄する。
+  // Escapeやcloseなど明示的な閉じ操作ではdelayを待たず、残っているtimerも同時に破棄する。
   const dismiss = () => {
     clearTimers();
     setCurrentOpen(false);
   };
 
-  const close = useCloseFromContent({
+  const { close, closeByEscape } = useCloseFromContent({
     open: currentOpen,
     visible,
     triggerRef: anchorRef,
@@ -116,6 +116,7 @@ export function useHoverCard({
     contentRef: cardRef,
     triggerRef: anchorRef,
     close: dismiss,
+    closeByEscape,
   });
 
   // focus がアンカーとカードの間を移動しただけの場合は HoverCard を閉じない。

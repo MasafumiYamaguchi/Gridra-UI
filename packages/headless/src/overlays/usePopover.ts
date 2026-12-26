@@ -61,10 +61,10 @@ export function usePopover({
     side,
   });
 
-  // Escapeや外側の操作では、今までどおりfocusを動かさずに閉じる。
+  // 外側を押した時は、押した先へfocusが移るため、triggerへ戻さずに閉じる。
   const dismiss = () => setCurrentOpen(false);
 
-  const close = useCloseFromContent({
+  const { close, closeByEscape } = useCloseFromContent({
     open: currentOpen,
     visible,
     triggerRef: anchorRef,
@@ -79,6 +79,7 @@ export function usePopover({
     contentRef: popoverRef,
     triggerRef: anchorRef,
     close: dismiss,
+    closeByEscape,
   });
 
   const toggleOpen = () => {

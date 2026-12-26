@@ -180,5 +180,5 @@ export const hoverCardDoc: ComponentDoc = {
     </div>
   ),
   accessibility:
-    "The trigger has aria-expanded reflecting the open state and aria-controls linking to the card ID while open. The card does not use role=tooltip or role=dialog — it is a non-modal preview panel. Interactive cards are inherently mouse-dependent; ensure critical information is also reachable via focus.",
+    "The trigger has aria-expanded reflecting the open state and aria-controls linking to the card ID while open. The card does not use role=tooltip or role=dialog — it is a non-modal preview panel. Escape closes the card and returns focus to the trigger if focus was inside. Interactive cards are inherently mouse-dependent; ensure critical information is also reachable via focus.",
 };

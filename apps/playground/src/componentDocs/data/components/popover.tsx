@@ -171,5 +171,5 @@ export const popoverDoc: ComponentDoc = {
     </div>
   ),
   accessibility:
-    "The trigger receives aria-expanded reflecting open state and aria-controls pointing to the popover content ID. The popover itself does not use role=dialog since v1 is non-modal. Escape key closes by default. Outside pointer clicks close by default. When disabled, aria-expanded remains false regardless of click.",
+    "The trigger receives aria-expanded reflecting open state and aria-controls pointing to the popover content ID. The popover itself does not use role=dialog since v1 is non-modal. Escape key closes by default and returns focus to the trigger if focus was inside. Outside pointer clicks close by default. When disabled, aria-expanded remains false regardless of click.",
 };

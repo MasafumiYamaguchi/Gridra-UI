@@ -444,14 +444,66 @@ it("does not inherit the other sizes of an outer HoverCard", () => {
   expect(names.map((name) => style.getPropertyValue(name))).toEqual(names.map(() => ""));
 });
 
-it("does not move focus when Escape closes a HoverCard", () => {
+describe.each([
+  ["Popover", Popover],
+  ["HoverCard", HoverCard],
+])("%s closed by Escape", (_name, Layer) => {
+  const open = (onOpenChange?: LayerProps["onOpenChange"]) => {
+    vi.useFakeTimers();
+    render(
+      <StrictMode>
+        <button type="button">Other</button>
+        <Layer
+          defaultOpen
+          onOpenChange={onOpenChange}
+          trigger={<button type="button">Open</button>}
+        >
+          <button type="button">Inside</button>
+        </Layer>
+      </StrictMode>,
+    );
+  };
+  const button = (name: string) => screen.getByRole("button", { name });
+  const pressEscape = () => {
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    act(() => vi.runAllTimers());
+    expect(screen.queryByRole("button", { name: "Inside" })).toBeNull();
+  };
+
+  it("returns lost focus to the trigger without opening again", () => {
+    const onOpenChange = vi.fn();
+    open(onOpenChange);
+    act(() => button("Inside").focus());
+    pressEscape();
+
+    expect(document.activeElement).toBe(button("Open"));
+    expect(onOpenChange.mock.calls).toEqual([[false, true]]);
+  });
+
+  it("does not take focus that was outside", () => {
+    open();
+    act(() => button("Other").focus());
+    pressEscape();
+
+    expect(document.activeElement).toBe(button("Other"));
+  });
+
+  it("does not add focus when nothing was focused", () => {
+    open();
+    pressEscape();
+
+    expect(document.activeElement).toBe(document.body);
+  });
+});
+
+it("does not return focus when an outside press closes a Popover", () => {
   render(
-    <HoverCard defaultOpen trigger={<button type="button">Open</button>}>
+    <Popover defaultOpen trigger={<button type="button">Open</button>}>
       <button type="button">Inside</button>
-    </HoverCard>,
+    </Popover>,
   );
-  screen.getByRole("button", { name: "Inside" }).focus();
-  fireEvent.keyDown(document, { key: "Escape" });
+  act(() => screen.getByRole("button", { name: "Inside" }).focus());
+  fireEvent.pointerDown(document.body);
 
   expect(screen.queryByRole("button", { name: "Inside" })).toBeNull();
   expect(document.activeElement).toBe(document.body);

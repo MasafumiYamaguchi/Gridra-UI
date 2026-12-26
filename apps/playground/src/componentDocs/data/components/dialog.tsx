@@ -96,7 +96,7 @@ export const dialogDoc: ComponentDoc = {
     {
       name: "initialFocusRef",
       type: "RefObject<HTMLElement>",
-      description: "Optional ref to an element to focus when the dialog opens.",
+      description: "Element to focus when the dialog opens. Without it, an element with autoFocus is used, then the first focusable element.",
     },
   ],
   options: [
