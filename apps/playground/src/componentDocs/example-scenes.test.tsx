@@ -422,7 +422,7 @@ describe("interactive example scenes", () => {
       "SelectableGrid",
       "Custom markup with headless hook",
     );
-    const button = preview.getByRole("button", { name: "B" });
+    const button = preview.getByRole("gridcell", { name: "B" });
 
     fireEvent.click(button);
 
@@ -620,6 +620,24 @@ describe("interactive example scenes", () => {
       ).toBe("true");
     },
   );
+
+  it("moves a node with the keyboard in the useCanvas example", () => {
+    const preview = renderExample("useCanvas", "Keyboard and click-to-move");
+    const handle = preview.getByRole("button", { name: "Move Source" });
+
+    fireEvent.keyDown(handle, { key: "Enter" });
+    fireEvent.keyDown(handle, { key: "ArrowRight" });
+
+    expect(preview.getByRole("status").textContent).toBe("Column 2, row 1");
+  });
+
+  it("keeps the handle outside the node button in the custom useCanvas markup", () => {
+    const preview = renderExample("useCanvas", "Custom markup with headless hook");
+    const handle = preview.getByRole("button", { name: "Move Source" });
+
+    expect(handle.closest("button")).toBeNull();
+    expect(handle.parentElement?.style.gridColumn).toBe("1 / span 2");
+  });
 
   it("keeps each Button example separate from the other variants", () => {
     const preview = renderExample("Button", "Sizes");

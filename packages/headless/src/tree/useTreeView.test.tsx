@@ -132,3 +132,78 @@ it("gives the tree role to caller-owned roots", () => {
     role: "tree",
   });
 });
+
+it("supplies treeitem props and a single tab stop to caller-owned rows", () => {
+  render(<Example />);
+  const parent = screen.getByRole("treeitem", { name: "Parent" });
+  const disabled = screen.getByRole("treeitem", { name: "Disabled" });
+
+  expect(parent.getAttribute("aria-level")).toBe("1");
+  expect(parent.getAttribute("aria-setsize")).toBe("2");
+  expect(parent.getAttribute("aria-posinset")).toBe("1");
+  expect(parent.getAttribute("aria-expanded")).toBe("false");
+  expect(parent.getAttribute("aria-selected")).toBe("false");
+  expect(parent.tabIndex).toBe(0);
+  expect(disabled.getAttribute("aria-disabled")).toBe("true");
+  expect(disabled.hasAttribute("aria-selected")).toBe(false);
+  expect(disabled.hasAttribute("tabindex")).toBe(false);
+});
+
+it("reports focus only while the row has it", () => {
+  let isFocused = false;
+  function Rows() {
+    const tree = useTreeView({ items });
+    isFocused = tree.isFocused("p");
+
+    return tree.flatItems.map((row) => (
+      <div key={row.key} {...tree.getRowProps(row.item)}>{row.item.label}</div>
+    ));
+  }
+  render(<Rows />);
+  const row = screen.getByRole("treeitem", { name: "Parent" });
+
+  expect(isFocused).toBe(false);
+  act(() => row.focus());
+  expect(isFocused).toBe(true);
+  act(() => row.blur());
+  expect(isFocused).toBe(false);
+});
+
+it("activates with Enter, only selects with Space, and respects the caller", () => {
+  const onValueChange = vi.fn();
+  const onClick = vi.fn();
+  function Keys() {
+    const tree = useTreeView({ items, onValueChange });
+
+    return (
+      <>
+        {tree.flatItems.map((row) => (
+          <div
+            key={row.key}
+            {...tree.getRowProps(row.item, {
+              onClick,
+              onKeyDown: (event) => event.altKey && event.preventDefault(),
+            })}
+          >
+            {row.item.label}
+          </div>
+        ))}
+      </>
+    );
+  }
+  render(<Keys />);
+  const parent = screen.getByRole("treeitem", { name: "Parent" });
+
+  fireEvent.keyDown(parent, { key: "Enter", altKey: true });
+  fireEvent.keyDown(parent, { key: "Enter", repeat: true });
+  expect(onValueChange).not.toHaveBeenCalled();
+
+  fireEvent.keyDown(parent, { key: " " });
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith("p", null);
+  expect(onClick).not.toHaveBeenCalled();
+  expect(screen.queryByText("Child")).toBeNull();
+
+  fireEvent.keyDown(parent, { key: "Enter" });
+  expect(onClick).toHaveBeenCalledOnce();
+  expect(screen.getByText("Child")).toBeTruthy();
+});

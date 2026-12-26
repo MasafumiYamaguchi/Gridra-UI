@@ -14,7 +14,7 @@ export const labelsProviderDoc: ComponentDoc = {
       type: "{ [component]?: Partial<Labels[component]> }",
       required: true,
       description:
-        "Keys: breadcrumb, commandPalette, cue, dialog, inspectorPanel, navMenu, pagination, propertiesPanel, selectableGrid, sidebarToggle, spinner, stepper.",
+        "Keys: breadcrumb, canvas, commandPalette, cue, dialog, inspectorPanel, navMenu, pagination, propertiesPanel, selectableGrid, sidebarToggle, spinner, stepper.",
     },
     { name: "children", type: "ReactNode", description: "Content that uses these labels." },
   ],
@@ -24,6 +24,7 @@ export const labelsProviderDoc: ComponentDoc = {
     "Per-key merge across nested providers.",
     "Without a provider, components keep their English text.",
     "For toasts and confirm dialogs (cue), wrap CueProvider with LabelsProvider.",
+    "canvas is read by useCanvas from @gridra-ui/react, not by the headless hook.",
   ],
   examples: [
     {

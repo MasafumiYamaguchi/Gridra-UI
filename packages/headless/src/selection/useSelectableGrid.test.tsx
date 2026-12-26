@@ -6,6 +6,7 @@ import {
   renderHook,
   screen,
 } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useSelectableGrid } from "../index";
 
@@ -18,7 +19,7 @@ it("selects and deselects caller-owned buttons without theme CSS", () => {
     return <button {...grid.getItemProps("a")}>A</button>;
   }
   render(<Example />);
-  const button = screen.getByRole("button");
+  const button = screen.getByRole("gridcell");
 
   fireEvent.click(button);
 
@@ -72,7 +73,7 @@ it("composes consumer onClick and respects preventDefault", () => {
     );
   }
   render(<Example />);
-  const [a, b] = screen.getAllByRole("button");
+  const [a, b] = screen.getAllByRole("gridcell");
 
   fireEvent.click(a);
 
@@ -105,4 +106,82 @@ it("sets and clears an uncontrolled value through setValue", () => {
 
   expect(result.current.value).toBeNull();
   expect(onValueChange).toHaveBeenLastCalledWith(null, "a");
+});
+
+const letters = [{ id: "a b" }, { id: "b" }, { id: "c" }];
+
+function Custom({ disabled = [] as string[], onKeyDown = (_: { preventDefault(): void }) => {} }) {
+  const grid = useSelectableGrid({ items: letters });
+
+  return (
+    <div {...grid.getRootProps({ "aria-label": "Custom" })}>
+      {grid.items.map((item) => (
+        <button
+          key={item.id}
+          {...grid.getItemProps(item.id, {
+            disabled: disabled.includes(item.id),
+            id: item.id === "c" ? "own-id" : undefined,
+            onKeyDown,
+          })}
+        >
+          {item.id}
+        </button>
+      ))}
+      {grid.rows.map((row) => (
+        <div key={row.key} {...grid.getRowProps(row, { style: { height: 0 } })} />
+      ))}
+    </div>
+  );
+}
+
+const cells = () => screen.getAllByRole("gridcell");
+
+it("gives grid, row and gridcell semantics to caller-owned elements", () => {
+  render(<Custom />);
+  const rows = screen.getAllByRole("row");
+
+  expect(screen.getByRole("grid", { name: "Custom" })).toBeTruthy();
+  // jsdomは全セルの左端が0なので、1列とみなす。
+  expect(rows.map((row) => row.getAttribute("aria-owns"))).toEqual(cells().map((cell) => cell.id));
+  expect(cells()[0].id).not.toContain(" ");
+  expect(cells()[2].id).toBe("own-id");
+  expect(rows[0].style.position).toBe("absolute");
+  expect(rows[0].style.height).toBe("0px");
+});
+
+it("never stops Tab on a disabled cell and skips it with the keyboard", () => {
+  render(
+    <StrictMode>
+      <Custom disabled={["a b"]} />
+    </StrictMode>,
+  );
+  const [a, b, c] = cells();
+
+  expect([a.tabIndex, b.tabIndex, c.tabIndex]).toEqual([-1, 0, -1]);
+
+  act(() => b.focus());
+  fireEvent.keyDown(b, { key: "ArrowUp" });
+  fireEvent.keyDown(b, { key: "ArrowLeft" });
+  expect(document.activeElement).toBe(b);
+
+  fireEvent.keyDown(b, { key: "ArrowDown" });
+  expect(document.activeElement).toBe(c);
+  fireEvent.keyDown(c, { key: "Home", ctrlKey: true });
+  expect(document.activeElement).toBe(b);
+});
+
+it("lets the caller cancel key handling with preventDefault", () => {
+  render(<Custom onKeyDown={(event) => event.preventDefault()} />);
+  const [a] = cells();
+
+  act(() => a.focus());
+  fireEvent.keyDown(a, { key: "ArrowDown" });
+
+  expect(document.activeElement).toBe(a);
+});
+
+it("has no rows without items", () => {
+  const { result } = renderHook(() => useSelectableGrid({ items: [] }));
+
+  expect(result.current.rows).toEqual([]);
 });

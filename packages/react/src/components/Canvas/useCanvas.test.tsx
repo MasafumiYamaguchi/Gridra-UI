@@ -28,18 +28,24 @@ function Fixture({ state: external, initialState = initial, onChange, interactio
     dragging: true, resizing: true, connecting: true, ...interactions,
   } : interactions, onStateChange: (next, previous) => { onChange?.(next, previous); if (!external) setLocal(next); } });
   return <section key={containerKey} {...canvas.getContainerProps({ ...containerProps, "aria-label": name })}>
-    {canvas.nodes.map((node) => <button key={node.id} {...canvas.getNodeProps(node.id, nodeProps)}>
-      {node.label}
-      <span data-testid={`${name}-drag-${node.id}`} {...canvas.getDragHandleProps(node.id, dragProps)}>Drag</span>
-      <span data-testid={`${name}-resize-${node.id}`} {...canvas.getResizeHandleProps(node.id)}>Resize</span>
-      <span data-testid={`${name}-input-${node.id}`} {...canvas.getConnectionHandleProps(node.id, "input")}>Input</span>
-      <span data-testid={`${name}-output-${node.id}`} {...canvas.getConnectionHandleProps(node.id, "output")}>Output</span>
-    </button>)}
+    {canvas.nodes.map((node) => {
+      // 場所は外枠に置き、ボタンとハンドルは兄弟にする。
+      const { style, ...buttonProps } = canvas.getNodeProps(node.id, nodeProps);
+      return <div key={node.id} style={style}>
+        <button {...buttonProps}>{node.label}</button>
+        <span data-testid={`${name}-drag-${node.id}`} {...canvas.getDragHandleProps(node.id, dragProps)}>Drag</span>
+        <span data-testid={`${name}-resize-${node.id}`} {...canvas.getResizeHandleProps(node.id)}>Resize</span>
+        <span data-testid={`${name}-input-${node.id}`} {...canvas.getConnectionHandleProps(node.id, "input")}>Input</span>
+        <span data-testid={`${name}-output-${node.id}`} {...canvas.getConnectionHandleProps(node.id, "output")}>Output</span>
+      </div>;
+    })}
     <CanvasOverlay {...canvas.overlayProps} />
   </section>;
 }
 function canvas(name = "canvas") { return screen.getByLabelText(name); }
 function node(id: string, root = canvas()) { return root.querySelector(`[data-gridra-node-id="${id}"]`) as HTMLButtonElement; }
+/** ノードの場所を持つ外枠。 */
+function area(id: string, root = canvas()) { return node(id, root).parentElement!; }
 function size(element: HTMLElement, width = 400, height = 400) {
   Object.defineProperties(element, {
     clientWidth: { configurable: true, value: width }, clientHeight: { configurable: true, value: height },
@@ -69,7 +75,7 @@ describe("useCanvas", () => {
     expect(canvas().tagName).toBe("SECTION");
     expect(canvas().className).toBe("");
     expect(canvas().style.gridTemplateColumns).toBe("repeat(4, minmax(0, 1fr))");
-    expect(node("b").style.gridColumn).toBe("4 / span 1");
+    expect(area("b").style.gridColumn).toBe("4 / span 1");
     fireEvent.click(node("a"));
     expect(node("a").getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(node("a"));
@@ -79,8 +85,8 @@ describe("useCanvas", () => {
     render(<Fixture grid={{}} initialState={{ ...initial, nodes: [{ id: "a", cell: { column: 99, row: -5, columnSpan: 9 } }] }} />);
     expect(canvas().style.gridTemplateColumns).toBe("repeat(12, minmax(0, 1fr))");
     expect(canvas().style.gridTemplateRows).toBe("repeat(6, minmax(0, 1fr))");
-    expect(node("a").style.gridColumn).toBe("12 / span 1");
-    expect(node("a").style.gridRow).toBe("1 / span 1");
+    expect(area("a").style.gridColumn).toBe("12 / span 1");
+    expect(area("a").style.gridRow).toBe("1 / span 1");
   });
   it("only notifies in controlled mode and accepts external restoration", () => {
     const onChange = vi.fn();
@@ -154,7 +160,7 @@ describe("useCanvas", () => {
     const latest = onChange.mock.calls.at(-1)![0];
     expect(latest.nodes[0].data).toBe("retained");
     expect(initial.nodes[0].cell).toEqual({ column: 1, row: 1 });
-    expect(kind === "drag" ? node("a").style.gridColumn : node("a").style.gridRow)
+    expect(kind === "drag" ? area("a").style.gridColumn : area("a").style.gridRow)
       .toBe(kind === "drag" ? "2 / span 1" : "1 / span 2");
     expect(canvas().querySelector(".gridra-snap-guide")).not.toBeNull();
     pointer(canvas(), "pointerup", { clientX: 100, clientY: 100 });
@@ -165,15 +171,15 @@ describe("useCanvas", () => {
     render(<Fixture initialState={{ ...initial, nodes: [{ id: "a", cell: { column: 1, row: 1, columnSpan: 2, rowSpan: 2 } }] }} />);
     size(canvas()); pointer(screen.getByTestId("canvas-drag-a"), "pointerdown");
     pointer(canvas(), "pointerup", { clientX: 900, clientY: 900 });
-    expect(node("a").style.gridColumn).toBe("3 / span 2");
-    expect(node("a").style.gridRow).toBe("3 / span 2");
+    expect(area("a").style.gridColumn).toBe("3 / span 2");
+    expect(area("a").style.gridRow).toBe("3 / span 2");
   });
   it("does not optimistically move a controlled node", () => {
     const onChange = vi.fn(); render(<Fixture state={initial} onChange={onChange} />); size(canvas());
     pointer(screen.getByTestId("canvas-drag-a"), "pointerdown");
     pointer(canvas(), "pointerup", { clientX: 100, clientY: 100 });
     expect(onChange.mock.calls.at(-1)![0].nodes[0].cell.column).toBe(2);
-    expect(node("a").style.gridColumn).toBe("1 / span 1");
+    expect(area("a").style.gridColumn).toBe("1 / span 1");
   });
   it("honors disabled operations and prevented pointer handlers", () => {
     const onChange = vi.fn(); const { rerender } = render(<Fixture onChange={onChange}
@@ -260,7 +266,7 @@ describe("useCanvas", () => {
     pointer(screen.getByTestId("canvas-drag-a"), "pointerdown", { clientX: 20 });
     Object.defineProperty(canvas(), "scrollLeft", { configurable: true, value: 142.5 });
     pointer(canvas(), "pointerup", { clientX: 20 });
-    expect(node("a").style.gridColumn).toBe("2 / span 1");
+    expect(area("a").style.gridColumn).toBe("2 / span 1");
   });
   it("defaults to range selection while other operations remain opt-in", () => {
     const onChange = vi.fn(); render(<Fixture autoEnable={false} onChange={onChange} />); size(canvas());
@@ -303,7 +309,7 @@ describe("useCanvas", () => {
     render(<Fixture initialState={{ ...initial, nodes: [{ id: "", label: "Empty", cell: { column: 1, row: 1 } }] }} />);
     size(canvas()); pointer(screen.getByTestId("canvas-drag-"), "pointerdown");
     pointer(canvas(), "pointerup", { clientX: 100, clientY: 100 });
-    expect(node("").style.gridColumn).toBe("2 / span 1");
+    expect(area("").style.gridColumn).toBe("2 / span 1");
     expect(node("").getAttribute("aria-pressed")).toBe("true");
   });
 
@@ -357,7 +363,7 @@ describe("useCanvas", () => {
     expect(canvas().querySelector("path")?.getAttribute("d")).toContain("M 100 50");
     rerender(<Fixture state={state} grid={{ columns: 8, rows: 8 }} />);
     expect(canvas().querySelector("path")?.getAttribute("d")).toContain("M 50 25");
-    expect(node("b").style.gridColumn).toBe("4 / span 1");
+    expect(area("b").style.gridColumn).toBe("4 / span 1");
   });
 
 });

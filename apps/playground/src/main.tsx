@@ -261,6 +261,7 @@ function Playground({
               </Stack>
               <Divider />
               <SelectableGrid
+                aria-label="Items"
                 columns={1}
                 items={items}
                 onValueChange={(next) => {

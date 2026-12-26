@@ -14,7 +14,7 @@ export const treeViewDoc: ComponentDoc = {
   summary:
     "Hierarchical tree with nested items API, expand/collapse, keyboard navigation, and ARIA tree pattern.",
   description:
-    "TreeView renders a tree structure from nested items. Clicking a row selects it, and branches also expand/collapse on row click or keyboard. Arrow keys and Home/End move focus as in the ARIA tree pattern. Selecting with the keyboard is not supported yet. Disabled items are excluded from interaction and keyboard navigation.",
+    "TreeView renders a tree structure from nested items. Clicking a row selects it, and branches also expand/collapse on row click or keyboard. Arrow keys and Home/End move focus as in the ARIA tree pattern, Enter acts like a click and Space only selects. Disabled items are excluded from interaction and keyboard navigation.",
   importExample: 'import { TreeView } from "@gridra-ui/react";',
   props: [
     {
@@ -85,9 +85,10 @@ export const treeViewDoc: ComponentDoc = {
     "empty content for empty items",
   ],
   features: [
-    "ARIA tree pattern: role=tree/treeitem/group, aria-level, aria-expanded, aria-selected.",
+    "ARIA tree pattern: role=tree/treeitem, aria-setsize, aria-posinset, aria-level, aria-expanded, aria-selected.",
     "Row click selects the item and toggles expand/collapse on branches.",
     "A selected item stays selected while its branch is collapsed.",
+    "Enter selects and toggles a branch like a click; Space only selects.",
     "Keyboard navigation: ArrowUp/Down traverse visible items, ArrowRight/Left expand/collapse and navigate hierarchy, Home/End jump to extremes.",
     "renderItem receives item state so rows can include badges, counts, metadata, or compact controls.",
     "Disabled items are skipped in keyboard navigation and cannot be expanded.",
@@ -99,7 +100,7 @@ export const treeViewDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useTreeView } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const tree=useTreeView({items:[{id:"parent",label:"Parent",children:[{id:"child",label:"Child"}]}]});\n  return <div {...tree.getRootProps()}>{tree.flatItems.map(row=><div key={row.key} role="treeitem" aria-selected={tree.value===row.item.id} aria-expanded={row.hasChildren?tree.isExpanded(row.item.id):undefined}><div {...tree.getRowProps(row.item)}>{row.item.label}</div></div>)}</div>;\n}',
+      code: 'import { useTreeView } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const tree=useTreeView({items:[{id:"parent",label:"Parent",children:[{id:"child",label:"Child"}]}]});\n  return <div {...tree.getRootProps({"aria-label":"Files"})}>{tree.flatItems.map(row=><div key={row.key} {...tree.getRowProps(row.item)}>{row.item.label}</div>)}</div>;\n}',
     },
     ...([
       {
@@ -193,5 +194,5 @@ export const treeViewDoc: ComponentDoc = {
     </Box>
   ),
   accessibility:
-    "Root uses role='tree' on a ul element. Each item is role='treeitem' with aria-level for depth, aria-expanded for branch state and aria-selected for the selected item. Child groups use role='group'. Enter and Space do not select an item yet. Keyboard navigation follows the tree pattern: ArrowDown/Up for focus movement, ArrowRight/Left for expand/collapse and hierarchy navigation, Home/End for extremes. Focused items use tabindex=0, others use tabindex=-1.",
+    "Root uses role='tree' on a ul element and its li elements are role='none'. Each focusable row is role='treeitem' with aria-level for depth, aria-setsize and aria-posinset for its place among siblings, aria-expanded for branch state, aria-selected for the selected item and aria-disabled for disabled items. The tree is rendered flat, without role='group'. Tab stops once: on the last focused row, otherwise the selected one, otherwise the first enabled one. Enter selects and toggles a branch like a click, and Space only selects. Keys pressed in a control inside a row do not reach the row, but its click does; call stopPropagation in the control's onClick if it should not select or toggle the row. Item ids must be unique in the whole tree. aria-label and aria-labelledby name the tree element. Keyboard navigation follows the tree pattern: ArrowDown/Up for focus movement, ArrowRight/Left for expand/collapse and hierarchy navigation, Home/End for extremes. Disabled rows are not focusable.",
 };

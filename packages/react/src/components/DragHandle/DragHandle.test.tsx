@@ -48,7 +48,9 @@ describe("DragHandle", () => {
     );
     const node = container.querySelector(".gridra-node");
 
-    expect(node?.firstElementChild?.classList.contains("gridra-drag-handle")).toBe(true);
+    const slot = node?.querySelector(":scope > .gridra-node__drag");
+    expect(slot?.querySelector(".gridra-drag-handle")).toBeTruthy();
+    expect(slot?.previousElementSibling?.classList.contains("gridra-node__select")).toBe(true);
     expect(node?.querySelector(".gridra-node__label")?.textContent).toBe("demo");
   });
 });

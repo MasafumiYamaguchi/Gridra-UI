@@ -14,7 +14,9 @@ export const dragHandleDoc: ComponentDoc = {
       { name: "className", type: "string", description: "Additional CSS classes." }
     ],
     options: ["position: top-left | top-right | bottom-left | bottom-right | inline", "HTML span attributes"],
-    features: ["Forwards pointer handlers.", "Can be used inline or absolutely positioned inside a node."],
+    features: ["Forwards pointer handlers.", "Can be used inline or absolutely positioned inside a node.", "24px hit area around the smaller visual."],
+    accessibility: "Without useCanvas getters the handle is decorative (aria-hidden unless it has children). With canvas.getDragHandleProps and dragging enabled it is a button named 'Move' followed by the node name. Enter, Space, or a click without dragging picks it up, arrows move by one Cell, Enter confirms and Escape restores.",
+    usage: "Pass it to the dragHandle slot of CanvasNode: <DragHandle {...canvas.getDragHandleProps(node.id)} />.",
     examples: [
       {
         title: "Default grip",

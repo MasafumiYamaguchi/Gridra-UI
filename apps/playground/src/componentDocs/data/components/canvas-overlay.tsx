@@ -16,7 +16,7 @@ export const canvasOverlayDoc: ComponentDoc = {
     { name: "onConnectionSelect", type: "(connection) => void", description: "Provided by the hook for controlled connection selection." },
   ],
   options: ["overlayProps", "className", "style"],
-  features: ["Rendering only.", "Padding and gap aware pixel paths.", "Custom CSS stroke width."],
+  features: ["Rendering only.", "Draws the preview line while a connection is dragged or picked with a handle.", "Padding and gap aware pixel paths.", "Custom CSS stroke width."],
   examples: [{ title: "Explicit overlay placement", code: '<CanvasOverlay {...canvas.overlayProps} />' }],
   usage: "Place directly inside the same relative container as the nodes. Most overlay pixels ignore pointer input; connection strokes can be selected. Set --gridra-connection-line-width on the container to style stroke width.",
   preview: <CanvasPreview />,

@@ -187,14 +187,16 @@ export function ComponentDocsPage({ onThemeChange, theme }: {
         }}>{allExpanded ? "−" : "+"}</button>
     </div>
     {filteredDocs.length === 0 ? <p className="docs-sidebar__empty">No matches</p> :
-      <TreeView items={treeItems} expandedIds={expandedIds} value={activeDoc.name}
+      <TreeView aria-label="Components" items={treeItems} expandedIds={expandedIds} value={activeDoc.name}
         onExpandedIdsChange={(next) => {
           if (normalizedQuery) setSearchExpandedCategories(next);
           else setExpandedCategories(next);
-        }} onValueChange={(next) => { if (next) selectDoc(next); }} onKeyDown={(event) => {
-          if (event.key !== "Enter" && event.key !== " ") return;
-          const row = (event.target as HTMLElement).closest<HTMLElement>(".gridra-tree-view__row");
-          if (row) { event.preventDefault(); row.click(); }
+        }} onValueChange={(next) => { if (next) selectDoc(next); }} onKeyDownCapture={(event) => {
+          // SpaceもEnterと同じく開閉・移動する。先にpreventDefaultして、TreeViewの選択と二重にしない。
+          const row = event.target as HTMLElement;
+          if (event.key !== " " || !row.matches(".gridra-tree-view__row")) return;
+          event.preventDefault();
+          if (!event.repeat) row.click();
         }} renderItem={(item, state) => (
           <span aria-current={!state.hasChildren && item.id === activeDoc.name ? "page" : undefined}
             className={state.hasChildren ? "docs-tree-category" : "docs-tree-component"}>

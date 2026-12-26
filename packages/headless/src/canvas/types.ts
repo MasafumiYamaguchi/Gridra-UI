@@ -37,6 +37,32 @@ export interface UseCanvasOptions<TNode extends CanvasNodeData = CanvasNodeData>
     selectionMode?: CanvasSelectionMode;
     selectionModifierKeys?: CanvasSelectionModifierKeys;
   };
+  /** ハンドルの名前と、読み上げる文。省略したものは英語になる。 */
+  labels?: Partial<CanvasLabels>;
+}
+
+/** Canvasの文言。Cellを受け取る関数には、columnSpanとrowSpanを補った値が渡る。 */
+export interface CanvasLabels {
+  /** ハンドルの名前。読み上げでは、後ろにノードの名前が付く。 */
+  move: string;
+  resize: string;
+  input: string;
+  output: string;
+  /** 操作を始めた時の、今の状態と操作方法。 */
+  moving: (cell: Cell) => string;
+  resizing: (cell: Cell) => string;
+  connecting: string;
+  /** 矢印キーで変えている途中の場所と大きさ。 */
+  position: (cell: Cell) => string;
+  size: (cell: Cell) => string;
+  /** 結果。 */
+  moved: (cell: Cell) => string;
+  resized: (cell: Cell) => string;
+  connected: string;
+  disconnected: string;
+  alreadyConnected: string;
+  cannotConnect: string;
+  canceled: string;
 }
 
 export interface CanvasConnectionSegment {

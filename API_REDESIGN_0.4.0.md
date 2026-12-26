@@ -59,20 +59,21 @@
 
 | 0.3.1 | 0.4.0 | 変わる props | そのまま |
 | --- | --- | --- | --- |
-| `GridraNode` | `CanvasNode` | props は変えず、HTML の構造を変える（「動きが変わるもの」を参照） | `connectionHandles` `dragHandle` `resizeHandle` |
+| `GridraNode` | `CanvasNode` | props は変えず、HTML の構造を変える。`className` と `style` は外枠の `div`、`ref` とほかの属性は中の `button` に付く（「動きが変わるもの」を参照） | `connectionHandles` `dragHandle` `resizeHandle` |
 | `GridraSelectionBox` | `SelectionBox` | `placement` → `cell`。`visible` は廃止し、表示しないときは描画しない | `rect` |
 | `GridraSnapGuide` | `SnapGuide` | `placement` → `cell`。縦の線は `column` だけ、横の線は `row` だけでもよい（長さは1マス分。伸ばすときは `rowSpan` か `columnSpan` を指定する）。`active` と `visible` は廃止 | `orientation` `position` `start` `end` |
 | `GridraSnapGuides` | `SnapGuides` | なし | `guides` |
 | `GridraMinimap` | `Minimap` | `gridColumns` → `columns`、`gridRows` → `rows`、`nodes` の `placement` → `cell`。`showViewport` は廃止し、`viewport` を渡さなければ表示しない | `nodes` `selectedIds` `viewport` |
 | `GridraInspectorPanel` | `InspectorPanel` | `selectedNode` → `node`、`onChange` → `onPatch`。場所の `x / y / w / h` → `cell` の `column / row / columnSpan / rowSpan`。`labels` を追加 | `onCommit` `disabled` |
 | `GridraPropertiesPanel` | `PropertiesPanel` | `selectedNodeId` と `selectedNodeType` と `value` → `node={{ id, type, properties }}`、`onChange` → `onPatch`。`labels` を追加 | `schema` `disabled` |
-| `GridraSelectableGrid` | `SelectableGrid` | `selectedId` → `value`、`defaultSelectedId` → `defaultValue`、`onSelectionChange` → `onValueChange`、`emptyState` → `empty` | `items` `columns` `className` `renderItem` |
+| `GridraSelectableGrid` | `SelectableGrid` | `selectedId` → `value`、`defaultSelectedId` → `defaultValue`、`onSelectionChange` → `onValueChange`、`emptyState` → `empty`。`aria-label` などの `div` の属性を受け取る | `items` `columns` `className` `renderItem` |
 | `GridraCanvasOverlay` | `CanvasOverlay` | なし | `width` `height` `segments` `previewPath` `selectionRect` `snapGuides` `gridLines` `onConnectionSelect` |
 | `GridraDragHandle` | `DragHandle` | なし | `children` `position` |
 | `GridraResizeHandle` | `ResizeHandle` | なし | `children` `position` |
 | `GridraConnectionHandle` | `ConnectionHandle` | なし | `active` `children` `kind` `position` |
 
 `useCanvas` では、`state.nodes` の `placement` が `cell` になる。ほかの `state`、`onStateChange`、`grid`、`interactions` は変えない。
+ハンドルの名前と読み上げる文を変える `labels`（`CanvasLabels`）を追加する。
 
 InspectorPanel と PropertiesPanel は同じ `node` を受け取る。Canvas の `state.nodes` の要素を、詰め替えずに両方へ渡せるようにするため。
 `onPatch` は、変わった部分だけを `node` と同じ形で返す（例: `{ cell: { column: 3 } }`、`{ properties: { opacity: 80 } }`）。
@@ -318,8 +319,8 @@ hook が返すまとまりを、試験導入中の用語で Rig と呼ぶ。**Ri
 | `useAccordion` | `expandedIds` → `value` |
 | `useNavMenu` | `safeActiveId` → `value`、`handleActivate` → `activate`、`isCommand` は返さず関数を直接使う |
 | `useStepper` | `currentId` → `value`、`handleStepClick` → `setValue` |
-| `useSelectableGrid` | `selectedId` → `value`、`select` → `setValue`。役割を付ける `getRootProps` を追加 |
-| `useTreeView` | `value` と `setValue` を追加。役割を付ける `getRootProps` を追加 |
+| `useSelectableGrid` | `selectedId` → `value`、`select` → `setValue`。役割を付ける `getRootProps`、行を表す `rows` と `getRowProps` を追加。`getItemProps` は役割、`id`、`tabIndex`、キー操作も返す |
+| `useTreeView` | `value` と `setValue` を追加。役割を付ける `getRootProps` を追加。`getRowProps` は `treeitem` の役割と状態も返し、`isFocused` は実際にフォーカスがある行だけ `true` |
 | `usePagination` | `currentPage` → `page`、`currentPageSize` → `pageSize`、`goToPage` → `setPage`、`handlePageSizeChange` は廃止 |
 | `useBreadcrumb` | `issues` と `hasInvalidHierarchy` は廃止 |
 | `useSidebar` `useSidebarToggle` | `currentOpen` → `open`、`setCurrentOpen` → `setOpen` |
@@ -331,7 +332,8 @@ hook が返すまとまりを、試験導入中の用語で Rig と呼ぶ。**Ri
 | `useSlider` | `onValueChange` を受け取る。戻り値は変えない |
 | `useToastQueue` | `getToastProps`、`getMessageProps`、`getCloseProps` を追加。`currentToast` は `{ id, message, options }` で、`options` の `id` と `role` は `id`（外側）と `tone` になる |
 | `useDialogQueue`（新規） | `currentDialogs`、`confirm`、`settle`。`id` は `useDialog({ id })` に渡す。`DialogsContext`、`useDialogs` と合わせて公開する |
-| `useCanvas` `useCheckbox` `useRadio` `getAvatar` `getProgress` `getButtonProps` `getIconButtonProps` `getSwitchProps` | なし |
+| `useCanvas` | `labels` を追加。`getNodeProps` は `id` も返し、ハンドルの getter は役割、名前、`tabIndex`、キー操作も返す。コンテナの props に `onClickCapture` と `onBlur` を追加 |
+| `useCheckbox` `useRadio` `getAvatar` `getProgress` `getButtonProps` `getIconButtonProps` `getSwitchProps` | なし |
 
 ## 動きが変わるもの
 
@@ -340,9 +342,13 @@ hook が返すまとまりを、試験導入中の用語で Rig と呼ぶ。**Ri
 | 対象 | 変わること | 理由 |
 | --- | --- | --- |
 | Canvas | 移動・サイズ変更・接続を、キーボードと、ドラッグしない操作でもできる | [Cell の操作](./ACCESSIBILITY.md#cell-の操作) |
+| Canvas のハンドル | ドラッグせずに押すと、つかんだ状態になる。Escape はドラッグも取り消し、外側の Dialog は閉じない | ドラッグだけの操作をなくす |
+| Canvas のハンドル | getter を渡すと `button` の役割と名前が付き、選んだノードのものと接続の終点だけが Tab で止まる。反応する範囲は 24px | キーボードと読み上げで使えるようにする |
+| CanvasNode | 右クリックと hover のイベントは外枠で受け取る。それ以外は中のボタンに付き、ハンドルからは届かない | ハンドルがボタンの外に出るため |
 | CanvasNode | 全体を `button` にするのをやめ、選ぶボタンと各ハンドルを並べる | ボタンの中には、キーボードで操作するハンドルを置けない |
 | SelectableGrid | 役割を Grid パターンに合わせ、矢印キーで移動できる。Tab で止まるのは1か所だけになる | `aria-selected` の誤用を直す |
 | TreeView | 選んだ項目を覚える。同じ項目を続けて押しても通知しない | 今は、どれを選んだかを利用側で管理する必要がある |
+| TreeView | フォーカスする行が `treeitem` になり、Tab で入れる。Enter はクリックと同じ、Space は選ぶだけ | 役割とフォーカスが別の要素にあり、キーボードで選べなかった |
 | Toast | 既定の表示時間を3秒から5秒にする。マウスを載せるかフォーカスすると止まる。閉じるボタンを付ける | 読む時間を確保する |
 | Toast | `tone` が `warning` か `danger` なら、すぐに読み上げる | Alert と同じ規則にする |
 | Toast | 通知を押しても Layer を閉じず、modal を開いていても Tab で届く | 通知の操作で、開いている画面が失われないようにする |
@@ -360,7 +366,8 @@ hook が返すまとまりを、試験導入中の用語で Rig と呼ぶ。**Ri
 
 - `labels` は部品ごと、文言ごとに一部だけ指定できる。`undefined` は指定なしとして扱う。
 - 優先順は、部品の元からある props（`aria-label`、`closeLabel`、`title`、`empty`、`placeholder`、`label`）、部品の `labels`、一番近い `LabelsProvider`、外側の `LabelsProvider`、英語の順。
-- `labels` を受け取るのは Stepper、Pagination、CommandPalette（`close` だけ）、InspectorPanel、PropertiesPanel、SidebarToggle。
+- `labels` を受け取るのは Stepper、Pagination、CommandPalette（`close` だけ）、InspectorPanel、PropertiesPanel、SidebarToggle、`useCanvas`。
+  `@gridra-ui/react` の `useCanvas` は `LabelsProvider` の `canvas` も使う。`@gridra-ui/headless` の `useCanvas` は `labels` だけを使う。
   Breadcrumb、Dialog、NavMenu、SelectableGrid、Spinner は `LabelsProvider` と元からある props で指定する。
 - 通知と確認の文言は `cue`（`closeToast`、`confirm`、`cancel`）。`LabelsProvider` は `CueProvider` の外側に置く。確認のボタンは `confirmLabel` と `cancelLabel` でも変えられる。
 - Pagination の件数を選ぶ欄には名前がなかったので、`pageSize`（英語は "Items per page"）を付ける。
@@ -394,4 +401,4 @@ PR はまとめて 0.4.0 として公開する。途中の状態は npm に公�
 | 時期 | 決めること |
 | --- | --- |
 | 公開前 | CSS のクラス名が部品名と違うもの（`NavMenu` の `gridra-menu` など）を `MIGRATION.md` に載せる |
-| 公開前 | 廃止した props のうち、型エラーにならずに動きが変わるものを `MIGRATION.md` で注意する。JavaScript で InspectorPanel と PropertiesPanel に `onChange` を残した場合と、SnapGuides の `guides` に `active` か `visible` を残した場合（隠していた線が表示される）。Dialog で `children` に開くボタンを残した場合も、ボタンが本文の中に入ってしまう。メニューに `onAction` を残した場合（何も実行されない）と、Accordion の `value` に文字列を渡した場合（何も開かない）。Input に `label`（何も表示されない）、Field に `control` か `hint`（描画されない）、Slider に `valueFormatter`（無視される）を残した場合も同じ。TypeScript でも型エラーにならない変化として、`children` に入力欄を置いた Field の `disabled` `required` `error` が入力欄にも効くこと、`checked` を渡さない Switch が自分で切り替わること、Field の説明の `id` の末尾が `-hint` から `-field-description` に変わること、Panel、Card、Alert、EmptyState に渡した文字列の `title` がツールチップではなく見出しとして表示されることも載せる。見出しなどの変更では、Panel、Card、Alert、EmptyState に `heading` を残す（見出しが出ない）、Panel の `header`、Alert の `action`、EmptyState の `primaryAction` と `secondaryAction` を残す（描画されない）、`tone` に `muted` か `default` を渡す（該当するスタイルがない）、SplitPane に `size` か `defaultSize` を残す（無視される）も、JavaScript ではエラーにならない。自作の CSS では、末尾が `--muted` か `--default` の `tone` のクラスと `gridra-panel--left` / `--right` がなくなる。`CueProvider` に `position` を残す（下に表示される）、`show` に `role` か `id` を渡す（無視される）も、JavaScript ではエラーにならない |
+| 公開前 | 廃止した props のうち、型エラーにならずに動きが変わるものを `MIGRATION.md` で注意する。JavaScript で InspectorPanel と PropertiesPanel に `onChange` を残した場合と、SnapGuides の `guides` に `active` か `visible` を残した場合（隠していた線が表示される）。Dialog で `children` に開くボタンを残した場合も、ボタンが本文の中に入ってしまう。メニューに `onAction` を残した場合（何も実行されない）と、Accordion の `value` に文字列を渡した場合（何も開かない）。Input に `label`（何も表示されない）、Field に `control` か `hint`（描画されない）、Slider に `valueFormatter`（無視される）を残した場合も同じ。TypeScript でも型エラーにならない変化として、`children` に入力欄を置いた Field の `disabled` `required` `error` が入力欄にも効くこと、`checked` を渡さない Switch が自分で切り替わること、Field の説明の `id` の末尾が `-hint` から `-field-description` に変わること、Panel、Card、Alert、EmptyState に渡した文字列の `title` がツールチップではなく見出しとして表示されることも載せる。見出しなどの変更では、Panel、Card、Alert、EmptyState に `heading` を残す（見出しが出ない）、Panel の `header`、Alert の `action`、EmptyState の `primaryAction` と `secondaryAction` を残す（描画されない）、`tone` に `muted` か `default` を渡す（該当するスタイルがない）、SplitPane に `size` か `defaultSize` を残す（無視される）も、JavaScript ではエラーにならない。自作の CSS では、末尾が `--muted` か `--default` の `tone` のクラスと `gridra-panel--left` / `--right` がなくなる。`CueProvider` に `position` を残す（下に表示される）、`show` に `role` か `id` を渡す（無視される）も、JavaScript ではエラーにならない。CanvasNode の構造の変更もエラーにならない。`button.gridra-node` や `.gridra-node[aria-pressed]` を指すスタイルは効かなくなる。CanvasNode の `ref` は外枠ではなくボタンを指す。右クリックと hover 以外のイベントは、ハンドルからは届かなくなる。TreeView で Enter や Space を自分で処理していた場合は、2回動くので外す。TreeView の `aria-label` は外枠ではなくツリーの要素に付く。ハンドルをドラッグせずに押すと、つかんだ状態になる |

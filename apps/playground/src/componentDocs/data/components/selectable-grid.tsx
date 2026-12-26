@@ -8,7 +8,7 @@ export const selectableGridDoc: ComponentDoc = {
   name: "SelectableGrid",
   summary: "Compact selectable item grid for dense lists and panel navigation.",
   description:
-    "SelectableGrid renders a dense grid of selectable items. Each item is rendered as a button with aria-selected support. It supports controlled and uncontrolled selection, custom item rendering, and an empty state. Use GridLayout for layout without item selection.",
+    "SelectableGrid renders a dense grid of selectable items. It follows the ARIA grid pattern: each item is a button with the gridcell role, and arrow keys move between cells. It supports controlled and uncontrolled selection, custom item rendering, and an empty state. Use GridLayout for layout without item selection.",
   importExample: 'import { SelectableGrid } from "@gridra-ui/react";',
   props: [
     {
@@ -51,9 +51,19 @@ export const selectableGridDoc: ComponentDoc = {
       description: "Content shown when items is empty.",
     },
     {
+      name: "aria-label / aria-labelledby",
+      type: "string",
+      description: "Name of the grid. Give one of them.",
+    },
+    {
       name: "className",
       type: "string",
       description: "Additional CSS classes.",
+    },
+    {
+      name: "...props",
+      type: "HTMLAttributes<HTMLDivElement>",
+      description: "Other div attributes are applied to the root. style is merged with the column definition.",
     },
   ],
   options: [
@@ -65,18 +75,21 @@ export const selectableGridDoc: ComponentDoc = {
     "className",
   ],
   features: [
-    "Renders items as selectable buttons.",
+    "Renders items as buttons with the gridcell role.",
     "Marks the selected item with aria-selected.",
+    "The grid is a single Tab stop; arrow keys, Home and End move inside it.",
+    "Rows follow the actual layout, so arrow keys match auto-fill columns.",
     "Selection and layout use separate components.",
   ],
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useSelectableGrid } from "@gridra-ui/headless";\n\nfunction Example() {\n  const grid = useSelectableGrid({ items: [{ id: "A" }, { id: "B" }] });\n  return <section>{grid.items.map(item => <button key={item.id} {...grid.getItemProps(item.id)}>{item.id}</button>)}</section>;\n}',
+      code: 'import { useSelectableGrid } from "@gridra-ui/headless";\n\nfunction Example() {\n  const grid = useSelectableGrid({ items: [{ id: "A" }, { id: "B" }] });\n\n  return (\n    <div {...grid.getRootProps({ "aria-label": "Ports" })}>\n      {grid.items.map(item => <button key={item.id} {...grid.getItemProps(item.id)}>{item.id}</button>)}\n      {grid.rows.map(row => <div key={row.key} {...grid.getRowProps(row)} />)}\n    </div>\n  );\n}',
     },
     {
       title: "Selectable grid",
       code: `<SelectableGrid
+  aria-label="Ports"
   columns={2}
   items={[
     { id: "a", label: "Input" },
@@ -89,6 +102,7 @@ export const selectableGridDoc: ComponentDoc = {
   preview: (
     <Stack gap="sm">
       <SelectableGrid
+        aria-label="Ports"
         columns={2}
         items={[
           { id: "a", label: "Input" },
@@ -96,6 +110,7 @@ export const selectableGridDoc: ComponentDoc = {
         ]}
       />
       <SelectableGrid
+        aria-label="Selected port"
         columns={2}
         items={[
           { id: "a", label: "Input" },
@@ -104,6 +119,7 @@ export const selectableGridDoc: ComponentDoc = {
         value="a"
       />
       <SelectableGrid
+        aria-label="Letters"
         columns={3}
         items={[
           { id: "x", label: "A" },
@@ -114,4 +130,6 @@ export const selectableGridDoc: ComponentDoc = {
       />
     </Stack>
   ),
+  accessibility:
+    "Name the grid with aria-label or aria-labelledby. The root uses role='grid', each item is a button with role='gridcell' and aria-selected, and empty role='row' elements own the cells through aria-owns. Tab stops once: on the last focused cell, otherwise the selected one, otherwise the first. Left/Right move to the previous or next cell (mirrored in right-to-left layouts), Up/Down move to the cell above or below on screen, Home/End go to the ends of the row and Ctrl+Home/Ctrl+End to the ends of the grid. Moving does not select; Enter or Space selects the focused cell, or clears the selection when it is already selected. Items must flow row by row in DOM order. An empty grid has no grid role.",
 };

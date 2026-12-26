@@ -1,5 +1,5 @@
 import { useTreeView, type TreeViewItem, type ComponentSize } from "@gridra-ui/headless";
-import { useId, type HTMLAttributes, type ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
 export type { TreeViewItem } from "@gridra-ui/headless";
@@ -34,6 +34,8 @@ export interface TreeViewProps extends Omit<
 }
 
 export function TreeView({
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
   className,
   defaultExpandedIds,
   defaultValue,
@@ -63,8 +65,6 @@ export function TreeView({
     defaultValue,
     onValueChange,
   });
-  // groupのidを他のtreeと衝突させないための基点。
-  const baseId = useId();
   if (items.length === 0) {
     // 空の場合はtree roleを作らず、任意のemptyだけを表示する。
     return (
@@ -83,14 +83,20 @@ export function TreeView({
 
   return (
     <div {...props} className={rootClassName}>
-      <ul {...getRootProps({ className: "gridra-tree-view__list" })}>
+      {/* 名前は外枠ではなく、role="tree"の要素に付ける。 */}
+      <ul
+        {...getRootProps({
+          "aria-label": ariaLabel,
+          "aria-labelledby": ariaLabelledby,
+          className: "gridra-tree-view__list",
+        })}
+      >
         {flatItems.map(({ item, depth, hasChildren, key }) => {
           // disabled項目は表示に残すが、フォーカス・クリック・展開の対象外にする。
           const isDisabled = item.disabled ?? false;
           const expanded = !isDisabled && hasChildren && isExpanded(item.id);
           const focused = isFocused(item.id);
           const selected = !isDisabled && item.id === selectedValue;
-          const groupId = `${baseId}-group-${key}`;
           const itemContent = renderItem ? (
             renderItem(item, {
               depth,
@@ -107,11 +113,8 @@ export function TreeView({
           return (
             <li
               key={key}
-              aria-expanded={hasChildren ? expanded : undefined}
-              aria-level={depth + 1}
-              aria-selected={isDisabled ? undefined : selected}
               className={cx("gridra-tree-view__item", isDisabled && "gridra-tree-view__item--disabled")}
-              role="treeitem"
+              role="none"
             >
               <div
                 {...getRowProps(item)}
@@ -135,14 +138,6 @@ export function TreeView({
                 )}
                 <span className="gridra-tree-view__label">{itemContent}</span>
               </div>
-              {hasChildren && item.children && item.children.length > 0 ? (
-                <ul
-                  className="gridra-tree-view__group"
-                  hidden={!expanded}
-                  id={groupId}
-                  role="group"
-                />
-              ) : null}
             </li>
           );
         })}
