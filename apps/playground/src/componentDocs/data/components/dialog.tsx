@@ -50,6 +50,12 @@ export const dialogDoc: ComponentDoc = {
       description:
         "Buttons shown in a footer below the body. Also accepts a function that receives close.",
     },
+    {
+      name: "role",
+      type: '"dialog" | "alertdialog"',
+      default: '"dialog"',
+      description: "Use alertdialog when the dialog asks for an answer to an urgent message.",
+    },
     { name: "open", type: "boolean", description: "Controlled open state." },
     {
       name: "defaultOpen",
@@ -110,6 +116,7 @@ export const dialogDoc: ComponentDoc = {
     "close button with configurable label",
     "footer actions",
     "close from inside with ({ close })",
+    "role: dialog or alertdialog",
   ],
   features: [
     "Portal-based rendering via createPortal — first component to use portals.",
@@ -118,9 +125,10 @@ export const dialogDoc: ComponentDoc = {
     "Focus restore: returns focus to the previously focused element or trigger on close.",
     "Composes with existing trigger onClick and ref without breaking them.",
     "Backdrop click only closes when the pointer event starts on the backdrop itself.",
+    "A toast stays usable: pressing it does not close the dialog, and Tab reaches it.",
   ],
   usage:
-    "Use Dialog for confirmation prompts, settings forms, detail views, and any blocking overlay that requires user acknowledgment. Prefer it over Popover when the user should not interact with the main surface while the overlay is open.",
+    "For a yes or no question, useDialogs().confirm() is shorter. Use Dialog for settings forms, detail views, and any blocking overlay that requires user acknowledgment. Prefer it over Popover when the user should not interact with the main surface while the overlay is open.",
   avoid:
     "Avoid nesting Dialogs inside other Dialogs or Popovers without a clear focus-management strategy. Avoid using Dialog for non-blocking tooltips or inline pickers — use Popover or Tooltip instead.",
   compositions: [

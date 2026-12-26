@@ -34,6 +34,8 @@ export interface PaginationLabels {
 export interface Labels {
   breadcrumb: { navigation: string };
   commandPalette: { title: string; placeholder: string; empty: string; close: string };
+  /** CueProviderが出す通知と確認。 */
+  cue: { closeToast: string; confirm: string; cancel: string };
   dialog: { close: string };
   inspectorPanel: {
     title: string;
@@ -61,6 +63,7 @@ export const defaultLabels: Labels = {
     empty: "No commands found.",
     close: "Close",
   },
+  cue: { closeToast: "Close notification", confirm: "OK", cancel: "Cancel" },
   dialog: { close: "Close dialog" },
   inspectorPanel: {
     title: "Inspector",

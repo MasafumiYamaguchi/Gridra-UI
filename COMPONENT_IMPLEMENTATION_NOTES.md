@@ -395,7 +395,7 @@ Implemented:
 - Modal dialog component exported from `@gridra-ui/react`.
 - Renders into `document.body` via `createPortal` — first portal-based component.
 - Optional `trigger` element with `aria-haspopup="dialog"` and `aria-expanded`.
-- `role="dialog"`, `aria-modal="true"`, `aria-labelledby` to title, `aria-describedby` to optional description.
+- `role="dialog"` (or `alertdialog` when passed as `role`), `aria-modal="true"`, `aria-labelledby` to title, `aria-describedby` to optional description.
 - Supports controlled/uncontrolled open state (`open` / `defaultOpen` / `onOpenChange`).
 - Backdrop with optional pointer-down dismissal (`closeOnOutsidePress`).
 - Body content is `children`; optional `actions` render in a footer. Both may be functions receiving `close`.
@@ -425,6 +425,17 @@ trigger click / open prop
   -> close
    -> focus restored to trigger
 ```
+
+### Toast and confirm (Cue)
+
+Current status: implemented.
+
+- `CueProvider` provides `useToast()` and `useDialogs()`. Toasts and confirms wait in separate FIFO queues (`useToastQueue`, `useDialogQueue`).
+- The toast timer pauses while hovered or focused and resumes with the remaining time. A duration above the `setTimeout` limit, including `Infinity`, starts no timer.
+- A toast registers as a front region: a press on it is not an outside press, and the modal Tab loop includes it. It takes no part in stacking order or Escape.
+- A confirm is an `alertdialog` drawn with the Dialog classes. A call skips the queue when a modal opened after the current confirm is in front, so that the modal's flow is not blocked behind it.
+- Both queues render through `useSyncState` (`useSyncExternalStore`). With `useState`, a confirm awaited inside a form action or an async transition would never appear, because React holds the update until the action ends.
+- A confirm ignores the second click of a double click and repeated Enter keydowns.
 
 ### DropdownMenu
 

@@ -87,6 +87,7 @@ const states: State[] = [
     target: button("Show toast"),
     act: clickThenShow((page) => page.locator(".gridra-toast")),
   },
+  { id: "confirm", page: ["useDialogs"], target: button("Delete project"), act: clickThenShow((page) => page.getByRole("alertdialog")) },
 ];
 
 for (const state of states) {

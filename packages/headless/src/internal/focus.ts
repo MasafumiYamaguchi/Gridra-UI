@@ -14,6 +14,30 @@ export function getFocusableElements(root: ParentNode): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
 }
 
+const returnTargets = new WeakMap<Element, HTMLElement>();
+
+/** 画面から消える要素について、その中からほかへ移ったフォーカスの戻り先を覚える。 */
+export function setReturnTarget(removed: Element, target: HTMLElement) {
+  returnTargets.set(removed, target);
+}
+
+/** 要素が残っていればその要素を、消えていれば覚えておいた戻り先を返す。 */
+export function getReturnTarget(element: HTMLElement): HTMLElement | undefined {
+  if (element.isConnected) {
+    return element;
+  }
+
+  // 消えた要素も、一緒に消えた親まではたどれる。
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    const target = returnTargets.get(node);
+    if (target?.isConnected) {
+      return target;
+    }
+  }
+
+  return undefined;
+}
+
 /**
  * trapTabFocusが参照するキーボードイベントの最小形。
  * documentに登録するDOMのKeyboardEventと、要素のonKeyDownで受けるReactのKeyboardEventの両方を渡せるようにする。

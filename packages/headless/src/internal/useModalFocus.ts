@@ -1,6 +1,6 @@
 /* modalを開いた時のfocus移動と、閉じた時の復帰をまとめたヘルパー。Tabの循環はuseOverlayLayerで扱う。 */
 import { useEffect, useInsertionEffect, useRef, type RefObject } from "react";
-import { FOCUSABLE_SELECTOR } from "./focus.js";
+import { FOCUSABLE_SELECTOR, getReturnTarget } from "./focus.js";
 
 export interface UseModalFocusOptions {
   /** modalのDOMが実際に描画されているか。openだけを渡すと、Portalの描画前に移動先を探してしまう。 */
@@ -49,11 +49,11 @@ export function useModalFocus({
 
     return () => {
       // Safariのようにボタンを押してもfocusが移らない環境では、直前のfocusがbodyになる。
-      const canRestore =
-        previous instanceof HTMLElement &&
-        previous !== document.body &&
-        previous.isConnected;
-      (canRestore ? previous : triggerRef?.current)?.focus();
+      const target =
+        previous instanceof HTMLElement && previous !== document.body
+          ? getReturnTarget(previous)
+          : undefined;
+      (target ?? triggerRef?.current)?.focus();
     };
     // refの参照が変わっても、開いている間にfocusを奪い直さない。
   }, [visible]);

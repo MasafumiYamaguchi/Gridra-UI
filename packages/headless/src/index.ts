@@ -45,6 +45,8 @@ export * from "./overlays/useCommandPalette.js";
 
 export * from "./feedback/useToastQueue.js";
 
+export * from "./feedback/useDialogQueue.js";
+
 export * from "./forms/useField.js";
 
 export { resolveAriaInvalid } from "./internal/formControl.js";

@@ -121,6 +121,28 @@ Sidebar の `side` は `"left" | "right"` のまま変えず、専用の型も�
 
 待ち方は確定済みの方針から変えない。通知と確認は別々の列で待ち、待たせない指定は `immediate: true` だけとする。
 
+通知:
+
+- `duration` の既定は5000ミリ秒。`Infinity` なら閉じるまで残す。
+- どの通知にも閉じるボタンがある。`role` は本文（`.gridra-toast__message`）に付き、`tone` のクラスは外側の `.gridra-toast` に付く。
+- マウスを載せるかフォーカスしている間は時間を進めない。離れると残りの時間から再開する。
+- `immediate: true` の通知は表示中の通知と入れ替わる。入れ替えられた通知は、その後でもう一度最初から表示する。消えかけの通知はもう出さない。
+- フォーカスを持ったまま通知が消えたら、通知へ移る前の場所へ戻す。
+- 通知を押しても、開いている Layer は閉じない。modal を開いていても Tab で届く。
+- 長い通知は本文の中でスクロールし、閉じるボタンを画面内に残す。
+
+確認:
+
+- 呼んだ順に1件ずつ表示する。役割は `alertdialog`。
+- 最初のフォーカスは確定のボタン。`destructive` なら取り消しのボタン。
+- Escape と取り消しは `false`。外側を押しても何も起きない。
+- ダブルクリックの2回目と、Enter の押し続けでは答えない。続けて出た確認に、読む前に答えてしまわないようにする。
+- 長い本文は、フォーカスしてキーボードでスクロールできる。
+- フォームの `action` や `startTransition` の中で呼んでも、すぐに表示する。
+- `CueProvider` が消えると、答えていない確認はすべて `false` になる。
+- 確認より後に開いた Dialog が手前にある間の呼び出し、`immediate: true`、確認の中に置いた部品からの呼び出しは待たない。
+- `theme` は通知と確認の両方に効く。
+
 ### 選ぶ部品・移動する部品
 
 | 0.3.1 | 0.4.0 | 変わる props | そのまま |
@@ -307,7 +329,9 @@ hook が返すまとまりを、試験導入中の用語で Rig と呼ぶ。**Ri
 | `useField` | `resolvedHintId` → `descriptionId`、`resolvedErrorId` → `errorId`、`resolvedDisabled` → `disabled`、`resolvedRequired` → `required`、`resolvedInvalid` → `invalid`、`hintProps` → `descriptionProps`。受け取る `hasHint` は `hasDescription` にし、`hintId` と `errorId` は廃止。`messageId` を追加 |
 | `getToolbar` | `getActionProps` → `getItemProps` |
 | `useSlider` | `onValueChange` を受け取る。戻り値は変えない |
-| `useCanvas` `useCheckbox` `useRadio` `useToastQueue` `getAvatar` `getProgress` `getButtonProps` `getIconButtonProps` `getSwitchProps` | なし |
+| `useToastQueue` | `getToastProps`、`getMessageProps`、`getCloseProps` を追加。`currentToast` は `{ id, message, options }` で、`options` の `id` と `role` は `id`（外側）と `tone` になる |
+| `useDialogQueue`（新規） | `currentDialogs`、`confirm`、`settle`。`id` は `useDialog({ id })` に渡す。`DialogsContext`、`useDialogs` と合わせて公開する |
+| `useCanvas` `useCheckbox` `useRadio` `getAvatar` `getProgress` `getButtonProps` `getIconButtonProps` `getSwitchProps` | なし |
 
 ## 動きが変わるもの
 
@@ -321,6 +345,8 @@ hook が返すまとまりを、試験導入中の用語で Rig と呼ぶ。**Ri
 | TreeView | 選んだ項目を覚える。同じ項目を続けて押しても通知しない | 今は、どれを選んだかを利用側で管理する必要がある |
 | Toast | 既定の表示時間を3秒から5秒にする。マウスを載せるかフォーカスすると止まる。閉じるボタンを付ける | 読む時間を確保する |
 | Toast | `tone` が `warning` か `danger` なら、すぐに読み上げる | Alert と同じ規則にする |
+| Toast | 通知を押しても Layer を閉じず、modal を開いていても Tab で届く | 通知の操作で、開いている画面が失われないようにする |
+| Dialog | `role="alertdialog"` を指定できる（今までは `dialog` に戻していた） | 確認と同じ役割を、自分で組む画面でも使えるようにする |
 | Dialog | 最初のフォーカスを `initialFocusRef`、`autoFocus`、最初の操作できる要素の順に選ぶ | 今は閉じるボタンが `autoFocus` より優先される |
 | Popover、HoverCard | 中にフォーカスがある時に Escape で閉じると、フォーカスを `trigger` へ戻す | 今はフォーカスがページの先頭へ戻り、操作を続けられない |
 | Field | 中に置いた GRIDRA の入力欄と自動で結び付く。それ以外の入力欄は `htmlFor` を使う | ID の管理をなくす |
@@ -336,6 +362,7 @@ hook が返すまとまりを、試験導入中の用語で Rig と呼ぶ。**Ri
 - 優先順は、部品の元からある props（`aria-label`、`closeLabel`、`title`、`empty`、`placeholder`、`label`）、部品の `labels`、一番近い `LabelsProvider`、外側の `LabelsProvider`、英語の順。
 - `labels` を受け取るのは Stepper、Pagination、CommandPalette（`close` だけ）、InspectorPanel、PropertiesPanel、SidebarToggle。
   Breadcrumb、Dialog、NavMenu、SelectableGrid、Spinner は `LabelsProvider` と元からある props で指定する。
+- 通知と確認の文言は `cue`（`closeToast`、`confirm`、`cancel`）。`LabelsProvider` は `CueProvider` の外側に置く。確認のボタンは `confirmLabel` と `cancelLabel` でも変えられる。
 - Pagination の件数を選ぶ欄には名前がなかったので、`pageSize`（英語は "Items per page"）を付ける。
 - 文言の型は `Labels`、`StepperLabels`、`PaginationLabels` を公開する。
 
@@ -367,4 +394,4 @@ PR はまとめて 0.4.0 として公開する。途中の状態は npm に公�
 | 時期 | 決めること |
 | --- | --- |
 | 公開前 | CSS のクラス名が部品名と違うもの（`NavMenu` の `gridra-menu` など）を `MIGRATION.md` に載せる |
-| 公開前 | 廃止した props のうち、型エラーにならずに動きが変わるものを `MIGRATION.md` で注意する。JavaScript で InspectorPanel と PropertiesPanel に `onChange` を残した場合と、SnapGuides の `guides` に `active` か `visible` を残した場合（隠していた線が表示される）。Dialog で `children` に開くボタンを残した場合も、ボタンが本文の中に入ってしまう。メニューに `onAction` を残した場合（何も実行されない）と、Accordion の `value` に文字列を渡した場合（何も開かない）。Input に `label`（何も表示されない）、Field に `control` か `hint`（描画されない）、Slider に `valueFormatter`（無視される）を残した場合も同じ。TypeScript でも型エラーにならない変化として、`children` に入力欄を置いた Field の `disabled` `required` `error` が入力欄にも効くこと、`checked` を渡さない Switch が自分で切り替わること、Field の説明の `id` の末尾が `-hint` から `-field-description` に変わること、Panel、Card、Alert、EmptyState に渡した文字列の `title` がツールチップではなく見出しとして表示されることも載せる。見出しなどの変更では、Panel、Card、Alert、EmptyState に `heading` を残す（見出しが出ない）、Panel の `header`、Alert の `action`、EmptyState の `primaryAction` と `secondaryAction` を残す（描画されない）、`tone` に `muted` か `default` を渡す（該当するスタイルがない）、SplitPane に `size` か `defaultSize` を残す（無視される）も、JavaScript ではエラーにならない。自作の CSS では、末尾が `--muted` か `--default` の `tone` のクラスと `gridra-panel--left` / `--right` がなくなる |
+| 公開前 | 廃止した props のうち、型エラーにならずに動きが変わるものを `MIGRATION.md` で注意する。JavaScript で InspectorPanel と PropertiesPanel に `onChange` を残した場合と、SnapGuides の `guides` に `active` か `visible` を残した場合（隠していた線が表示される）。Dialog で `children` に開くボタンを残した場合も、ボタンが本文の中に入ってしまう。メニューに `onAction` を残した場合（何も実行されない）と、Accordion の `value` に文字列を渡した場合（何も開かない）。Input に `label`（何も表示されない）、Field に `control` か `hint`（描画されない）、Slider に `valueFormatter`（無視される）を残した場合も同じ。TypeScript でも型エラーにならない変化として、`children` に入力欄を置いた Field の `disabled` `required` `error` が入力欄にも効くこと、`checked` を渡さない Switch が自分で切り替わること、Field の説明の `id` の末尾が `-hint` から `-field-description` に変わること、Panel、Card、Alert、EmptyState に渡した文字列の `title` がツールチップではなく見出しとして表示されることも載せる。見出しなどの変更では、Panel、Card、Alert、EmptyState に `heading` を残す（見出しが出ない）、Panel の `header`、Alert の `action`、EmptyState の `primaryAction` と `secondaryAction` を残す（描画されない）、`tone` に `muted` か `default` を渡す（該当するスタイルがない）、SplitPane に `size` か `defaultSize` を残す（無視される）も、JavaScript ではエラーにならない。自作の CSS では、末尾が `--muted` か `--default` の `tone` のクラスと `gridra-panel--left` / `--right` がなくなる。`CueProvider` に `position` を残す（下に表示される）、`show` に `role` か `id` を渡す（無視される）も、JavaScript ではエラーにならない |

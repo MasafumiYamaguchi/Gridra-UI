@@ -362,7 +362,7 @@ describe("Dialog stacking order", () => {
     clickTarget();
 
     expect(screen.getByText("Inner overlay")).toBeTruthy();
-    expect(getFrontPortal().textContent).toBe("Saved");
+    expect(getFrontPortal().querySelector(".gridra-toast__message")?.textContent).toBe("Saved");
   });
 
   it.each(["before", "after"])(
