@@ -2,7 +2,7 @@
 
 GRIDRA UI の API・ドキュメント・コードで使う言葉を定義する。
 **0.4.0 の API 再設計から使う用語**であり、0.3.x の API にはまだ反映していない。
-例に出てくる部品名は仮のもので、正式な名前は 0.4.0 の新旧対応表で決める。
+部品名と props の変更は [0.4.0 新旧 API 対応表](./API_REDESIGN_0.4.0.md) にまとめる。
 
 `props`、`state`、`children`、`ref` など、React や HTML に名前があるものは言い換えない。
 
@@ -94,7 +94,7 @@ const rig = useTabs({ items });
 | Panel | Pane などの中に置く、見出しを持てる面 |
 | Tone | 色の役割。`neutral`、`accent`、`info`、`success`、`warning`、`danger` から選ぶ |
 | Surface | 背景の段階。`raised` や `input` など |
-| Side | 基準の要素から見て、ポップアップを出す向き。`top`、`right`、`bottom`、`left` |
+| Side | 基準から見た向き。ポップアップを出す側は `top`、`right`、`bottom`、`left`、Sidebar を置く側は `left`、`right` |
 
 Tone は色だけで意味を伝えない。文字やアイコンも添える。
 

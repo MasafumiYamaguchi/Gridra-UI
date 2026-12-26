@@ -16,6 +16,7 @@ READMEは参照先へのリンクとし、バージョン番号を直接記載�
 
 0.4.0以降のAPI名と説明は[用語集](./GLOSSARY.md)に、役割・キー操作・フォーカスなどは
 [アクセシビリティ方針](./ACCESSIBILITY.md)に従う。
+変更の全体は[0.4.0 新旧API対応表](./API_REDESIGN_0.4.0.md)にまとめる。
 
 ## Testing Workflow
 
