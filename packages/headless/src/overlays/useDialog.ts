@@ -125,7 +125,7 @@ export function useDialog({
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
   ): MergeProps<HTMLAttributes<HTMLDivElement>, {
     id: string;
-    role: "dialog";
+    role: "dialog" | "alertdialog";
     "aria-modal": true;
     "aria-labelledby": string;
     "aria-describedby": string | undefined;
@@ -136,7 +136,7 @@ export function useDialog({
     // triggerのaria-controlsと食い違わないよう、通常はoptionsのidで指定する。
     // 直接渡されたidも利用者の指定として上書きしない。
     id: props.id ?? dialogId,
-    role: "dialog" as const,
+    role: props.role === "alertdialog" ? "alertdialog" : "dialog",
     "aria-modal": true as const,
     "aria-labelledby": titleId,
     "aria-describedby": hasDescription ? descriptionId : undefined,

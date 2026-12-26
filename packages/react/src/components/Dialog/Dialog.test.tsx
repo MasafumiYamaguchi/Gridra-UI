@@ -293,3 +293,9 @@ describe("Dialog", () => {
     ).not.toThrow();
   });
 });
+
+it("keeps role alertdialog", () => {
+  render(<Dialog defaultOpen role="alertdialog" title="Warning">Body</Dialog>);
+
+  expect(screen.getByRole("alertdialog", { name: "Warning" })).toBeTruthy();
+});

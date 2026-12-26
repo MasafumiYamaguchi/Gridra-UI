@@ -32,6 +32,8 @@ interface OverlayLayer {
 }
 
 const layers = new Set<OverlayLayer>();
+/** 通知のように、どのoverlayよりも手前に出るもの。重なり順やEscapeには関わらない。 */
+const frontRegions = new Set<RefObject<HTMLElement | null>>();
 let lastOrder = 0;
 
 /** 処理中に閉じたoverlayが取り除かれても判定が変わらないよう、その時点の並びを前面から順に返す。 */
@@ -71,7 +73,11 @@ function handleTab(event: KeyboardEvent) {
     .reverse()
     .flatMap((layer) => layer.contentRef.current ?? []);
   if (containers.length > 0) {
-    trapTabFocus(containers, event);
+    // 通知の閉じるボタンにも、modalを開いたままキーボードで届くようにする。
+    const regions = Array.from(frontRegions).flatMap(
+      (region) => region.current ?? [],
+    );
+    trapTabFocus([...containers, ...regions], event);
   }
 }
 
@@ -87,6 +93,13 @@ function handleDocumentPointerDown(event: PointerEvent) {
   const target = event.target as Node | null;
   if (!target) {
     return;
+  }
+
+  // 通知を操作しても、背後のoverlayの外側を押したとはみなさない。
+  for (const region of frontRegions) {
+    if (region.current?.contains(target)) {
+      return;
+    }
   }
 
   const fromFront = getLayersFromFront();
@@ -117,6 +130,31 @@ function handleDocumentPointerDown(event: PointerEvent) {
       return;
     }
   }
+}
+
+/** 表示中のmodalの要素を、前面から順に返す。 */
+export function getModalsFromFront(): HTMLElement[] {
+  return getLayersFromFront().flatMap((layer) =>
+    layer.modal ? (layer.contentRef.current ?? []) : [],
+  );
+}
+
+/** どのoverlayよりも手前に出る領域を登録する。 */
+export function useFrontRegion(
+  ref: RefObject<HTMLElement | null>,
+  visible: boolean,
+) {
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
+
+    frontRegions.add(ref);
+
+    return () => {
+      frontRegions.delete(ref);
+    };
+  }, [ref, visible]);
 }
 
 /** 表示されている間だけ重なり順に加わり、自分が受け取るべき操作の時だけ `close` を呼ぶ。 */

@@ -2730,6 +2730,41 @@
   border-top: 1px solid var(--gridra-color-border);
 }
 
+/* 確認は見出しと説明だけなので、間を線で区切らない。長い時は本文だけをスクロールさせる。 */
+.gridra-dialog--confirm {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow-wrap: anywhere;
+}
+
+.gridra-dialog--confirm .gridra-dialog__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--gridra-space-sm);
+}
+
+.gridra-dialog--confirm .gridra-dialog__body:focus-visible {
+  outline: 1px solid var(--gridra-color-focus);
+  outline-offset: -1px;
+}
+
+/* 判断に必要な文なので、補足ではなく本文の色にする。 */
+.gridra-dialog--confirm .gridra-dialog__description {
+  color: var(--gridra-color-text);
+}
+
+.gridra-dialog--confirm .gridra-dialog__actions > .gridra-button {
+  max-width: 100%;
+}
+
+.gridra-dialog__confirm--destructive {
+  border-color: var(--gridra-color-danger);
+  background: var(--gridra-color-danger-surface);
+  box-shadow: none;
+  color: var(--gridra-color-text);
+}
+
 .gridra-dropdown-menu {
   position: fixed;
   width: max-content;
@@ -4432,9 +4467,9 @@
 
 .gridra-toast__viewport {
   position: fixed;
+  right: var(--gridra-space-lg);
   bottom: var(--gridra-space-lg);
-  left: 50%;
-  transform: translateX(-50%);
+  left: var(--gridra-space-lg);
   z-index: 1000;
   display: flex;
   width: auto;
@@ -4455,19 +4490,72 @@
 
 .gridra-toast {
   display: inline-flex;
-  align-items: center;
-  padding: var(--gridra-space-sm) var(--gridra-space-md);
+  align-items: flex-start;
+  gap: var(--gridra-space-sm);
+  padding: var(--gridra-space-sm) var(--gridra-space-sm) var(--gridra-space-sm) var(--gridra-space-md);
   border: 1px solid var(--gridra-color-border);
   background: var(--gridra-color-surface-raised);
   color: var(--gridra-color-text);
   font-size: 0.875rem;
   line-height: 1.4;
-  max-width: min(90vw, 360px);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: min(100%, 360px);
   pointer-events: auto;
 
   animation: gridra-toast-in 200ms ease;
+}
+
+.gridra-toast--accent {
+  border-color: var(--gridra-color-accent);
+}
+
+.gridra-toast--info {
+  border-color: var(--gridra-color-info);
+}
+
+.gridra-toast--success {
+  border-color: var(--gridra-color-success);
+}
+
+.gridra-toast--warning {
+  border-color: var(--gridra-color-warning);
+}
+
+.gridra-toast--danger {
+  border-color: var(--gridra-color-danger);
+}
+
+.gridra-toast__message {
+  min-width: 0;
+  /* 1行の時に、閉じるボタンと高さをそろえる。 */
+  padding: 2px 0;
+  /* 長い通知でも、閉じるボタンを画面の外へ押し出さない。 */
+  max-height: 40vh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.gridra-toast__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--gridra-color-text);
+  cursor: pointer;
+  padding: 0;
+  font: 12px var(--gridra-font-mono);
+}
+
+.gridra-toast__close:hover {
+  border-color: var(--gridra-color-accent);
+}
+
+.gridra-toast__close:focus-visible {
+  outline: 2px solid var(--gridra-color-accent);
+  outline-offset: 1px;
 }
 
 .gridra-toast--exiting {
@@ -4527,11 +4615,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gridra-toast {
-    animation: none;
-  }
-
-  .gridra-toast--exiting {
+  .gridra-toast,
+  .gridra-toast--exiting,
+  .gridra-toast__viewport--top .gridra-toast,
+  .gridra-toast__viewport--top .gridra-toast--exiting {
     animation: none;
   }
 }

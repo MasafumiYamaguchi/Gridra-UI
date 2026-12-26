@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -719,6 +720,59 @@ describe("interactive example scenes", () => {
     expect(screen.getByRole("status").textContent).toBe(
       "File saved successfully",
     );
+  });
+});
+
+describe("useDialogs documentation examples", () => {
+  const click = (name: string) =>
+    act(async () => void fireEvent.click(screen.getByRole("button", { name })));
+
+  it.each([
+    ["Basic confirm", "Publish page", "OK", "Published"],
+    ["Basic confirm", "Publish page", "Cancel", "Canceled"],
+    ["Custom markup with headless hook", "Ask to archive", "Yes", "Archived"],
+  ])("returns the answer in %s (%s, %s)", async (title, trigger, answer, result) => {
+    const preview = renderExample("useDialogs", title);
+
+    await click(trigger);
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    await click(answer);
+
+    expect(preview.getByText(result)).toBeTruthy();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("asks before deleting and reports it", async () => {
+    renderExample("useDialogs", "Destructive confirm");
+
+    await click("Delete project");
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Keep project" }),
+    );
+    await click("Delete");
+
+    expect(screen.getByRole("status").textContent).toBe("Project deleted");
+  });
+
+  it("asks the queued questions one by one", async () => {
+    const preview = renderExample("useDialogs", "Several confirms in a row");
+
+    await click("Close all files");
+    expect(screen.getByRole("alertdialog", { name: "Save notes.md?" })).toBeTruthy();
+    await click("OK");
+    expect(screen.getByRole("alertdialog", { name: "Save todo.md?" })).toBeTruthy();
+    await click("Cancel");
+
+    expect(preview.getByText("Saved: 1")).toBeTruthy();
+  });
+
+  it("shows the translated buttons", async () => {
+    renderExample("useDialogs", "Japanese labels");
+
+    await click("ファイルを削除");
+
+    expect(screen.getByRole("button", { name: "はい" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "キャンセル" })).toBeTruthy();
   });
 });
 

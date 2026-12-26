@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useDialog } from "../index";
 
@@ -99,4 +99,14 @@ it("focuses the dialog itself when it has no focusable content", () => {
   render(<IdExample />);
 
   expect(document.activeElement).toBe(screen.getByRole("dialog"));
+});
+
+it.each([
+  [undefined, "dialog"],
+  ["alertdialog", "alertdialog"],
+  ["menu", "dialog"],
+])("uses role %s as %s on the content", (role, expected) => {
+  const { result } = renderHook(() => useDialog());
+
+  expect(result.current.getContentProps({ role }).role).toBe(expected);
 });

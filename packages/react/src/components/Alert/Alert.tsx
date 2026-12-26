@@ -1,4 +1,5 @@
 import type { Tone } from "@gridra-ui/headless";
+import { getToneRole } from "@gridra-ui/headless/internal";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 import { getHeadingTag, type HeadingLevel } from "../../internal/heading.js";
@@ -33,7 +34,7 @@ export function Alert({
   );
 
   return (
-    <div className={alertClassName} role={role ?? getDefaultRole(tone)} {...props}>
+    <div className={alertClassName} role={role ?? getToneRole(tone)} {...props}>
       {icon ? (
         <div className="gridra-alert__icon" aria-hidden="true">
           {icon}
@@ -46,9 +47,4 @@ export function Alert({
       {actions ? <div className="gridra-alert__action">{actions}</div> : null}
     </div>
   );
-}
-
-// warning/dangerは即時通知、それ以外は穏やかなステータス通知として扱う。
-function getDefaultRole(tone: Tone): "status" | "alert" {
-  return tone === "warning" || tone === "danger" ? "alert" : "status";
 }

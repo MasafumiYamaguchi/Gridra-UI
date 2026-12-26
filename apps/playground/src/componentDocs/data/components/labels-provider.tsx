@@ -14,7 +14,7 @@ export const labelsProviderDoc: ComponentDoc = {
       type: "{ [component]?: Partial<Labels[component]> }",
       required: true,
       description:
-        "Keys: breadcrumb, commandPalette, dialog, inspectorPanel, navMenu, pagination, propertiesPanel, selectableGrid, sidebarToggle, spinner, stepper.",
+        "Keys: breadcrumb, commandPalette, cue, dialog, inspectorPanel, navMenu, pagination, propertiesPanel, selectableGrid, sidebarToggle, spinner, stepper.",
     },
     { name: "children", type: "ReactNode", description: "Content that uses these labels." },
   ],
@@ -23,6 +23,7 @@ export const labelsProviderDoc: ComponentDoc = {
     "One place to translate dialogs, pagination, spinners, and more.",
     "Per-key merge across nested providers.",
     "Without a provider, components keep their English text.",
+    "For toasts and confirm dialogs (cue), wrap CueProvider with LabelsProvider.",
   ],
   examples: [
     {

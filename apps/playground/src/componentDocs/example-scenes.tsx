@@ -13,6 +13,7 @@ import { useRadio } from "@gridra-ui/headless";
 import { useCheckbox } from "@gridra-ui/headless";
 import { useField } from "@gridra-ui/headless";
 import { useToastQueue } from "@gridra-ui/headless";
+import { useDialogQueue, type QueuedDialog } from "@gridra-ui/headless";
 import { useCommandPalette } from "@gridra-ui/headless";
 import { useContextMenu } from "@gridra-ui/headless";
 import { useDropdownMenu } from "@gridra-ui/headless";
@@ -92,6 +93,7 @@ import {
   Tooltip,
   TreeView,
   useToast,
+  useDialogs,
 } from "@gridra-ui/react";
 import {
   useCanvas,
@@ -173,20 +175,29 @@ const treeItems = [
   },
 ];
 
-const TOAST_ACTION_LABELS: Record<
-  "basic" | "duration" | "queue" | "top",
-  string
-> = {
+type ToastVariant =
+  | "basic"
+  | "duration"
+  | "queue"
+  | "top"
+  | "tones"
+  | "immediate"
+  | "infinity";
+
+const TOAST_ACTION_LABELS: Record<ToastVariant, string> = {
   basic: "Show toast",
-  duration: "Show 5-second toast",
+  duration: "Show 10-second toast",
   queue: "Show queued toasts",
   top: "Show top toast",
+  tones: "Show toast tones",
+  immediate: "Show immediate toast",
+  infinity: "Show lasting toast",
 };
 
 function ExampleToastAction({
   variant,
 }: {
-  variant: "basic" | "duration" | "queue" | "top";
+  variant: ToastVariant;
 }) {
   const { show } = useToast();
 
@@ -197,8 +208,17 @@ function ExampleToastAction({
           show("First");
           show("Second");
           show("Third");
-        } else if (variant === "duration")
-          show("This stays longer", { duration: 5000 });
+        } else if (variant === "tones") {
+          show("Saved", { tone: "success" });
+          show("Storage is almost full", { tone: "warning" });
+          show("Upload failed", { tone: "danger" });
+        } else if (variant === "immediate") {
+          show("Syncing files");
+          show("Connection lost", { tone: "danger", immediate: true });
+        } else if (variant === "infinity")
+          show("A new version is available", { duration: Infinity });
+        else if (variant === "duration")
+          show("This stays longer", { duration: 10000 });
         else show("File saved successfully");
       }}
     >
@@ -2050,10 +2070,183 @@ function ExampleToast4() {
 
   return (
     <div className="docs-example-content docs-example-content--gridra-toast">
-      <CueProvider theme={theme} position="top">
+      <CueProvider theme={theme} toastPosition="top">
         <ExampleToastAction variant="top" />
       </CueProvider>
     </div>
+  );
+}
+
+function ExampleToast5() {
+  const theme = useContext(ExampleThemeContext);
+
+  return (
+    <div className="docs-example-content docs-example-content--gridra-toast">
+      <CueProvider theme={theme}>
+        <ExampleToastAction variant="tones" />
+      </CueProvider>
+    </div>
+  );
+}
+
+function ExampleToast6() {
+  const theme = useContext(ExampleThemeContext);
+
+  return (
+    <div className="docs-example-content docs-example-content--gridra-toast">
+      <CueProvider theme={theme}>
+        <ExampleToastAction variant="immediate" />
+      </CueProvider>
+    </div>
+  );
+}
+
+function ExampleToast7() {
+  const theme = useContext(ExampleThemeContext);
+
+  return (
+    <div className="docs-example-content docs-example-content--gridra-toast">
+      <CueProvider theme={theme}>
+        <ExampleToastAction variant="infinity" />
+      </CueProvider>
+    </div>
+  );
+}
+
+function ExampleCueFrame({ children }: { children: ReactNode }) {
+  const theme = useContext(ExampleThemeContext);
+
+  return (
+    <div className="docs-example-content docs-example-content--gridra-use-dialogs">
+      <CueProvider theme={theme}>{children}</CueProvider>
+    </div>
+  );
+}
+
+function ExampleConfirmBasic() {
+  const dialogs = useDialogs();
+  const [answer, setAnswer] = useState("");
+
+  const publish = async () => {
+    const ok = await dialogs.confirm({
+      title: "Publish the page?",
+      description: "Anyone with the link can read it.",
+    });
+    setAnswer(ok ? "Published" : "Canceled");
+  };
+
+  return (
+    <>
+      <Button onClick={publish}>Publish page</Button>
+      <output>{answer}</output>
+    </>
+  );
+}
+
+function ExampleConfirmDestructive() {
+  const dialogs = useDialogs();
+  const toast = useToast();
+
+  const remove = async () => {
+    const ok = await dialogs.confirm({
+      title: "Delete project?",
+      description: "This cannot be undone.",
+      confirmLabel: "Delete",
+      cancelLabel: "Keep project",
+      destructive: true,
+    });
+    if (ok) toast.show("Project deleted", { tone: "success" });
+  };
+
+  return <Button onClick={remove}>Delete project</Button>;
+}
+
+function ExampleConfirmQueue() {
+  const dialogs = useDialogs();
+  const [saved, setSaved] = useState("");
+
+  const closeAll = async () => {
+    const files = ["notes.md", "todo.md"];
+    const answers = await Promise.all(
+      files.map((file) => dialogs.confirm({ title: `Save ${file}?` })),
+    );
+    setSaved(`Saved: ${answers.filter(Boolean).length}`);
+  };
+
+  return (
+    <>
+      <Button onClick={closeAll}>Close all files</Button>
+      <output>{saved}</output>
+    </>
+  );
+}
+
+const japaneseCueLabels: LabelsProviderProps["labels"] = {
+  cue: { closeToast: "通知を閉じる", confirm: "はい", cancel: "キャンセル" },
+};
+
+function ExampleConfirmDeleteFile() {
+  const dialogs = useDialogs();
+
+  return (
+    <Button onClick={() => void dialogs.confirm({ title: "削除しますか？" })}>
+      ファイルを削除
+    </Button>
+  );
+}
+
+function ExampleConfirmJapanese() {
+  return (
+    <LabelsProvider labels={japaneseCueLabels}>
+      <ExampleCueFrame>
+        <ExampleConfirmDeleteFile />
+      </ExampleCueFrame>
+    </LabelsProvider>
+  );
+}
+
+function ExampleHeadlessConfirm({
+  dialog,
+  onSettle,
+}: {
+  dialog: QueuedDialog;
+  onSettle: (id: string, confirmed: boolean) => void;
+}) {
+  const layer = useDialog({
+    id: dialog.id,
+    open: true,
+    onOpenChange: () => onSettle(dialog.id, false),
+    closeOnOutsidePress: false,
+  });
+
+  return (
+    <div {...layer.getContentProps({ role: "alertdialog" })}>
+      <h2 id={layer.titleId}>{dialog.options.title}</h2>
+      <button {...layer.getCloseProps()}>No</button>
+      <button type="button" onClick={() => onSettle(dialog.id, true)}>
+        Yes
+      </button>
+    </div>
+  );
+}
+
+function ExampleHeadlessDialogQueue() {
+  const queue = useDialogQueue();
+  const [answer, setAnswer] = useState("");
+
+  const ask = async () => {
+    const ok = await queue.confirm({ title: "Archive this item?" });
+    setAnswer(ok ? "Archived" : "Kept");
+  };
+
+  return (
+    <section>
+      <button type="button" onClick={ask}>Ask to archive</button>
+      <output>{answer}</output>
+      {queue.currentDialogs.map((dialog) => (
+        <ExampleHeadlessConfirm key={dialog.id} dialog={dialog} onSettle={queue.settle} />
+      ))}
+    </section>
   );
 }
 
@@ -2522,10 +2715,10 @@ function ExampleHeadlessToast() {
         Show custom toast
       </button>
       {toast.currentToast ? (
-        <output role={toast.currentToast.options.role}>
-          {toast.currentToast.message}
-          <button onClick={toast.dismiss}>Dismiss</button>
-        </output>
+        <div key={toast.currentToast.id} {...toast.getToastProps()}>
+          <output {...toast.getMessageProps()}>{toast.currentToast.message}</output>
+          <button {...toast.getCloseProps()}>Dismiss</button>
+        </div>
       ) : null}
     </section>
   );
@@ -2835,6 +3028,25 @@ export const examplePreviews: Record<string, Record<string, ReactNode>> = {
   "DescriptionList": {
     "Metadata pairs": <ExampleDescriptionList1 />,
   },
+  "useDialogs": {
+    "Basic confirm": (
+      <ExampleCueFrame>
+        <ExampleConfirmBasic />
+      </ExampleCueFrame>
+    ),
+    "Destructive confirm": (
+      <ExampleCueFrame>
+        <ExampleConfirmDestructive />
+      </ExampleCueFrame>
+    ),
+    "Several confirms in a row": (
+      <ExampleCueFrame>
+        <ExampleConfirmQueue />
+      </ExampleCueFrame>
+    ),
+    "Japanese labels": <ExampleConfirmJapanese />,
+    "Custom markup with headless hook": <ExampleHeadlessDialogQueue />,
+  },
   "Dialog": {
     "Basic trigger dialog": <ExampleDialog1 />,
     "Controlled dialog": <ExampleDialog2 />,
@@ -3011,6 +3223,9 @@ export const examplePreviews: Record<string, Record<string, ReactNode>> = {
     "With custom duration": <ExampleToast2 />,
     "Quick burst (queued)": <ExampleToast3 />,
     "Position at top": <ExampleToast4 />,
+    "Tones": <ExampleToast5 />,
+    "Immediate toast": <ExampleToast6 />,
+    "Stays until closed": <ExampleToast7 />,
   },
   "Toolbar": {
     "Action toolbar": <ExampleToolbar1 />,

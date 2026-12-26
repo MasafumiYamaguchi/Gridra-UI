@@ -42,6 +42,7 @@ near the right edge of the screen, and the hook measures the shrunken size.
 | ContextMenu | `useContextMenu` |
 | CommandPalette | `useCommandPalette` |
 | CueProvider / useToast | `useToastQueue` |
+| CueProvider / useDialogs | `useDialogQueue` |
 | Field | `useField` |
 | Checkbox | `useCheckbox` |
 | Radio | `useRadio` |
@@ -64,11 +65,20 @@ percentage rectangles suitable for custom SVG or HTML. `ToolbarButton`
 composes the same button behavior as `Button`.
 
 Avatar exposes image/fallback selection and accessible names. It does not add
-image loading or failure recovery. Toast exposes `useToastQueue`,
-`ToastContext` and `useToast`; custom providers can render notifications
-without Gridra CSS. The styled provider supplies its 150 ms exit transition,
-while the queue's default exit duration is zero. Toast's existing `className`
-option is passed through as consumer metadata without selecting a design.
+image loading or failure recovery.
+
+Toast exposes `useToastQueue`, `ToastContext` and `useToast`; custom providers can
+render notifications without Gridra CSS. Spread `getToastProps` on the frame
+(it pauses the timer while hovered or focused and keeps the frame usable above
+overlays), `getMessageProps` on the announced text and `getCloseProps` on the close
+button, and key the frame by `currentToast.id`. The styled provider supplies its
+150 ms exit transition, while the queue's default exit duration is zero. Toast's
+`className` option is passed through as consumer metadata without selecting a design.
+
+Confirm dialogs expose `useDialogQueue`, `DialogsContext` and `useDialogs`. Render
+every entry of `currentDialogs`, pass its `id` to `useDialog({ id })` and report the
+answer with `settle(id, confirmed)`. Use `getContentProps({ role: "alertdialog" })`
+and `closeOnOutsidePress: false` to match the styled provider.
 
 ## Components that remain styled
 
