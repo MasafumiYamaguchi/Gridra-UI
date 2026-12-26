@@ -271,7 +271,7 @@ function ExampleAlert1() {
         <div className="toast-viewport">
           {toast && (
             <Alert
-              action={
+              actions={
                 <Button
                   size="sm"
                   variant="ghost"
@@ -280,7 +280,7 @@ function ExampleAlert1() {
                   Dismiss
                 </Button>
               }
-              heading="Update available"
+              title="Update available"
               tone="info"
             >
               A new version v2.1.0 is ready to install.
@@ -304,7 +304,7 @@ function ExampleAlert2() {
         <div className="toast-viewport">
           {error && (
             <Alert
-              action={
+              actions={
                 <Button
                   size="sm"
                   variant="ghost"
@@ -313,7 +313,7 @@ function ExampleAlert2() {
                   Dismiss
                 </Button>
               }
-              heading="Connection lost"
+              title="Connection lost"
               tone="danger"
             >
               Unable to reach the server. Check your network connection.
@@ -328,11 +328,17 @@ function ExampleAlert2() {
 function ExampleAlert3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-alert">
-      {["info", "success", "warning", "danger"].map((tone) => (
-        <Alert
-          key={tone}
-          tone={tone as "info" | "success" | "warning" | "danger"}
-        >
+      {(
+        [
+          "neutral",
+          "accent",
+          "info",
+          "success",
+          "warning",
+          "danger",
+        ] as const
+      ).map((tone) => (
+        <Alert key={tone} tone={tone}>
           {tone} message content
         </Alert>
       ))}
@@ -379,9 +385,12 @@ function ExampleBadge1() {
 function ExampleBadge2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-badge">
-      <Badge>Default</Badge>
+      <Badge>Neutral</Badge>
       <Badge tone="accent">Accent</Badge>
-      <Badge tone="muted">Muted</Badge>
+      <Badge tone="info">Info</Badge>
+      <Badge tone="success">Success</Badge>
+      <Badge tone="warning">Warning</Badge>
+      <Badge tone="danger">Danger</Badge>
     </div>
   );
 }
@@ -525,7 +534,8 @@ function ExampleCard1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-card">
       <Card
-        heading="Pipeline"
+        title="Pipeline"
+        headingLevel={3}
         description="Last run completed"
         footer="Updated 2m ago"
       >
@@ -786,8 +796,8 @@ function ExampleDialog4() {
 function ExampleDivider1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-divider">
-      <Divider spacing="none" tone="muted" />
-      <Divider inset spacing="md" tone="strong" />
+      <Divider spacing="none" emphasis="muted" />
+      <Divider inset spacing="md" emphasis="strong" />
     </div>
   );
 }
@@ -867,6 +877,27 @@ function ExampleErrorMessage3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-error-message">
       <ErrorMessage role="alert">Connection failed</ErrorMessage>
+    </div>
+  );
+}
+
+function ExampleErrorMessage4() {
+  return (
+    <div className="docs-example-content docs-example-content--gridra-error-message">
+      {(
+        [
+          "neutral",
+          "accent",
+          "info",
+          "success",
+          "warning",
+          "danger",
+        ] as const
+      ).map((tone) => (
+        <ErrorMessage key={tone} tone={tone}>
+          {tone} message
+        </ErrorMessage>
+      ))}
     </div>
   );
 }
@@ -1026,7 +1057,7 @@ function ExampleHoverCard1() {
           <Label>User Profile</Label>
           <Stack gap="xs">
             <Badge>Premium</Badge>
-            <Badge tone="muted">Member since 2024</Badge>
+            <Badge>Member since 2024</Badge>
           </Stack>
         </Stack>
       </HoverCard>
@@ -1379,7 +1410,7 @@ function ExamplePagination3() {
 function ExamplePanel1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-panel">
-      <Panel heading="Tools" header={<Badge>PRO</Badge>}>
+      <Panel title="Tools" actions={<Badge>PRO</Badge>}>
         <Label>Body content</Label>
       </Panel>
     </div>
@@ -1447,13 +1478,32 @@ function ExampleProgress2() {
 function ExampleProgress3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-progress">
-      <Progress
-        label="Disk usage"
-        max={1024}
-        size="lg"
-        tone="warning"
-        value={873}
-      />
+      <Stack fullWidth gap="sm">
+        <Progress
+          label="Disk usage"
+          max={1024}
+          size="lg"
+          tone="warning"
+          value={873}
+        />
+        {(
+          [
+            "neutral",
+            "accent",
+            "info",
+            "success",
+            "danger",
+          ] as const
+        ).map((tone) => (
+          <Progress
+            key={tone}
+            label={`${tone} progress`}
+            size="lg"
+            tone={tone}
+            value={65}
+          />
+        ))}
+      </Stack>
     </div>
   );
 }
@@ -1642,7 +1692,7 @@ function ExampleEmptyState1() {
     <div className="docs-example-content docs-example-content--gridra-empty-state">
       <EmptyState
         description="Create your first canvas to get started."
-        heading="No canvases yet"
+        title="No canvases yet"
         icon={
           <svg
             viewBox="0 0 24 24"
@@ -1656,8 +1706,12 @@ function ExampleEmptyState1() {
             <path d="M8 12h8m-4-4v8" />
           </svg>
         }
-        primaryAction={<Button>Create canvas</Button>}
-        secondaryAction={<Button variant="ghost">Import</Button>}
+        actions={
+          <>
+            <Button>Create canvas</Button>
+            <Button variant="ghost">Import</Button>
+          </>
+        }
       />
     </div>
   );
@@ -1668,7 +1722,7 @@ function ExampleEmptyState2() {
     <div className="docs-example-content docs-example-content--gridra-empty-state">
       <EmptyState
         description="This folder is empty."
-        heading="No files"
+        title="No files"
       />
     </div>
   );
@@ -1706,14 +1760,13 @@ function ExampleSnapGuide1() {
 function ExampleSpinner1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-spinner">
-      <Spinner label="Loading small" size="sm" tone="muted" />
+      <Spinner label="Loading small" size="sm" />
       <Spinner label="Loading" />
-      <Spinner
-        label="Loading large"
-        size="lg"
-        speed="slow"
-        tone="accent"
-      />
+      <Spinner label="Loading large" size="lg" speed="slow" tone="accent" />
+      <Spinner label="Syncing" tone="info" />
+      <Spinner label="Saving" tone="success" />
+      <Spinner label="Retrying" tone="warning" />
+      <Spinner label="Removing" tone="danger" />
     </div>
   );
 }
@@ -1721,7 +1774,7 @@ function ExampleSpinner1() {
 function ExampleSplitPane1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-split-pane">
-      <SplitPane defaultSize={60} minSize={20} maxSize={80}>
+      <SplitPane defaultSizes={[60, 40]} minSize={20} maxSize={80}>
         <Box padding="sm" surface="input">
           Pane A
         </Box>
@@ -1734,14 +1787,14 @@ function ExampleSplitPane1() {
 }
 
 function ExampleSplitPane2() {
-  const [size, setSize] = useState(50);
+  const [sizes, setSizes] = useState([50, 50]);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-split-pane">
       <SplitPane
         orientation="vertical"
-        size={size}
-        onSizeChange={setSize}
+        sizes={sizes}
+        onSizesChange={setSizes}
       >
         <Box padding="sm" surface="input">
           Top
@@ -1867,7 +1920,14 @@ function ExampleStack6() {
 function ExampleStat1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-stat">
-      <Stat label="Nodes" value="128" description="+12 since last run" />
+      <Stack direction="horizontal" wrap gap="lg">
+        <Stat label="Nodes" value="128" description="+12 since last run" />
+        <Stat label="Selected" value="4" tone="accent" />
+        <Stat label="Queued" value="7" tone="info" />
+        <Stat label="Passed" value="121" tone="success" />
+        <Stat label="Stale" value="3" tone="warning" />
+        <Stat label="Failed" value="1" tone="danger" />
+      </Stack>
     </div>
   );
 }
@@ -2313,10 +2373,10 @@ function ExampleHeadlessSidebar() {
 
   return (
     <aside>
-      <button aria-expanded={sidebar.currentOpen} onClick={sidebar.toggleOpen}>
+      <button aria-expanded={sidebar.open} onClick={sidebar.toggleOpen}>
         Toggle
       </button>
-      <div hidden={!sidebar.currentOpen}>Custom sidebar content</div>
+      <div hidden={!sidebar.open}>Custom sidebar content</div>
       <div
         {...sidebar.getSeparatorProps()}
         aria-label="Resize custom sidebar"
@@ -2326,11 +2386,11 @@ function ExampleHeadlessSidebar() {
 }
 
 function ExampleHeadlessSplitPane() {
-  const split = useSplitPane({ defaultSize: 50 });
+  const split = useSplitPane({ defaultSizes: [50, 50] });
 
   return (
     <section {...split.getContainerProps()}>
-      <output>First pane {split.effectiveSizes[0]}%</output>
+      <output>First pane {split.sizes[0]}%</output>
       <div {...split.getSeparatorProps(0)} aria-label="Custom separator" />
     </section>
   );
@@ -2796,6 +2856,7 @@ export const examplePreviews: Record<string, Record<string, ReactNode>> = {
     "Basic danger error": <ExampleErrorMessage1 />,
     "Warning validation": <ExampleErrorMessage2 />,
     "With alert role": <ExampleErrorMessage3 />,
+    "All tones": <ExampleErrorMessage4 />,
   },
   "StatusIndicator": {
     "Basic statuses": <ExampleStatusIndicator1 />,

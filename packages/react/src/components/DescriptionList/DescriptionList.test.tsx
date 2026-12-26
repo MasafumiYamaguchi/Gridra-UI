@@ -53,3 +53,17 @@ describe("DescriptionList", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 });
+
+describe("DescriptionList items", () => {
+  it("accepts relaxed density and item ids", () => {
+    const { container } = render(
+      <DescriptionList
+        density="relaxed"
+        items={[{ id: "owner", term: "Owner", description: "Design" }]}
+      />,
+    );
+
+    expect(container.firstElementChild!.className).toContain("gridra-description-list--relaxed");
+    expect(screen.getByText("Owner")).toBeTruthy();
+  });
+});

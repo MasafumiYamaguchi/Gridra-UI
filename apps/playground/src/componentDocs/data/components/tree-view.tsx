@@ -183,7 +183,7 @@ export const treeViewDoc: ComponentDoc = {
           <Stack direction="horizontal" inline align="center" gap="sm">
             <span>{item.label}</span>
             {state.hasChildren ? (
-              <Badge size="sm" tone="muted">
+              <Badge size="sm">
                 Group
               </Badge>
             ) : null}

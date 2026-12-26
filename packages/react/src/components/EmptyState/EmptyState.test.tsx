@@ -11,7 +11,7 @@ describe("EmptyState", () => {
     render(
       <EmptyState
         description="No results found."
-        heading="Nothing here"
+        title="Nothing here"
       />,
     );
     expect(screen.getByText("Nothing here")).toBeTruthy();
@@ -27,19 +27,23 @@ describe("EmptyState", () => {
     expect(wrapper!.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("renders primary and secondary action slots", () => {
+  it("renders several actions in one actions area", () => {
     render(
       <EmptyState
-        primaryAction={<button key="a">Create</button>}
-        secondaryAction={<button key="b">Learn more</button>}
+        actions={
+          <>
+            <button type="button">Create</button>
+            <button type="button">Learn more</button>
+          </>
+        }
       />,
     );
     expect(
       screen.getByRole("button", { name: "Create" }),
     ).toBeTruthy();
     expect(
-      screen.getByRole("button", { name: "Learn more" }),
-    ).toBeTruthy();
+      screen.getByRole("button", { name: "Learn more" }).parentElement?.className,
+    ).toBe("gridra-empty-state__actions");
   });
 
   it("renders children in the body slot", () => {
@@ -72,10 +76,32 @@ describe("EmptyState", () => {
     expect(el.getAttribute("data-testid")).toBe("empty");
   });
 
-  it("does not render actions container when neither action is provided", () => {
+  it("does not render actions container when actions are not provided", () => {
     const { container } = render(<EmptyState />);
     expect(
       container.querySelector(".gridra-empty-state__actions"),
     ).toBeNull();
+  });
+});
+
+describe("EmptyState heading", () => {
+  it("renders the title as a div unless headingLevel is given", () => {
+    const { container, rerender } = render(<EmptyState title="Empty" />);
+    const title = () => container.querySelector(".gridra-empty-state__heading")!;
+
+    expect(title().tagName).toBe("DIV");
+
+    for (const level of [1, 2, 3, 4, 5, 6] as const) {
+      rerender(<EmptyState headingLevel={level} title="Empty" />);
+      expect(title().tagName).toBe(`H${level}`);
+      expect(screen.getByRole("heading", { level })).toBe(title());
+      expect(title().className).toBe("gridra-empty-state__heading");
+    }
+  });
+
+  it("accepts ReactNode titles", () => {
+    render(<EmptyState title={<em>Rich title</em>} />);
+
+    expect(screen.getByText("Rich title").parentElement?.className).toBe("gridra-empty-state__heading");
   });
 });

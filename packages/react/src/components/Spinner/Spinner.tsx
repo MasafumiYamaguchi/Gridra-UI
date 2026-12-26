@@ -1,16 +1,16 @@
+import type { Tone } from "@gridra-ui/headless";
 import type { CSSProperties, HTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
 import { useLabels } from "../../internal/labels.js";
 
 type SpinnerSize = "sm" | "md" | "lg" | number | string;
 type SpinnerSpeed = "slow" | "normal" | "fast";
-type SpinnerTone = "default" | "muted" | "accent";
 
 export interface SpinnerProps extends HTMLAttributes<HTMLSpanElement> {
   label?: string;
   size?: SpinnerSize;
   speed?: SpinnerSpeed;
-  tone?: SpinnerTone;
+  tone?: Tone;
 }
 
 export function Spinner({
@@ -20,7 +20,7 @@ export function Spinner({
   size = "md",
   speed = "normal",
   style,
-  tone = "default",
+  tone = "neutral",
   ...props
 }: SpinnerProps) {
   const text = useLabels().spinner;

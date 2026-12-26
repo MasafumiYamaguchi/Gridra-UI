@@ -13,7 +13,7 @@ describe("Spinner", () => {
 
     expect(spinner.className).toContain("gridra-spinner");
     expect(spinner.className).toContain("gridra-spinner--md");
-    expect(spinner.className).toContain("gridra-spinner--default");
+    expect(spinner.className).toContain("gridra-spinner--neutral");
     expect(spinner.className).toContain("gridra-spinner--normal");
     expect(spinner.querySelector(".gridra-spinner__track")?.getAttribute("aria-hidden")).toBe("true");
   });
@@ -49,5 +49,19 @@ describe("Spinner", () => {
 
     expect(spinner.className).toContain("gridra-spinner--sm");
     expect(spinner.getAttribute("style") ?? "").not.toContain("--gridra-spinner-size");
+  });
+});
+
+describe("Spinner tones", () => {
+  it.each(["neutral", "accent", "info", "success", "warning", "danger"] as const)("applies the %s tone class", (tone) => {
+    const { container } = render(<Spinner tone={tone} />);
+
+    expect(container.firstElementChild!.className).toContain(`gridra-spinner--${tone}`);
+  });
+
+  it("defaults to neutral", () => {
+    const { container } = render(<Spinner />);
+
+    expect(container.firstElementChild!.className).toContain("gridra-spinner--neutral");
   });
 });

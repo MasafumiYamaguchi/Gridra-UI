@@ -33,7 +33,7 @@ export const SidebarToggle = forwardRef<
   ref,
 ) {
   const text = mergeLabels(useLabels().sidebarToggle, labels);
-  const { currentOpen, getToggleProps } = useSidebarToggle({
+  const { open: currentOpen, getToggleProps } = useSidebarToggle({
     open,
     defaultOpen,
     onOpenChange,

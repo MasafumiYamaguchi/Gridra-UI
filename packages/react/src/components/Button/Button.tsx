@@ -1,9 +1,9 @@
-import { getButtonProps } from "@gridra-ui/headless";
+import { getButtonProps, type ComponentSize } from "@gridra-ui/headless";
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
 import { Spinner } from "../Spinner/index.js";
 
-type ButtonSize = "sm" | "md" | "lg";
+type ButtonSize = ComponentSize;
 
 type ButtonVariant = "default" | "primary" | "ghost";
 

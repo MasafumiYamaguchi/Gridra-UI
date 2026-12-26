@@ -1,4 +1,4 @@
-import { usePopover, type Side } from "@gridra-ui/headless";
+import { usePopover, type Side, type ComponentSize } from "@gridra-ui/headless";
 import { FieldContext } from "@gridra-ui/headless/internal";
 import {
   cloneElement,
@@ -14,7 +14,7 @@ import { getLayerStyle } from "../../internal/layerStyle.js";
 import { getPortalTarget } from "../../internal/theme.js";
 import { usePortalTheme } from "../../internal/portalTheme.js";
 
-type PopoverSize = "sm" | "md" | "lg";
+type PopoverSize = ComponentSize;
 
 export interface PopoverProps extends Omit<
   HTMLAttributes<HTMLDivElement>,

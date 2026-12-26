@@ -28,12 +28,12 @@ describe("ErrorMessage", () => {
     );
   });
 
-  it("applies muted tone", () => {
+  it.each(["neutral", "accent", "info", "success", "warning", "danger"] as const)("applies the %s tone", (tone) => {
     const { container } = render(
-      <ErrorMessage tone="muted">Note</ErrorMessage>,
+      <ErrorMessage tone={tone}>Note</ErrorMessage>,
     );
     expect(container.firstElementChild!.className).toContain(
-      "gridra-error-message--muted",
+      `gridra-error-message--${tone}`,
     );
   });
 

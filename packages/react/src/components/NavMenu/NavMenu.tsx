@@ -5,6 +5,7 @@ import {
   type NavMenuItem,
   type NavMenuItemState,
   type Orientation,
+  type ComponentSize,
 } from "@gridra-ui/headless";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
@@ -18,7 +19,7 @@ export type {
   MenuSeparatorItem,
 } from "@gridra-ui/headless";
 
-type MenuSize = "sm" | "md" | "lg";
+type MenuSize = ComponentSize;
 
 // HTML属性のonSelectは文字の選択で呼ばれる。項目のonSelectと取り違えないように外す。
 export interface NavMenuProps extends Omit<

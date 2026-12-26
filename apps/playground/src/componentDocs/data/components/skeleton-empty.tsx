@@ -104,9 +104,9 @@ export const emptyStateDoc: ComponentDoc = {
   category: "Feedback",
   name: "EmptyState",
   summary:
-    "Centered empty-state panel with icon, heading, description, action slots, and optional body content.",
+    "Centered empty-state panel with icon, title, description, action slot, and optional body content.",
   description:
-    "EmptyState renders a centered empty-state message for panels, lists, or views that have no data. It accepts optional icon, heading, description, primary/secondary action slots, and arbitrary children for extended content. The layout uses a compact centered stack suitable for dense panel UIs without heavy card framing.",
+    "EmptyState renders a centered empty-state message for panels, lists, or views that have no data. It accepts optional icon, title, description, an actions slot, and arbitrary children for extended content. The layout uses a compact centered stack suitable for dense panel UIs without heavy card framing.",
   importExample:
     'import { EmptyState } from "@gridra-ui/react";',
   props: [
@@ -116,10 +116,11 @@ export const emptyStateDoc: ComponentDoc = {
       type: "ReactNode",
     },
     {
-      description: "Primary heading text.",
-      name: "heading",
+      description: "Primary title text.",
+      name: "title",
       type: "ReactNode",
     },
+    { name: "headingLevel", type: "1 | 2 | 3 | 4 | 5 | 6", description: "Renders the title as h1–h6 so it appears in the page outline. Set it when the title is a section heading; leave it out otherwise and the title stays a div." },
     {
       description: "Secondary descriptive text.",
       name: "description",
@@ -127,14 +128,8 @@ export const emptyStateDoc: ComponentDoc = {
     },
     {
       description:
-        "Primary action element (e.g., Button).",
-      name: "primaryAction",
-      type: "ReactNode",
-    },
-    {
-      description:
-        "Secondary action element (e.g., Button).",
-      name: "secondaryAction",
+        "Action elements (e.g., Buttons), laid out in one row. Put the primary action first.",
+      name: "actions",
       type: "ReactNode",
     },
     {
@@ -151,8 +146,8 @@ export const emptyStateDoc: ComponentDoc = {
   ],
   options: [
     "sizes: sm | md | lg",
-    "optional icon, heading, description",
-    "primaryAction and secondaryAction slots",
+    "optional icon, title, description",
+    "actions slot",
     "children slot for extra content",
   ],
   features: [
@@ -161,8 +156,8 @@ export const emptyStateDoc: ComponentDoc = {
     "Compact stacked layout suitable for dense panel UIs.",
     "Accepts all standard HTML div attributes (className, data-*, aria-*, etc.).",
   ],
-  usage: "Use EmptyState inside panels, lists, tables, or views that have no data. Supply a heading, description, icon (optional), and at least one action (primaryAction) to guide the user. Children can add supplementary content below the description.",
-  avoid: "Avoid using EmptyState as a full-page error screen — it is designed for inline empty states within panels and containers. Avoid nesting interactive elements inside the description slot; use action slots instead.",
+  usage: "Use EmptyState inside panels, lists, tables, or views that have no data. Supply a title, description, icon (optional), and at least one action (actions) to guide the user. Children can add supplementary content below the description.",
+  avoid: "Avoid using EmptyState as a full-page error screen — it is designed for inline empty states within panels and containers. Avoid nesting interactive elements inside the description slot; use the actions slot instead.",
   compositions: [
     "EmptyState + Button: primary action to create content.",
     "EmptyState + Stack: custom icon/text layouts.",
@@ -173,17 +168,21 @@ export const emptyStateDoc: ComponentDoc = {
       title: "With icon and action",
       code: `<EmptyState
   description="Create your first canvas to get started."
-  heading="No canvases yet"
+  title="No canvases yet"
   icon={<svg>…</svg>}
-  primaryAction={<Button>Create canvas</Button>}
-  secondaryAction={<Button variant="ghost">Import</Button>}
+  actions={
+    <>
+      <Button>Create canvas</Button>
+      <Button variant="ghost">Import</Button>
+    </>
+  }
 />`,
     },
     {
       title: "Minimal",
       code: `<EmptyState
   description="This folder is empty."
-  heading="No files"
+  title="No files"
 />`,
     },
   ],
@@ -191,18 +190,18 @@ export const emptyStateDoc: ComponentDoc = {
     <Box padding="md">
       <EmptyState
         description="This panel has no data yet. Create a new item to begin."
-        heading="Nothing to show"
-        primaryAction={
-          <Button size="sm">Create item</Button>
-        }
-        secondaryAction={
-          <Button size="sm" variant="ghost">
-            Learn more
-          </Button>
+        title="Nothing to show"
+        actions={
+          <>
+            <Button size="sm">Create item</Button>
+            <Button size="sm" variant="ghost">
+              Learn more
+            </Button>
+          </>
         }
       />
     </Box>
   ),
   accessibility:
-    "EmptyState does not enforce a specific ARIA role, allowing consumers to add the appropriate semantics for their context. The icon wrapper is aria-hidden=true by default since it is decorative. Buttons passed into action slots should carry accessible labels.",
+    "EmptyState does not enforce a specific ARIA role, allowing consumers to add the appropriate semantics for their context. The icon wrapper is aria-hidden=true by default since it is decorative. Buttons passed into the actions slot should carry accessible labels.",
 };

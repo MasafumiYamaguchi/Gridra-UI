@@ -27,7 +27,7 @@ describe("List", () => {
         dividers
         marker="none"
         size="sm"
-        spacing="compact"
+        density="compact"
         style={{ maxHeight: 120 }}
       >
         <li>Build</li>

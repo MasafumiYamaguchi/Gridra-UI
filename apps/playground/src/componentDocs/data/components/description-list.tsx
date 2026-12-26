@@ -9,13 +9,13 @@ export const descriptionListDoc: ComponentDoc = {
     "DescriptionList renders dl/dt/dd metadata pairs with compact Gridra typography. It is display-only and leaves editing or disclosure behavior to parent components.",
   importExample: 'import { DescriptionList } from "@gridra-ui/react";',
   props: [
-    { name: "items", type: "{ term: ReactNode; description: ReactNode; key?: string }[]", description: "Optional term/description data." },
+    { name: "items", type: "{ term: ReactNode; description: ReactNode; id?: string }[]", description: "Optional term/description data." },
     { name: "children", type: "ReactNode", description: "Custom dl children." },
-    { name: "density", type: '"compact" | "normal"', default: '"normal"', description: "Vertical spacing density." },
+    { name: "density", type: '"compact" | "normal" | "relaxed"', default: '"normal"', description: "Vertical spacing density." },
   ],
   options: [
     "items or custom dl children",
-    "density: compact | normal",
+    "density: compact | normal | relaxed",
     "HTML dl attributes",
   ],
   features: [

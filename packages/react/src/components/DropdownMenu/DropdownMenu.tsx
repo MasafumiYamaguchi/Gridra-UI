@@ -3,6 +3,7 @@ import {
   useDropdownMenu,
   type MenuItem,
   type Side,
+  type ComponentSize,
 } from "@gridra-ui/headless";
 import {
   cloneElement,
@@ -24,7 +25,7 @@ export type {
   MenuSeparatorItem,
 } from "@gridra-ui/headless";
 
-type DropdownMenuSize = "sm" | "md" | "lg";
+type DropdownMenuSize = ComponentSize;
 
 // HTML属性のonChangeはmenu状態と紛らわしいため外す。中身はitemsで決まるためchildrenは受け取らない。
 // HTML属性のonSelectは文字の選択で呼ばれる。項目のonSelectと取り違えないように外す。

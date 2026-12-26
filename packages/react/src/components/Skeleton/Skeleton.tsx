@@ -1,8 +1,9 @@
+import type { ComponentSize } from "@gridra-ui/headless";
 import type { CSSProperties, HTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
 
 type SkeletonVariant = "block" | "text" | "circle";
-type SkeletonSize = "sm" | "md" | "lg";
+type SkeletonSize = ComponentSize;
 
 export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
   animated?: boolean;

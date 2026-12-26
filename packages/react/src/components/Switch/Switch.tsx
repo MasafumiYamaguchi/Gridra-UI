@@ -1,9 +1,9 @@
-import { getSwitchProps, useControllableValue } from "@gridra-ui/headless";
+import { getSwitchProps, useControllableValue, type ComponentSize } from "@gridra-ui/headless";
 import { useFieldControl } from "@gridra-ui/headless/internal";
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
-type SwitchSize = "sm" | "md" | "lg";
+type SwitchSize = ComponentSize;
 
 export interface SwitchProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,

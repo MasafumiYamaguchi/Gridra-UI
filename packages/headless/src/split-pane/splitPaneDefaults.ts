@@ -1,4 +1,4 @@
-/** 2pane時の先頭paneの既定の割合 (%)。react 側の既定値と共有する。 */
+/** 2pane時の先頭paneの既定の割合 (%)。 */
 export const DEFAULT_SPLIT_PANE_SIZE = 50;
 
 /** paneの既定の最小割合 (%)。 */

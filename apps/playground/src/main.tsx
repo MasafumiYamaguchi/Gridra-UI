@@ -209,7 +209,7 @@ function Playground({
               <Stack gap="sm">
                 <Stack direction="horizontal" inline gap="sm" align="center" justify="between">
                   <Label>Canvas</Label>
-                  <Badge tone="muted">{gridColumns} x {gridRows}</Badge>
+                  <Badge>{gridColumns} x {gridRows}</Badge>
                 </Stack>
                 <Field htmlFor="playground-selected-node" label="Selected Node">
                   <Select
@@ -346,7 +346,7 @@ function Playground({
             >
               <Stack direction="horizontal" inline gap="sm" align="center" justify="between">
                 <Label>Actions</Label>
-                <Badge tone="muted">Button family</Badge>
+                <Badge>Button family</Badge>
               </Stack>
               <Stack direction="horizontal" wrap align="center" gap="sm">
                 <Button variant="primary">Primary</Button>
@@ -399,7 +399,7 @@ function Playground({
           >
             <Stack direction="horizontal" inline gap="sm" align="center" justify="between">
               <Label>Tooltip</Label>
-              <Badge tone="muted">top/right/bottom/left</Badge>
+              <Badge>top/right/bottom/left</Badge>
             </Stack>
             <Stack direction="horizontal" wrap align="center" gap="sm">
               <Tooltip content="Top hint" side="top">
@@ -526,15 +526,15 @@ function Playground({
               >
                 <Box padding="sm" surface="input">
                   <Label>Pane A</Label>
-                  <Badge tone="muted">primary</Badge>
+                  <Badge>primary</Badge>
                 </Box>
                 <Box padding="sm" surface="input">
                   <Label>Pane B</Label>
-                  <Badge tone="muted">secondary</Badge>
+                  <Badge>secondary</Badge>
                 </Box>
                 <Box padding="sm" surface="input">
                   <Label>Pane C</Label>
-                  <Badge tone="muted">tertiary</Badge>
+                  <Badge>tertiary</Badge>
                 </Box>
               </SplitPane>
             </Box>
@@ -549,7 +549,7 @@ function Playground({
           >
             <Stack direction="horizontal" inline gap="sm" align="center" justify="between">
               <Label>Sidebar</Label>
-              <Badge tone="muted">{sidebarOpen ? "open" : "closed"}</Badge>
+              <Badge>{sidebarOpen ? "open" : "closed"}</Badge>
             </Stack>
             <Stack direction="horizontal" wrap align="center" gap="sm">
               <Button onClick={() => setSidebarOpen((current) => !current)} size="sm">
@@ -596,14 +596,14 @@ function Playground({
                     </Sidebar>
                     <Box fullWidth padding="sm" surface="input">
                       <Label>Main Area</Label>
-                      <Badge tone="muted">content</Badge>
+                      <Badge>content</Badge>
                     </Box>
                   </>
                 ) : (
                   <>
                     <Box fullWidth padding="sm" surface="input">
                       <Label>Main Area</Label>
-                      <Badge tone="muted">content</Badge>
+                      <Badge>content</Badge>
                     </Box>
                     <Sidebar
                       collapsedWidth={0}
@@ -635,7 +635,7 @@ function Playground({
           >
             <Stack direction="horizontal" inline gap="sm" align="center" justify="between">
               <Label>Constrained Box</Label>
-              <Badge tone="muted">maxWidth + marginInline</Badge>
+              <Badge>maxWidth + marginInline</Badge>
             </Stack>
             <Box border="default" padding="sm" surface="raised">
               <Box
@@ -668,16 +668,16 @@ function Playground({
           >
             <Stack direction="horizontal" inline gap="sm" align="center" justify="between">
               <Label>Display</Label>
-              <Badge tone="muted">Static</Badge>
+              <Badge>Static</Badge>
             </Stack>
             <Stack direction="horizontal" wrap align="center" gap="sm">
                 <Avatar alt="Demo avatar" fallback="UI" shape="square" size="sm" src={avatarImageUrl} />
                 <Avatar alt="Demo avatar" fallback="UI" shape="rounded" size="md" src={avatarImageUrl} />
                 <Avatar alt="Demo avatar" fallback="UI" monochrome shape="circle" size="lg" src={avatarImageUrl} />
                 <Avatar fallback="UI" shape="circle" size={34} />
-                <Badge>Default</Badge>
+                <Badge>Neutral</Badge>
                 <Badge tone="accent">Accent</Badge>
-                <Badge tone="muted">Muted</Badge>
+                <Badge tone="info">Info</Badge>
               </Stack>
               <Divider />
               <Stack direction="horizontal" inline align="center" gap="sm">

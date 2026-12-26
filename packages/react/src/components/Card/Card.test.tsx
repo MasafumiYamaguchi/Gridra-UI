@@ -10,7 +10,7 @@ afterEach(() => {
 describe("Card", () => {
   it("renders display slots with default classes", () => {
     render(
-      <Card description="Card description" footer="Footer" heading="Card title">
+      <Card description="Card description" footer="Footer" title="Card title">
         Body
       </Card>
     );
@@ -89,5 +89,27 @@ describe("Card", () => {
     render(<Card data-testid="ref" ref={ref}>Body</Card>);
 
     expect(ref.current).toBe(screen.getByTestId("ref"));
+  });
+});
+
+describe("Card heading", () => {
+  it("renders the title as a div unless headingLevel is given", () => {
+    const { container, rerender } = render(<Card title="Pipeline" />);
+    const title = () => container.querySelector(".gridra-card__heading")!;
+
+    expect(title().tagName).toBe("DIV");
+
+    for (const level of [1, 2, 3, 4, 5, 6] as const) {
+      rerender(<Card headingLevel={level} title="Pipeline" />);
+      expect(title().tagName).toBe(`H${level}`);
+      expect(screen.getByRole("heading", { level })).toBe(title());
+      expect(title().className).toBe("gridra-card__heading");
+    }
+  });
+
+  it("accepts ReactNode titles", () => {
+    render(<Card title={<em>Rich title</em>} />);
+
+    expect(screen.getByText("Rich title").parentElement?.className).toBe("gridra-card__heading");
   });
 });

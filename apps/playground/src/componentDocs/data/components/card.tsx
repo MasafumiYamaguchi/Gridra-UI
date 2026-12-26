@@ -9,7 +9,8 @@ export const cardDoc: ComponentDoc = {
     "Card is a display-first container for related content. It provides visual framing and slots, but does not own selection, expansion, or click behavior.",
   importExample: 'import { Card } from "@gridra-ui/react";',
   props: [
-    { name: "heading", type: "ReactNode", description: "Optional heading slot." },
+    { name: "title", type: "ReactNode", description: "Optional title slot." },
+    { name: "headingLevel", type: "1 | 2 | 3 | 4 | 5 | 6", description: "Renders the title as h1–h6 so it appears in the page outline. Set it when the title is a section heading; leave it out otherwise and the title stays a div." },
     { name: "description", type: "ReactNode", description: "Optional supporting text." },
     { name: "media", type: "ReactNode", description: "Optional leading media slot." },
     { name: "actions", type: "ReactNode", description: "Optional trailing header actions." },
@@ -18,7 +19,7 @@ export const cardDoc: ComponentDoc = {
     { name: "surface", type: '"surface" | "raised" | "input"', default: '"surface"', description: "Background treatment." },
   ],
   options: [
-    "heading, description, media, actions, footer slots",
+    "title, description, media, actions, footer slots",
     "padding: sm | md | lg",
     "surface: surface | raised | input",
     "HTML div attributes",
@@ -38,7 +39,8 @@ export const cardDoc: ComponentDoc = {
     {
       title: "Summary card",
       code: `<Card
-  heading="Pipeline"
+  title="Pipeline"
+  headingLevel={3}
   description="Last run completed"
   footer="Updated 2m ago"
 >
@@ -51,13 +53,13 @@ export const cardDoc: ComponentDoc = {
       actions={<Kbd size="sm">R</Kbd>}
       description="Display-only health summary"
       footer="Updated 2m ago"
-      heading="Pipeline"
+      title="Pipeline"
       surface="raised"
     >
       <Stack gap="sm">
         <Stack direction="horizontal" inline align="center" gap="sm">
           <Badge variant="outline" tone="success">Healthy</Badge>
-          <Badge variant="outline" tone="muted">Batch 1</Badge>
+          <Badge variant="outline">Batch 1</Badge>
         </Stack>
         <span>24 nodes processed with no failed edges.</span>
       </Stack>

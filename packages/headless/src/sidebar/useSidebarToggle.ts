@@ -21,7 +21,7 @@ export function useSidebarToggle({
   disabled = false,
   onOpenChange,
 }: UseSidebarToggleOptions = {}) {
-  const [currentOpen, setCurrentOpen] = useControllableValue(
+  const [currentOpen, setOpen] = useControllableValue(
     open,
     defaultOpen,
     onOpenChange,
@@ -41,10 +41,10 @@ export function useSidebarToggle({
       disabled: isDisabled,
       "aria-expanded": currentOpen,
       onClick: composeHandlers(props.onClick, () => {
-        if (!isDisabled) setCurrentOpen(!currentOpen);
+        if (!isDisabled) setOpen(!currentOpen);
       }),
     };
   };
 
-  return { currentOpen, setCurrentOpen, getToggleProps };
+  return { open: currentOpen, setOpen, getToggleProps };
 }

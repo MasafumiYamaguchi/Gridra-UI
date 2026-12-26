@@ -1,9 +1,9 @@
-import { useSlider } from "@gridra-ui/headless";
+import { useSlider, type ComponentSize } from "@gridra-ui/headless";
 import { useFieldControl } from "@gridra-ui/headless/internal";
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
-type SliderSize = "sm" | "md" | "lg";
+type SliderSize = ComponentSize;
 
 export interface SliderProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,

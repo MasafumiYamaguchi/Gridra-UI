@@ -1,13 +1,7 @@
+import type { Tone } from "@gridra-ui/headless";
 import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
-type StatusIndicatorTone =
-  | "neutral"
-  | "success"
-  | "warning"
-  | "danger"
-  | "info"
-  | "accent";
 type StatusIndicatorSize = "sm" | "md";
 
 export interface StatusIndicatorProps
@@ -15,7 +9,7 @@ export interface StatusIndicatorProps
   label?: ReactNode;
   pulse?: boolean;
   size?: StatusIndicatorSize;
-  tone?: StatusIndicatorTone;
+  tone?: Tone;
 }
 
 export const StatusIndicator = forwardRef<HTMLSpanElement, StatusIndicatorProps>(function StatusIndicator({

@@ -43,7 +43,7 @@ export function useSidebar({
 }: UseSidebarOptions = {}) {
   const contentId = useId();
   // open propの有無に応じて、開閉状態をcontrolled/uncontrolledで切り替える。
-  const [currentOpen, setCurrentOpen] = useControllableValue(
+  const [currentOpen, setOpen] = useControllableValue(
     open,
     defaultOpen,
     onOpenChange,
@@ -82,7 +82,7 @@ export function useSidebar({
     setResizedWidth(nextWidth);
     // 閉じた状態からseparatorを動かした場合は、リサイズ結果が見えるよう開く。
     if (!currentOpen) {
-      setCurrentOpen(true);
+      setOpen(true);
     }
   };
 
@@ -101,7 +101,7 @@ export function useSidebar({
   };
 
   const toggleOpen = () => {
-    setCurrentOpen(!currentOpen);
+    setOpen(!currentOpen);
   };
 
   const getSeparatorProps = (
@@ -205,8 +205,8 @@ export function useSidebar({
 
   return {
     contentId,
-    currentOpen,
-    setCurrentOpen,
+    open: currentOpen,
+    setOpen,
     toggleOpen,
     resizedWidth,
     openWidth: clampWidth(resizedWidth, minWidth, maxWidth),

@@ -8,29 +8,39 @@ type AlertTone = NonNullable<AlertProps["tone"]>;
 interface AlertToast {
   id: number;
   body: string;
-  heading: string;
+  title: string;
   tone: AlertTone;
 }
 
 const alertToastMessages: Record<AlertTone, Omit<AlertToast, "id">> = {
+  neutral: {
+    body: "The canvas is shown in read-only mode.",
+    title: "Read only",
+    tone: "neutral",
+  },
+  accent: {
+    body: "Snap guides can now be toggled from the toolbar.",
+    title: "New in this version",
+    tone: "accent",
+  },
   info: {
     body: "Nodes can now be linked from output handles to input handles.",
-    heading: "Connection ready",
+    title: "Connection ready",
     tone: "info",
   },
   success: {
     body: "The current canvas layout has been persisted.",
-    heading: "Layout saved",
+    title: "Layout saved",
     tone: "success",
   },
   warning: {
     body: "Some nodes are still using stale connection metadata.",
-    heading: "Partial sync",
+    title: "Partial sync",
     tone: "warning",
   },
   danger: {
     body: "The connection layer could not refresh. Check the source node and retry.",
-    heading: "Sync failed",
+    title: "Sync failed",
     tone: "danger",
   },
 };
@@ -71,6 +81,8 @@ function AlertPreview() {
   return (
     <div className="docs-alert-toast-preview">
       <div className="docs-alert-toast-preview__controls">
+        <Button onClick={() => showToast("neutral")}>Neutral toast</Button>
+        <Button onClick={() => showToast("accent")}>Accent toast</Button>
         <Button onClick={() => showToast("info")}>Info toast</Button>
         <Button onClick={() => showToast("success")}>Success toast</Button>
         <Button onClick={() => showToast("warning")}>Warning toast</Button>
@@ -81,7 +93,7 @@ function AlertPreview() {
         <div className="docs-alert-toast-preview__viewport">
           {toasts.map((toast) => (
             <Alert
-              action={
+              actions={
                 <Button
                   onClick={() => dismissToast(toast.id)}
                   size="sm"
@@ -91,7 +103,7 @@ function AlertPreview() {
                 </Button>
               }
               className="docs-alert-toast-preview__toast"
-              heading={toast.heading}
+              title={toast.title}
               key={toast.id}
               tone={toast.tone}
             >
@@ -109,27 +121,28 @@ export const alertDoc: ComponentDoc = {
   name: "Alert",
   summary: "Alert message that can be mounted inline or inside a toast viewport.",
   description:
-    "Alert renders a feedback message for status messages, warnings, errors, and success confirmations. It supports four tone variants with automatic ARIA role assignment (status for info/success, alert for warning/danger). Optional heading, icon, and action slots allow it to be mounted inline or inside a toast-style viewport.",
+    "Alert renders a feedback message for status messages, warnings, errors, and success confirmations. It supports six tones with automatic ARIA role assignment (alert for warning/danger, status for the others). Optional title, icon, and actions slots allow it to be mounted inline or inside a toast-style viewport.",
   importExample: 'import { Alert } from "@gridra-ui/react";',
   props: [
-    { name: "tone", type: '"info" | "success" | "warning" | "danger"', default: '"info"', description: "Visual variant and default ARIA role." },
-    { name: "heading", type: "ReactNode", description: "Optional heading text." },
+    { name: "tone", type: '"neutral" | "accent" | "info" | "success" | "warning" | "danger"', default: '"info"', description: "Visual variant and default ARIA role." },
+    { name: "title", type: "ReactNode", description: "Optional title text." },
+    { name: "headingLevel", type: "1 | 2 | 3 | 4 | 5 | 6", description: "Renders the title as h1–h6 so it appears in the page outline. Set it when the title is a section heading; leave it out otherwise and the title stays a div." },
     { name: "icon", type: "ReactNode", description: "Optional leading icon." },
-    { name: "action", type: "ReactNode", description: "Optional trailing action element (e.g. button)." },
+    { name: "actions", type: "ReactNode", description: "Optional trailing actions (e.g. buttons)." },
     { name: "children", type: "ReactNode", description: "Body text content." },
   ],
   options: [
-    "tones: info | success | warning | danger",
-    "heading slot",
+    "tones: neutral | accent | info | success | warning | danger",
+    "title slot",
     "icon slot (no built-in icons)",
-    "action slot",
+    "actions slot",
     "role override support",
   ],
   features: [
-    "Automatic ARIA role: warning/danger -> alert, info/success -> status.",
+    "Automatic ARIA role: warning/danger -> alert, the other tones -> status.",
     "Consumer can override role explicitly.",
-    "Grid layout: icon, body (heading + text), action aligned horizontally.",
-    "Tone-specific border, background, and heading accent.",
+    "Grid layout: icon, body (title + text), actions aligned horizontally.",
+    "Tone-specific border, background, and title accent.",
     "Accepts all standard HTML div attributes (className, data-*, etc.).",
   ],
   usage:
@@ -152,8 +165,8 @@ export const alertDoc: ComponentDoc = {
   <div className="toast-viewport">
     {toast && (
       <Alert
-        action={<Button size="sm" variant="ghost" onClick={() => setToast(false)}>Dismiss</Button>}
-        heading="Update available"
+        actions={<Button size="sm" variant="ghost" onClick={() => setToast(false)}>Dismiss</Button>}
+        title="Update available"
         tone="info"
       >
         A new version v2.1.0 is ready to install.
@@ -173,8 +186,8 @@ export const alertDoc: ComponentDoc = {
   <div className="toast-viewport">
     {error && (
       <Alert
-        action={<Button size="sm" variant="ghost" onClick={() => setError(false)}>Dismiss</Button>}
-        heading="Connection lost"
+        actions={<Button size="sm" variant="ghost" onClick={() => setError(false)}>Dismiss</Button>}
+        title="Connection lost"
         tone="danger"
       >
         Unable to reach the server. Check your network connection.
@@ -185,8 +198,8 @@ export const alertDoc: ComponentDoc = {
     },
     {
       title: "All tones",
-      code: `{["info", "success", "warning", "danger"].map((tone) => (
-  <Alert key={tone} tone={tone as any}>
+      code: `{(["neutral", "accent", "info", "success", "warning", "danger"] as const).map((tone) => (
+  <Alert key={tone} tone={tone}>
     {tone} message content
   </Alert>
 ))}`,
@@ -194,5 +207,5 @@ export const alertDoc: ComponentDoc = {
   ],
   preview: <AlertPreview />,
   accessibility:
-    "Info and success tones use role=status for polite announcement. Warning and danger tones use role=alert for immediate announcement. Consumers can override role explicitly. The action slot should contain accessible controls (e.g., buttons with labels).",
+    "Neutral, accent, info, and success tones use role=status for polite announcement. Warning and danger tones use role=alert for immediate announcement. Consumers can override role explicitly. The actions slot should contain accessible controls (e.g., buttons with labels).",
 };

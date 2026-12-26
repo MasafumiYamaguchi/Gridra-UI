@@ -1,10 +1,10 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import { useTabs, type UseTabsOptions } from "@gridra-ui/headless";
+import { useTabs, type UseTabsOptions, type ComponentSize } from "@gridra-ui/headless";
 import { cx } from "../../internal/classNames.js";
 
 export type { Orientation } from "@gridra-ui/headless";
 
-type TabsSize = "sm" | "md" | "lg";
+type TabsSize = ComponentSize;
 
 type TabsVariant = "line" | "boxed";
 

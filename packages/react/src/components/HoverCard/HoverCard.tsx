@@ -1,4 +1,4 @@
-import { useHoverCard, type Side } from "@gridra-ui/headless";
+import { useHoverCard, type Side, type ComponentSize } from "@gridra-ui/headless";
 import { FieldContext } from "@gridra-ui/headless/internal";
 import {
   cloneElement,
@@ -14,7 +14,7 @@ import { getLayerStyle } from "../../internal/layerStyle.js";
 import { getPortalTarget } from "../../internal/theme.js";
 import { usePortalTheme } from "../../internal/portalTheme.js";
 
-type HoverCardSize = "sm" | "md" | "lg";
+type HoverCardSize = ComponentSize;
 
 // HTML属性とぶつかるcontent/children/onChangeは、アンカー・カード内容・開閉状態の意味に合わせて独自定義する。
 export interface HoverCardProps extends Omit<

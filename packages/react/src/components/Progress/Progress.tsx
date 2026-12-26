@@ -1,17 +1,14 @@
-import { getProgress } from "@gridra-ui/headless";
+import { getProgress, type ComponentSize, type Tone } from "@gridra-ui/headless";
 import type { HTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
 
-type ProgressSize = "sm" | "md" | "lg";
-
-type ProgressTone =
-  "default" | "muted" | "accent" | "success" | "warning" | "danger";
+type ProgressSize = ComponentSize;
 
 export interface ProgressProps extends HTMLAttributes<HTMLDivElement> {
   label?: string;
   max?: number;
   size?: ProgressSize;
-  tone?: ProgressTone;
+  tone?: Tone;
   value?: number;
 }
 
@@ -20,7 +17,7 @@ export function Progress({
   label,
   max = 100,
   size = "md",
-  tone = "default",
+  tone = "accent",
   value,
   ...props
 }: ProgressProps) {

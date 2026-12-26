@@ -1,10 +1,10 @@
 import { forwardRef, type TextareaHTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
 import { withValueChange } from "../../internal/valueChange.js";
-import { resolveAriaInvalid } from "@gridra-ui/headless";
+import { resolveAriaInvalid, type ComponentSize } from "@gridra-ui/headless";
 import { useFieldControl } from "@gridra-ui/headless/internal";
 
-type TextareaSize = "sm" | "md" | "lg";
+type TextareaSize = ComponentSize;
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   invalid?: boolean;

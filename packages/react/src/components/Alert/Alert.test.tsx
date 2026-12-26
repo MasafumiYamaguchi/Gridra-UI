@@ -37,8 +37,8 @@ describe("Alert", () => {
   it("renders heading, icon, action, and body slots", () => {
     render(
       <Alert
-        action={<button type="button">Retry</button>}
-        heading="Sync interrupted"
+        actions={<button type="button">Retry</button>}
+        title="Sync interrupted"
         icon={<span data-testid="alert-icon">!</span>}
       >
         Check the source node and retry.
@@ -71,5 +71,37 @@ describe("Alert", () => {
     expect(alert.getAttribute("aria-label")).toBe("Canvas warning");
     expect(alert.className).toContain("gridra-alert--warning");
     expect(alert.className).toContain("custom-alert");
+  });
+});
+
+describe("Alert heading", () => {
+  it("renders the title as a div unless headingLevel is given", () => {
+    const { container, rerender } = render(<Alert title="Sync" />);
+    const title = () => container.querySelector(".gridra-alert__heading")!;
+
+    expect(title().tagName).toBe("DIV");
+
+    for (const level of [1, 2, 3, 4, 5, 6] as const) {
+      rerender(<Alert headingLevel={level} title="Sync" />);
+      expect(title().tagName).toBe(`H${level}`);
+      expect(screen.getByRole("heading", { level })).toBe(title());
+      expect(title().className).toBe("gridra-alert__heading");
+    }
+  });
+
+  it("accepts ReactNode titles", () => {
+    render(<Alert title={<em>Rich title</em>} />);
+
+    expect(screen.getByText("Rich title").parentElement?.className).toBe("gridra-alert__heading");
+  });
+});
+
+describe("Alert tones", () => {
+  it.each(["neutral", "accent", "info", "success", "warning", "danger"] as const)("applies the %s tone class and role", (tone) => {
+    const { container } = render(<Alert tone={tone}>Message</Alert>);
+    const alert = container.firstElementChild!;
+
+    expect(alert.className).toContain(`gridra-alert--${tone}`);
+    expect(alert.getAttribute("role")).toBe(tone === "warning" || tone === "danger" ? "alert" : "status");
   });
 });

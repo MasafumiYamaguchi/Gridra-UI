@@ -9,7 +9,7 @@ export const splitPaneDoc: ComponentDoc = {
   summary:
     "Two- or three-pane layout primitive with draggable separator and controlled/uncontrolled sizing.",
   description:
-    "SplitPane provides a two- or three-pane split layout with draggable separators. Give the container a definite height. Two children use size/defaultSize; three children use sizes/defaultSizes. Controlled examples must pass the updated state back to the component. It supports horizontal and vertical orientation, controlled or uncontrolled size, and percent-based min/max constraints. Use it for editor shells, inspector splits, and resizable work areas.",
+    "SplitPane provides a two- or three-pane split layout with draggable separators. Give the container a definite height. Pass sizes/defaultSizes with one entry per pane. Controlled examples must pass the updated state back to the component. It supports horizontal and vertical orientation, controlled or uncontrolled size, and percent-based min/max constraints. Use it for editor shells, inspector splits, and resizable work areas.",
   importExample:
     'import { useState } from "react";\nimport { SplitPane } from "@gridra-ui/react";',
   props: [
@@ -20,46 +20,31 @@ export const splitPaneDoc: ComponentDoc = {
       description: "Split direction.",
     },
     {
-      name: "size",
-      type: "number",
-      description: "Controlled primary pane size in percent (0-100).",
-    },
-    {
-      name: "defaultSize",
-      type: "number",
-      default: "50",
-      description: "Uncontrolled initial primary pane size in percent.",
-    },
-    {
       name: "sizes",
       type: "number[]",
       description:
-        "Controlled sizes for three panes; provide at least three entries. Ratios are normalized to 100%.",
+        "Controlled pane sizes in percent, one entry per pane. Ratios are normalized to 100%. An array with a different length is ignored.",
     },
     {
       name: "defaultSizes",
       type: "number[]",
+      default: "[50, 50] / [30, 40, 30]",
       description:
-        "Initial three-pane ratios; defaults to [30, 40, 30]. Read only on mount.",
+        "Uncontrolled initial sizes, one entry per pane. Used again when the number of panes changes.",
     },
     {
       name: "minSize",
       type: "number",
       default: "10",
       description:
-        "Minimum primary size for two panes; lower bound for every pane with three panes. Limits that cannot total 100% split the panes evenly.",
+        "Minimum size of the first pane when there are two; lower bound for every pane with three panes. Limits that cannot total 100% split the panes evenly.",
     },
     {
       name: "maxSize",
       type: "number",
       default: "90",
       description:
-        "Maximum primary size for two panes; upper bound for every pane with three panes.",
-    },
-    {
-      name: "onSizeChange",
-      type: "(next, previous) => void",
-      description: "Called when pane size changes.",
+        "Maximum size of the first pane when there are two; upper bound for every pane with three panes.",
     },
     {
       name: "onSizesChange",
@@ -76,36 +61,35 @@ export const splitPaneDoc: ComponentDoc = {
   ],
   options: [
     "orientation: horizontal | vertical",
-    "size / defaultSize",
     "sizes / defaultSizes",
     "minSize / maxSize",
-    "onSizeChange / onSizesChange",
+    "onSizesChange",
     "HTML div attributes",
   ],
   features: [
     "Draggable separator with pointer capture.",
     "Focus a separator with Tab; arrows resize by 2 percentage points, Home/End move to the allowed limits.",
     "Controlled and uncontrolled sizing with percent constraints.",
-    "Supports two-pane and three-pane layouts with backward compatibility.",
+    "Supports two-pane and three-pane layouts.",
   ],
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useSplitPane } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const split=useSplitPane({defaultSize:50});\n  return <section {...split.getContainerProps()}><output>First pane {split.effectiveSizes[0]}%</output><div {...split.getSeparatorProps(0)} aria-label="Custom separator" /></section>;\n}',
+      code: 'import { useSplitPane } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const split=useSplitPane({defaultSizes:[50,50]});\n  return <section {...split.getContainerProps()}><output>First pane {split.sizes[0]}%</output><div {...split.getSeparatorProps(0)} aria-label="Custom separator" /></section>;\n}',
     },
     ...([
       {
         title: "Horizontal split",
-        code: `<SplitPane defaultSize={60} minSize={20} maxSize={80}>
+        code: `<SplitPane defaultSizes={[60, 40]} minSize={20} maxSize={80}>
   <Box padding="sm" surface="input">Pane A</Box>
   <Box padding="sm" surface="input">Pane B</Box>
 </SplitPane>`,
       },
       {
         title: "Vertical controlled split",
-        code: `const [size, setSize] = useState(50);
+        code: `const [sizes, setSizes] = useState([50, 50]);
 
-<SplitPane orientation="vertical" size={size} onSizeChange={setSize}>
+<SplitPane orientation="vertical" sizes={sizes} onSizesChange={setSizes}>
   <Box padding="sm" surface="input">Top</Box>
   <Box padding="sm" surface="input">Bottom</Box>
 </SplitPane>`,

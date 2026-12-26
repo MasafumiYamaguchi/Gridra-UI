@@ -152,7 +152,7 @@ export default function Example() {
               <Label>General settings panel</Label>
               <Stack gap="xs">
                 <Badge size="sm">Default</Badge>
-                <Badge size="sm" tone="muted">
+                <Badge size="sm">
                   v1.0
                 </Badge>
               </Stack>
@@ -179,7 +179,7 @@ export default function Example() {
           content: (
             <Box padding="md">
               <Label>Security settings</Label>
-              <Badge size="sm" tone="muted">
+              <Badge size="sm">
                 2FA enabled
               </Badge>
             </Box>

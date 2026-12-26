@@ -2,10 +2,11 @@ import type { HTMLAttributes, ReactNode } from "react";
 import {
   useAccordion,
   type UseAccordionOptions,
+  type ComponentSize,
 } from "@gridra-ui/headless";
 import { cx } from "../../internal/classNames.js";
 
-type AccordionSize = "sm" | "md" | "lg";
+type AccordionSize = ComponentSize;
 
 type AccordionVariant = "default" | "divided";
 

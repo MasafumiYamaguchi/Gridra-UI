@@ -50,8 +50,8 @@ export function Sidebar({
 }: SidebarProps) {
   const {
     contentId,
-    currentOpen,
-    setCurrentOpen,
+    open: currentOpen,
+    setOpen,
     openWidth,
     getSeparatorProps,
   } = useSidebar({
@@ -97,7 +97,7 @@ export function Sidebar({
         aria-controls={contentId}
         className="gridra-sidebar__toggle"
         open={currentOpen}
-        onOpenChange={setCurrentOpen}
+        onOpenChange={setOpen}
       />
       <div id={contentId} className="gridra-sidebar__content">
         {children}

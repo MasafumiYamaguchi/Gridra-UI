@@ -1,8 +1,9 @@
+import type { ComponentSize } from "@gridra-ui/headless";
 import type { OlHTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
 type TimelineOrientation = "vertical" | "horizontal";
-type TimelineSize = "sm" | "md" | "lg";
+type TimelineSize = ComponentSize;
 
 export interface TimelineItem {
   id: string;

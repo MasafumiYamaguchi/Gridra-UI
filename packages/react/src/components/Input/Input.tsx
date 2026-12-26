@@ -1,10 +1,10 @@
-import { resolveAriaInvalid } from "@gridra-ui/headless";
+import { resolveAriaInvalid, type ComponentSize } from "@gridra-ui/headless";
 import { useFieldControl } from "@gridra-ui/headless/internal";
 import { forwardRef, type InputHTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
 import { withValueChange } from "../../internal/valueChange.js";
 
-type InputSize = "sm" | "md" | "lg";
+type InputSize = ComponentSize;
 
 // HTML属性とぶつかるため、InputHTMLAttributesからsizeを除外して独自定義する
 export interface InputProps extends Omit<

@@ -90,7 +90,7 @@ export default function App() {
 }
 ```
 
-この例は [QuickStart.tsx](apps/playground/src/QuickStart.tsx) としても型検査・ビルドされます。`base.css` は部品のスタイルと既定トークン、`themes.css` は5つのテーマ class を提供します。class の指定だけでは CSS は読み込まれません。非制御にする場合は `sizes` と `onSizesChange` を `defaultSizes={[30, 40, 30]}` に置き換えます。2ペインでは `size` / `defaultSize` / `onSizeChange` を使います。default 系 props は初期値のみで、制御時は利用側で状態を更新して返してください。
+この例は [QuickStart.tsx](apps/playground/src/QuickStart.tsx) としても型検査・ビルドされます。`base.css` は部品のスタイルと既定トークン、`themes.css` は5つのテーマ class を提供します。class の指定だけでは CSS は読み込まれません。非制御にする場合は `sizes` と `onSizesChange` を `defaultSizes={[30, 40, 30]}` に置き換えます。2ペインでも同じ props を使い、pane と同じ数の要素を配列で渡します（例: `defaultSizes={[60, 40]}`）。default 系 props は初期値のみで、制御時は利用側で状態を更新して返してください。
 
 ## 入力欄と翻訳
 

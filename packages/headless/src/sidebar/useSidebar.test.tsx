@@ -17,7 +17,7 @@ it("resizes caller-owned separators with keyboard and supports toggling", () => 
 
     return (
       <>
-        <button onClick={s.toggleOpen} aria-expanded={s.currentOpen}>
+        <button onClick={s.toggleOpen} aria-expanded={s.open}>
           Toggle
         </button>
         <div {...s.getSeparatorProps()} />
@@ -50,7 +50,7 @@ it("keeps controlled open state and makes unavailable separators inert", () => {
   act(() => result.current.toggleOpen());
 
   expect(onOpenChange).toHaveBeenCalledWith(true, false);
-  expect(result.current.currentOpen).toBe(false);
+  expect(result.current.open).toBe(false);
   expect(result.current.getSeparatorProps()["aria-disabled"]).toBe(true);
   expect(result.current.getSeparatorProps().onKeyDown).toBeUndefined();
 });

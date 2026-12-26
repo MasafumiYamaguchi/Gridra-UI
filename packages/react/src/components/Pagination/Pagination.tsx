@@ -2,6 +2,7 @@ import type { HTMLAttributes } from "react";
 import {
   usePagination,
   type UsePaginationOptions,
+  type ComponentSize,
 } from "@gridra-ui/headless";
 import { FieldContext } from "@gridra-ui/headless/internal";
 import { cx } from "../../internal/classNames.js";
@@ -10,7 +11,7 @@ import { Select } from "../Select/index.js";
 
 export type { PaginationLabels } from "../../internal/labels.js";
 
-type PaginationSize = "sm" | "md" | "lg";
+type PaginationSize = ComponentSize;
 
 export interface PaginationProps
   extends HTMLAttributes<HTMLElement>, UsePaginationOptions {

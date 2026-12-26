@@ -2,13 +2,11 @@ import {
   Children,
   type CSSProperties,
   type HTMLAttributes,
-  useMemo,
 } from "react";
 import { useSplitPane, type Orientation } from "@gridra-ui/headless";
 import {
   DEFAULT_SPLIT_PANE_MAX_SIZE,
   DEFAULT_SPLIT_PANE_MIN_SIZE,
-  DEFAULT_SPLIT_PANE_SIZE,
 } from "@gridra-ui/headless/internal";
 import { cx } from "../../internal/classNames.js";
 
@@ -19,13 +17,12 @@ export interface SplitPaneProps extends Omit<
   "onChange"
 > {
   orientation?: Orientation;
-  size?: number;
-  defaultSize?: number;
+  /** 各paneの割合 (%)。paneと違う数を渡した時は使わない。 */
   sizes?: number[];
   defaultSizes?: number[];
+  /** 2paneでは先頭のpane、3paneではすべてのpaneの最小の割合。maxSizeも同じ。 */
   minSize?: number;
   maxSize?: number;
-  onSizeChange?: (next: number, previous: number) => void;
   onSizesChange?: (next: number[], previous: number[]) => void;
 }
 
@@ -35,15 +32,12 @@ const PANE_ROLES = ["primary", "secondary", "tertiary"] as const;
 export function SplitPane({
   children,
   className,
-  defaultSize = DEFAULT_SPLIT_PANE_SIZE,
   defaultSizes,
   maxSize = DEFAULT_SPLIT_PANE_MAX_SIZE,
   minSize = DEFAULT_SPLIT_PANE_MIN_SIZE,
-  onSizeChange,
   onSizesChange,
   onKeyDown,
   orientation = "horizontal",
-  size,
   sizes,
   style,
   ...props
@@ -51,46 +45,38 @@ export function SplitPane({
   const childArray = Children.toArray(children);
   const {
     paneCount,
-    isThreePane,
-    currentSizes,
-    effectiveSizes,
+    sizes: currentSizes,
     getSeparatorProps,
     getContainerProps,
   } = useSplitPane({
     paneCount: childArray.length,
     orientation,
-    size,
-    defaultSize,
     sizes,
     defaultSizes,
     minSize,
     maxSize,
-    onSizeChange,
     onSizesChange,
     onKeyDown,
   });
+  const isThreePane = paneCount === 3;
   const paneNodes = childArray.slice(0, paneCount);
   // 計算した比率をCSS変数へ集約し、orientationごとの配置はCSSへ委ねる。
-  const paneStyle = useMemo(() => {
-    const clampedSize = effectiveSizes[0];
-
-    return {
-      ...style,
-      "--gridra-split-pane-size": `${clampedSize}%`,
-      "--gridra-split-pane-size-fr": `${clampedSize}fr`,
-      "--gridra-split-pane-rest-fr": `${100 - clampedSize}fr`,
-      ...(isThreePane
-        ? {
-            "--gridra-split-pane-size-a": `${currentSizes[0]}%`,
-            "--gridra-split-pane-size-b": `${currentSizes[1]}%`,
-            "--gridra-split-pane-size-c": `${currentSizes[2]}%`,
-            "--gridra-split-pane-size-a-fr": `${currentSizes[0]}fr`,
-            "--gridra-split-pane-size-b-fr": `${currentSizes[1]}fr`,
-            "--gridra-split-pane-size-c-fr": `${currentSizes[2]}fr`,
-          }
-        : null),
-    } as CSSProperties;
-  }, [currentSizes, effectiveSizes, isThreePane, style]);
+  const paneStyle = {
+    ...style,
+    "--gridra-split-pane-size": `${currentSizes[0]}%`,
+    "--gridra-split-pane-size-fr": `${currentSizes[0]}fr`,
+    "--gridra-split-pane-rest-fr": `${100 - currentSizes[0]}fr`,
+    ...(isThreePane
+      ? {
+          "--gridra-split-pane-size-a": `${currentSizes[0]}%`,
+          "--gridra-split-pane-size-b": `${currentSizes[1]}%`,
+          "--gridra-split-pane-size-c": `${currentSizes[2]}%`,
+          "--gridra-split-pane-size-a-fr": `${currentSizes[0]}fr`,
+          "--gridra-split-pane-size-b-fr": `${currentSizes[1]}fr`,
+          "--gridra-split-pane-size-c-fr": `${currentSizes[2]}fr`,
+        }
+      : null),
+  } as CSSProperties;
 
   const splitPaneClassName = cx("gridra-split-pane", `gridra-split-pane--${orientation}`, isThreePane && "gridra-split-pane--three", className);
 

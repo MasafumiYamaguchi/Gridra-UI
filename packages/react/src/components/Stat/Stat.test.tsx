@@ -12,7 +12,7 @@ describe("Stat", () => {
     const stat = screen.getByText("$42k").closest(".gridra-stat");
 
     expect(stat?.className).toContain("gridra-stat--md");
-    expect(stat?.className).toContain("gridra-stat--default");
+    expect(stat?.className).toContain("gridra-stat--neutral");
     expect(screen.getByText("Revenue").className).toContain("gridra-stat__label");
     expect(screen.getByText("$42k").className).toContain("gridra-stat__value");
     expect(screen.getByText("+12%").className).toContain("gridra-stat__description");
@@ -47,5 +47,19 @@ describe("Stat", () => {
     expect(screen.getByText("Passive").closest(".gridra-stat")?.getAttribute("role")).toBeNull();
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("status")).toBeNull();
+  });
+});
+
+describe("Stat tones", () => {
+  it.each(["neutral", "accent", "info", "success", "warning", "danger"] as const)("applies the %s tone class", (tone) => {
+    const { container } = render(<Stat tone={tone} value="1" />);
+
+    expect(container.firstElementChild!.className).toContain(`gridra-stat--${tone}`);
+  });
+
+  it("defaults to neutral", () => {
+    const { container } = render(<Stat value="1" />);
+
+    expect(container.firstElementChild!.className).toContain("gridra-stat--neutral");
   });
 });

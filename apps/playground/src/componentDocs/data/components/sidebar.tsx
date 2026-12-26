@@ -101,7 +101,7 @@ export const sidebarDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useSidebar } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const sidebar=useSidebar({defaultOpen:true,resizable:true});\n  return <aside><button aria-expanded={sidebar.currentOpen} onClick={sidebar.toggleOpen}>Toggle</button><div hidden={!sidebar.currentOpen}>Custom sidebar content</div><div {...sidebar.getSeparatorProps()} aria-label="Resize custom sidebar" /></aside>;\n}',
+      code: 'import { useSidebar } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const sidebar=useSidebar({defaultOpen:true,resizable:true});\n  return <aside><button aria-expanded={sidebar.open} onClick={sidebar.toggleOpen}>Toggle</button><div hidden={!sidebar.open}>Custom sidebar content</div><div {...sidebar.getSeparatorProps()} aria-label="Resize custom sidebar" /></aside>;\n}',
     },
     ...([
       {
@@ -155,7 +155,7 @@ function NavigationToggle() {
           </Box>
         </Sidebar>
         <Box fullWidth padding="sm" surface="raised">
-          <Badge size="sm" tone="muted">
+          <Badge size="sm">
             Main Content
           </Badge>
         </Box>

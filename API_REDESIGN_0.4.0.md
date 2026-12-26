@@ -170,7 +170,7 @@ Pagination は、ページと件数の2つの値を持つため、`value` では
 
 | 0.3.1 | 0.4.0 | 変わる props | そのまま |
 | --- | --- | --- | --- |
-| `GridraPanel` | `Panel` | `heading` → `title`、`header` → `actions`。見た目に影響していない `position` は廃止 | なし |
+| `GridraPanel` | `Panel` | `heading` → `title`、`header` → `actions`。`headingLevel`（既定は2）を追加。見た目に影響していない `position` は廃止 | なし |
 | `GridraSidebar` | `Sidebar` | なし | `side` `open` `defaultOpen` `onOpenChange` `width` `collapsedWidth` `resizable` `minWidth` `maxWidth` `toggleSize` |
 | `GridraSidebarToggle` | `SidebarToggle` | `labels` を追加 | `open` `defaultOpen` `onOpenChange` |
 | `GridraSplitPane` | `SplitPane` | `size` → `sizes`、`defaultSize` → `defaultSizes`、`onSizeChange` → `onSizesChange`。2分割でも配列で渡す | `orientation` `sizes` `defaultSizes` `minSize` `maxSize` `onSizesChange` |
@@ -178,17 +178,25 @@ Pagination は、ページと件数の2つの値を持つため、`value` では
 | `GridraStack` | `Stack` | なし | `align` `direction` `gap` `inline` `justify` `reverse` `rowGap` `separator` `wrap` |
 | `GridraStackItem` | `StackItem` | なし | `grow` |
 | `GridraGridLayout` | `GridLayout` | なし | `align` `columnGap` `columns` `gap` `justify` `minColumnWidth` `rowGap` |
-| `GridraCard` | `Card` | `heading` → `title` | `actions` `description` `footer` `media` `padding` `surface` |
+| `GridraCard` | `Card` | `heading` → `title`。`headingLevel` を追加 | `actions` `description` `footer` `media` `padding` `surface` |
 | `GridraDivider` | `Divider` | `tone` → `emphasis`。色の役割ではなく、線の強さを表すため | `inset` `orientation` `spacing` |
 
 Sidebar の `width` は、開閉とリサイズの動きに使う値なので残す。
+
+`headingLevel`（1〜6）を指定すると、`title` をその段階の見出し要素にする。見た目は変わらない。
+Card、Alert、EmptyState は、指定しなければ今までどおり `div` にする。ページの目次に載せる見出しのときだけ指定する。
+
+InspectorPanel と PropertiesPanel は、見出しと紛らわしいため HTML の `title` を受け取らない。見出しは `labels` で変える。
+
+SplitPane の `sizes` と `defaultSizes` は、pane と同じ数の要素を持つ。数が違う配列は使わない。2分割の `minSize` と `maxSize` は、先頭の pane だけに掛かる。
+pane の数が変わったら、既定の割合を使う。`useSplitPane` も同じで、割合は `sizes` だけを返す（`effectiveSizes` も廃止）。
 
 ### 表示する部品
 
 | 0.3.1 | 0.4.0 | 変わる props | そのまま |
 | --- | --- | --- | --- |
-| `GridraAlert` | `Alert` | `heading` → `title`、`action` → `actions` | `icon` `tone` |
-| `GridraEmptyState` | `EmptyState` | `heading` → `title`、`primaryAction` と `secondaryAction` → `actions` | `children` `description` `icon` `size` |
+| `GridraAlert` | `Alert` | `heading` → `title`、`action` → `actions`。`headingLevel` を追加 | `icon` `tone` |
+| `GridraEmptyState` | `EmptyState` | `heading` → `title`、`primaryAction` と `secondaryAction` → `actions`。`headingLevel` を追加 | `children` `description` `icon` `size` |
 | `GridraBadge` | `Badge` | `tone` の `default` と `muted` → `neutral` | `shape` `size` `tone` `variant` |
 | `GridraProgress` | `Progress` | `tone` の `default` → `accent`、`muted` → `neutral` | `label` `max` `size` `tone` `value` |
 | `GridraSpinner` | `Spinner` | `tone` の `default` と `muted` → `neutral` | `label` `size` `speed` `tone` |
@@ -196,13 +204,15 @@ Sidebar の `width` は、開閉とリサイズの動きに使う値なので残
 | `GridraStatusIndicator` | `StatusIndicator` | なし | `label` `pulse` `size` `tone` |
 | `GridraErrorMessage` | `ErrorMessage` | `tone` の `muted` → `neutral` | `icon` `tone` |
 | `GridraList` | `List` | `spacing` → `density` | `as` `dividers` `items` `marker` `size` |
-| `GridraDescriptionList` | `DescriptionList` | 項目の `key` → `id` | `density` `items` |
+| `GridraDescriptionList` | `DescriptionList` | 項目の `key` → `id`。`density` に `relaxed` を追加 | `density` `items` |
 | `GridraTimeline` | `Timeline` | なし | `items` `orientation` `size` |
 | `GridraAvatar` | `Avatar` | なし | `alt` `fallback` `monochrome` `shape` `src` `size` |
 | `GridraSkeleton` | `Skeleton` | なし | `animated` `height` `rows` `size` `variant` `width` |
 | `GridraKbd` | `Kbd` | なし | `size` |
 
 Progress の `default` は、今も `accent` と同じ色なので `accent` にする。
+`tone` を受け取る部品は、6種類すべてに対応する。型は `Tone` として公開する。`sm` `md` `lg` の大きさの型は `ComponentSize` として公開する。
+Badge、Spinner、Stat の `muted` の見た目はなくなり、`neutral` になる。
 `density` は `compact`、`normal`、`relaxed` に統一する。Skeleton の `width` と `height` は、部品の役割そのものなので残す。
 
 ## 名前の例外
@@ -251,7 +261,8 @@ Progress の `default` は、今も `accent` と同じ色なので `accent` に�
 | `GridraBreadcrumbHierarchyIssue` | なし。並び順を階層とする |
 | `emptySelection` `selectGridraItem` `toggleGridraSelection` `GridraSelectionState` `GridraDragState` `GridraResizeState` `GridraChange` `GridraThemeTokens` `movePoint` `rectContainsPoint` | なし。リポジトリ内のどこからも使われていない |
 | `clampIndex` `clampInt` `clampNumber` `formatCssLength` `formatCssLengthWithMin` `normalizeGridLine` `normalizeGridSpan` `parseCssPx` `resolveCssLengthToPx` `wrapIndex` | なし。`@gridra-ui/core/internal` へ移す |
-| `useAncestorAttributes` `useControlDescriptionIds` `DEFAULT_SIDEBAR_MAX_WIDTH` `DEFAULT_SIDEBAR_MIN_WIDTH` `DEFAULT_SIDEBAR_OPEN_WIDTH` `DEFAULT_SPLIT_PANE_MAX_SIZE` `DEFAULT_SPLIT_PANE_MIN_SIZE` `DEFAULT_SPLIT_PANE_SIZE` | なし。`@gridra-ui/headless/internal` へ移す |
+| `useAncestorAttributes` `useControlDescriptionIds` `DEFAULT_SIDEBAR_MAX_WIDTH` `DEFAULT_SIDEBAR_MIN_WIDTH` `DEFAULT_SIDEBAR_OPEN_WIDTH` `DEFAULT_SPLIT_PANE_MAX_SIZE` `DEFAULT_SPLIT_PANE_MIN_SIZE` | なし。`@gridra-ui/headless/internal` へ移す |
+| `DEFAULT_SPLIT_PANE_SIZE` | なし。headless の中だけで使う |
 | `useClientLayoutEffect` `useDocumentEvent` `FOCUSABLE_SELECTOR` `getFocusableElements` | なし。headless の中だけで使う |
 
 `internal` は GRIDRA UI のパッケージ同士で使う入口で、互換性を保証しない。
@@ -355,6 +366,5 @@ PR はまとめて 0.4.0 として公開する。途中の状態は npm に公�
 
 | 時期 | 決めること |
 | --- | --- |
-| 6番目 | Alert などは `tone` の一部だけに対応している。6種類すべてに増やすか、部品ごとに選べる範囲を決めるか |
 | 公開前 | CSS のクラス名が部品名と違うもの（`NavMenu` の `gridra-menu` など）を `MIGRATION.md` に載せる |
-| 公開前 | 廃止した props のうち、型エラーにならずに動きが変わるものを `MIGRATION.md` で注意する。JavaScript で InspectorPanel と PropertiesPanel に `onChange` を残した場合と、SnapGuides の `guides` に `active` か `visible` を残した場合（隠していた線が表示される）。Dialog で `children` に開くボタンを残した場合も、ボタンが本文の中に入ってしまう。メニューに `onAction` を残した場合（何も実行されない）と、Accordion の `value` に文字列を渡した場合（何も開かない）。Input に `label`（何も表示されない）、Field に `control` か `hint`（描画されない）、Slider に `valueFormatter`（無視される）を残した場合も同じ。TypeScript でも型エラーにならない変化として、`children` に入力欄を置いた Field の `disabled` `required` `error` が入力欄にも効くこと、`checked` を渡さない Switch が自分で切り替わること、Field の説明の `id` の末尾が `-hint` から `-field-description` に変わることも載せる |
+| 公開前 | 廃止した props のうち、型エラーにならずに動きが変わるものを `MIGRATION.md` で注意する。JavaScript で InspectorPanel と PropertiesPanel に `onChange` を残した場合と、SnapGuides の `guides` に `active` か `visible` を残した場合（隠していた線が表示される）。Dialog で `children` に開くボタンを残した場合も、ボタンが本文の中に入ってしまう。メニューに `onAction` を残した場合（何も実行されない）と、Accordion の `value` に文字列を渡した場合（何も開かない）。Input に `label`（何も表示されない）、Field に `control` か `hint`（描画されない）、Slider に `valueFormatter`（無視される）を残した場合も同じ。TypeScript でも型エラーにならない変化として、`children` に入力欄を置いた Field の `disabled` `required` `error` が入力欄にも効くこと、`checked` を渡さない Switch が自分で切り替わること、Field の説明の `id` の末尾が `-hint` から `-field-description` に変わること、Panel、Card、Alert、EmptyState に渡した文字列の `title` がツールチップではなく見出しとして表示されることも載せる。見出しなどの変更では、Panel、Card、Alert、EmptyState に `heading` を残す（見出しが出ない）、Panel の `header`、Alert の `action`、EmptyState の `primaryAction` と `secondaryAction` を残す（描画されない）、`tone` に `muted` か `default` を渡す（該当するスタイルがない）、SplitPane に `size` か `defaultSize` を残す（無視される）も、JavaScript ではエラーにならない。自作の CSS では、末尾が `--muted` か `--default` の `tone` のクラスと `gridra-panel--left` / `--right` がなくなる |
