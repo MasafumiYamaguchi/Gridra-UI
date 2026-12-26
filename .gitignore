@@ -16,3 +16,4 @@ docs/
 
 INTERVIEW_NOTES.md
 *.tgz
+.vrt/
