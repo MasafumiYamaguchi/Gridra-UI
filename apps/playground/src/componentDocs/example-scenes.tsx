@@ -99,7 +99,7 @@ import {
 } from "@gridra-ui/headless";
 import type {
   BuiltInThemeName,
-  CanvasState,
+  CanvasData,
   CanvasNodeData,
   InspectorNode,
   PropertiesValue,
@@ -479,7 +479,7 @@ function ExampleButton2() {
 
 function ExampleCanvasOverlay1() {
   const [state, setState] = useState<
-    CanvasState<CanvasNodeData & { label: string }>
+    CanvasData<CanvasNodeData & { label: string }>
   >({
     nodes: [
       {
@@ -1186,7 +1186,7 @@ function ExampleNode1() {
 
 function ExampleNode2() {
   const [state, setState] = useState<
-    CanvasState<CanvasNodeData & { label: string }>
+    CanvasData<CanvasNodeData & { label: string }>
   >({
     nodes: [
       {
@@ -2037,7 +2037,7 @@ function ExampleTreeView4() {
 
 function ExampleUseCanvas1() {
   const [state, setState] = useState<
-    CanvasState<CanvasNodeData & { label: string }>
+    CanvasData<CanvasNodeData & { label: string }>
   >({
     nodes: [
       {

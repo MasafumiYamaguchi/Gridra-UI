@@ -12,7 +12,7 @@ export interface CanvasConnection {
 }
 
 /** 保存する状態は利用側が管理し、ノード固有の追加フィールドも保持する。 */
-export interface CanvasState<TNode extends CanvasNodeData = CanvasNodeData> {
+export interface CanvasData<TNode extends CanvasNodeData = CanvasNodeData> {
   nodes: TNode[];
   connections: CanvasConnection[];
   selectedIds: string[];
@@ -26,8 +26,8 @@ export interface CanvasSelectionModifierKeys {
 }
 
 export interface UseCanvasOptions<TNode extends CanvasNodeData = CanvasNodeData> {
-  state: CanvasState<TNode>;
-  onStateChange: (next: CanvasState<TNode>, previous: CanvasState<TNode>) => void;
+  state: CanvasData<TNode>;
+  onStateChange: (next: CanvasData<TNode>, previous: CanvasData<TNode>) => void;
   grid?: { columns?: number; rows?: number };
   interactions?: {
     dragging?: boolean;

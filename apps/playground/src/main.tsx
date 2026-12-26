@@ -11,7 +11,7 @@ import {
   DragHandle,
   ResizeHandle,
   useCanvas,
-  type CanvasState,
+  type CanvasData,
   Checkbox,
   Stack,
   Divider,
@@ -103,7 +103,7 @@ function Playground({
 }) {
   const avatarImageUrl = "https://i.pravatar.cc/96?img=12";
   const [viewMode, setViewMode] = useState<"canvas" | "components">("canvas");
-  const [canvasState, setCanvasState] = useState<CanvasState<{
+  const [canvasState, setCanvasState] = useState<CanvasData<{
     id: string; type: PlaygroundNodeType; label: string;
     placement: { column: number; row: number; columnSpan?: number; rowSpan?: number };
   }>>({

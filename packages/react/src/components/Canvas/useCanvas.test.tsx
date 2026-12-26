@@ -3,10 +3,10 @@ import { createRef, useState, type HTMLAttributes, type ButtonHTMLAttributes, ty
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useCanvas } from "@gridra-ui/headless";
 import { CanvasOverlay } from "./CanvasOverlay";
-import type { CanvasState, CanvasNodeData, UseCanvasOptions } from "@gridra-ui/headless";
+import type { CanvasData, CanvasNodeData, UseCanvasOptions } from "@gridra-ui/headless";
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
-const initial: CanvasState<CanvasNodeData & { label?: string; data?: string }> = {
+const initial: CanvasData<CanvasNodeData & { label?: string; data?: string }> = {
   nodes: [
     { id: "a", label: "A", data: "retained", placement: { column: 1, row: 1 } },
     { id: "b", label: "B", placement: { column: 4, row: 4 } },

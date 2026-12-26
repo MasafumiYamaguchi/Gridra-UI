@@ -1,4 +1,4 @@
-import type { CanvasNodeData, CanvasState } from "./types.js";
+import type { CanvasNodeData, CanvasData } from "./types.js";
 import { connectionsEqual } from "./connectionUtils.js";
 
 function arraysEqual<T>(first: T[], second: T[], equals: (a: T, b: T) => boolean = Object.is) {
@@ -6,7 +6,7 @@ function arraysEqual<T>(first: T[], second: T[], equals: (a: T, b: T) => boolean
 }
 
 type Comparators<TNode extends CanvasNodeData> = {
-  [K in keyof CanvasState<TNode>]: (a: CanvasState<TNode>[K], b: CanvasState<TNode>[K]) => boolean;
+  [K in keyof CanvasData<TNode>]: (a: CanvasData<TNode>[K], b: CanvasData<TNode>[K]) => boolean;
 };
 const stateComparators: Comparators<CanvasNodeData> = {
   nodes: Object.is,
@@ -16,8 +16,8 @@ const stateComparators: Comparators<CanvasNodeData> = {
 };
 
 /** 状態項目を追加したら、対応する比較関数も型チェックで要求する。 */
-export function canvasStatesEqual<TNode extends CanvasNodeData>(first: CanvasState<TNode>, second: CanvasState<TNode>): boolean {
+export function canvasStatesEqual<TNode extends CanvasNodeData>(first: CanvasData<TNode>, second: CanvasData<TNode>): boolean {
   const comparators: Comparators<TNode> = stateComparators;
-  const equalField = <K extends keyof CanvasState<TNode>>(key: K) => comparators[key](first[key], second[key]);
-  return (Object.keys(comparators) as (keyof CanvasState<TNode>)[]).every(equalField);
+  const equalField = <K extends keyof CanvasData<TNode>>(key: K) => comparators[key](first[key], second[key]);
+  return (Object.keys(comparators) as (keyof CanvasData<TNode>)[]).every(equalField);
 }

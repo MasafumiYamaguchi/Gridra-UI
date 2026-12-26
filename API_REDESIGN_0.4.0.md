@@ -199,6 +199,7 @@ Progress の `default` は、今も `accent` と同じ色なので `accent` に�
 | `GridraDropdownMenuSeparatorItem` `GridraMenuSeparatorItem` `GridraCommandPaletteSeparatorItem` | `MenuSeparatorItem` | 同じ形なので1つにする |
 | `GridraNode` `GridraNodeProps` | `CanvasNode` `CanvasNodeProps` | ブラウザに元からある `Node` と区別する |
 | `GridraCanvasNode` | `CanvasNodeData` | 部品の `CanvasNode` と区別する |
+| `GridraCanvasState` | `CanvasData` | ブラウザに元からある `CanvasState` と区別する |
 | `GridraNodeConnection` | `CanvasConnection` | Canvas の型だと分かるようにする |
 | `GridraConnectionSegment` | `CanvasConnectionSegment` | 同上 |
 | `GridraSelectionMode` `GridraSelectionModifierKeys` | `CanvasSelectionMode` `CanvasSelectionModifierKeys` | 同上 |
@@ -323,7 +324,6 @@ PR はまとめて 0.4.0 として公開する。途中の状態は npm に公�
 
 | 時期 | 決めること |
 | --- | --- |
-| 1番目の後 | `CanvasState` は、ブラウザ標準の型と同じ名前になる。`Node` と同じ理由で別の名前にするか |
 | 2番目 | SnapGuide は列か行の片方だけでも指定できる。`Cell` をそのまま使うと両方が必須になるが、それでよいか |
 | 3番目 | 公開する `Side` 型はポップアップの4方向とし、Sidebar の `left` / `right` とは分けるか |
 | 6番目 | Alert などは `tone` の一部だけに対応している。6種類すべてに増やすか、部品ごとに選べる範囲を決めるか |

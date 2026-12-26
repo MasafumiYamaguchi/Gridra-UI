@@ -23,7 +23,7 @@ import { computeOverlay } from "./overlayUtils.js";
 import { canvasStatesEqual } from "./stateUtils.js";
 import type { Operation, OperationRequest } from "./operation.js";
 import type {
-  CanvasNodeData, CanvasState, CanvasOverlayProps,
+  CanvasNodeData, CanvasData, CanvasOverlayProps,
   UseCanvasOptions,
 } from "./types.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
@@ -54,7 +54,7 @@ export function useCanvas<TNode extends CanvasNodeData = CanvasNodeData>(
     ...node, placement: normalizeGridPlacement(node.placement, columns, rows),
   })), [state.nodes, columns, rows]);
 
-  const emit = (patch: Partial<CanvasState<TNode>>) => {
+  const emit = (patch: Partial<CanvasData<TNode>>) => {
     const previous = latest.current.state;
     const next = { ...previous, ...patch };
     if (canvasStatesEqual(previous, next)) return;

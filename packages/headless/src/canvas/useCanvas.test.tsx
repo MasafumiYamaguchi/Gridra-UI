@@ -1,15 +1,15 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useCanvas, type CanvasState } from "../index";
+import { useCanvas, type CanvasData } from "../index";
 
 afterEach(cleanup);
-const initial: CanvasState = {
+const initial: CanvasData = {
   nodes: [{ id: "a", placement: { column: 1, row: 1 } }],
   connections: [], selectedIds: [], selectedConnections: [],
 };
 function Fixture({ onChange, cancel = false, controlled = false }: {
-  onChange: (next: CanvasState, previous: CanvasState) => void;
+  onChange: (next: CanvasData, previous: CanvasData) => void;
   cancel?: boolean; controlled?: boolean;
 }) {
   const [local, setLocal] = useState(initial);
