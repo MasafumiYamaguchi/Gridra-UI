@@ -12,9 +12,9 @@ export const tooltipDoc: ComponentDoc = {
   category: "Overlays",
   name: "Tooltip",
   summary:
-    "Lightweight tooltip with hover/focus trigger and top/right/bottom/left placement.",
+    "Lightweight tooltip with hover/focus trigger and top/right/bottom/left sides.",
   description:
-    "Tooltip shows short helper text for an anchor element. It supports hover and focus triggers, controlled and uncontrolled open state, four-direction placement, and optional maxWidth override for custom sizing.",
+    "Tooltip shows short helper text for an anchor element. It supports hover and focus triggers, controlled and uncontrolled open state, four sides, and custom sizing through style.",
   importExample: 'import { Tooltip } from "@gridra-ui/react";',
   props: [
     {
@@ -24,10 +24,11 @@ export const tooltipDoc: ComponentDoc = {
       description: "Tooltip body content.",
     },
     {
-      name: "placement",
+      name: "side",
       type: '"top" | "right" | "bottom" | "left"',
       default: '"top"',
-      description: "Preferred tooltip position.",
+      description:
+        "Preferred side of the anchor.",
     },
     {
       name: "size",
@@ -36,9 +37,10 @@ export const tooltipDoc: ComponentDoc = {
       description: "Density token for tooltip body.",
     },
     {
-      name: "maxWidth",
-      type: "number | string",
-      description: "Optional max width override. Number values are px.",
+      name: "style",
+      type: "CSSProperties",
+      description:
+        "Inline style of the tooltip. Set sizes here, for example { maxWidth: 280 }; maxWidth never exceeds the viewport width.",
     },
     { name: "open", type: "boolean", description: "Controlled open state." },
     {
@@ -53,10 +55,11 @@ export const tooltipDoc: ComponentDoc = {
       description: "Called when open state changes.",
     },
     {
-      name: "showDelay",
+      name: "openDelay",
       type: "number",
       default: "120",
-      description: "Delay before opening in ms.",
+      description:
+        "Delay before opening in ms.",
     },
     {
       name: "disabled",
@@ -73,27 +76,27 @@ export const tooltipDoc: ComponentDoc = {
   ],
   options: [
     "content",
-    "placement: top | right | bottom | left",
+    "side: top | right | bottom | left",
     "size: sm | md | lg",
-    "maxWidth: number | string",
+    "style: { maxWidth }",
     "open / defaultOpen / onOpenChange",
-    "showDelay / disabled",
+    "openDelay / disabled",
   ],
   features: [
     "Hover and focus trigger support.",
     "Controlled and uncontrolled open state.",
     "Simple viewport collision fallback by opposite-side flip.",
-    "Size token plus maxWidth override.",
+    "Size token plus maxWidth through style.",
   ],
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useTooltip } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const tooltip=useTooltip({showDelay:0});\n  return <section><button {...tooltip.getTriggerProps()}>Custom help</button>{tooltip.currentOpen?<div {...tooltip.getContentProps()}>Custom tooltip content</div>:null}</section>;\n}',
+      code: 'import { useTooltip } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const tooltip=useTooltip({openDelay:0});\n  return <section><button {...tooltip.getTriggerProps()}>Custom help</button>{tooltip.open?<div {...tooltip.getContentProps()}>Custom tooltip content</div>:null}</section>;\n}',
     },
     ...([
       {
         title: "Basic tooltip",
-        code: `<Tooltip content="Helpful hint" placement="top">
+        code: `<Tooltip content="Helpful hint" side="top">
   <Button size="sm">Hover me</Button>
 </Tooltip>`,
       },
@@ -101,9 +104,9 @@ export const tooltipDoc: ComponentDoc = {
         title: "Custom width",
         code: `<Tooltip
   content="Longer text with width control."
-  placement="right"
+  side="right"
   size="lg"
-  maxWidth={280}
+  style={{ maxWidth: 280 }}
 >
   <IconButton label="Info">i</IconButton>
 </Tooltip>`,
@@ -112,18 +115,18 @@ export const tooltipDoc: ComponentDoc = {
   ],
   preview: (
     <Stack direction="horizontal" wrap align="center" gap="sm">
-      <Tooltip content="Top tooltip" placement="top">
+      <Tooltip content="Top tooltip" side="top">
         <Button size="sm">Top</Button>
       </Tooltip>
       <Tooltip
         content="Right tooltip with wider content area"
-        maxWidth={220}
-        placement="right"
+        style={{ maxWidth: 220 }}
+        side="right"
         size="lg"
       >
         <Button size="sm">Right</Button>
       </Tooltip>
-      <Tooltip content="Bottom tooltip" placement="bottom">
+      <Tooltip content="Bottom tooltip" side="bottom">
         <Button size="sm">Bottom</Button>
       </Tooltip>
     </Stack>

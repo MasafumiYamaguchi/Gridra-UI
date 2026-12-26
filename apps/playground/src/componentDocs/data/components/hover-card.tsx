@@ -20,22 +20,25 @@ export const hoverCardDoc: ComponentDoc = {
   importExample: 'import { HoverCard } from "@gridra-ui/react";',
   props: [
     {
-      name: "children",
+      name: "trigger",
       type: "ReactElement",
       required: true,
-      description: "A single trigger element.",
+      description:
+        "A single trigger element.",
     },
     {
-      name: "content",
-      type: "ReactNode",
+      name: "children",
+      type: "ReactNode | (({ close }) => ReactNode)",
       required: true,
-      description: "Content rendered inside the hover card.",
+      description:
+        "Content rendered inside the hover card. Pass a function to receive close; focus returns to the trigger.",
     },
     {
-      name: "placement",
+      name: "side",
       type: '"top" | "right" | "bottom" | "left"',
       default: '"bottom"',
-      description: "Preferred placement.",
+      description:
+        "Preferred side of the trigger.",
     },
     {
       name: "size",
@@ -44,35 +47,10 @@ export const hoverCardDoc: ComponentDoc = {
       description: "Size token for padding and font.",
     },
     {
-      name: "width",
-      type: "string",
-      description: 'Optional CSS width, such as "320px", "32vw", or "50%".',
-    },
-    {
-      name: "minWidth",
-      type: "string",
-      description: 'Optional CSS min-width, such as "240px" or "50%".',
-    },
-    {
-      name: "maxWidth",
-      type: "string",
-      description: 'Optional CSS max-width, such as "80vw".',
-    },
-    {
-      name: "height",
-      type: "string",
-      description: 'Optional CSS height, such as "60vh".',
-    },
-    {
-      name: "minHeight",
-      type: "string",
-      description: 'Optional CSS min-height, such as "120px".',
-    },
-    {
-      name: "maxHeight",
-      type: "string",
+      name: "style",
+      type: "CSSProperties",
       description:
-        'Optional CSS max-height, such as "40vh" or "calc(100vh - 48px)".',
+        'Inline style of the card. Set sizes here, for example { width: 320, maxHeight: "40vh" }; maxWidth never exceeds the viewport width.',
     },
     { name: "open", type: "boolean", description: "Controlled open state." },
     {
@@ -87,16 +65,18 @@ export const hoverCardDoc: ComponentDoc = {
       description: "Callback when open state changes.",
     },
     {
-      name: "showDelay",
+      name: "openDelay",
       type: "number",
       default: "120",
-      description: "Delay before opening in ms.",
+      description:
+        "Delay before opening in ms.",
     },
     {
-      name: "hideDelay",
+      name: "closeDelay",
       type: "number",
       default: "120",
-      description: "Delay before closing in ms after leaving trigger/card.",
+      description:
+        "Delay before closing in ms after leaving trigger/card.",
     },
     {
       name: "disabled",
@@ -112,20 +92,20 @@ export const hoverCardDoc: ComponentDoc = {
     },
   ],
   options: [
-    "trigger: hover and focus with configurable showDelay/hideDelay",
+    "trigger: hover and focus with configurable openDelay/closeDelay",
     "interactive: stays open while pointer is on the card",
-    "placements: top | right | bottom | left",
+    "sides: top | right | bottom | left",
     "sizes: sm | md | lg",
-    "CSS length sizing: width / minWidth / maxWidth / height / minHeight / maxHeight",
+    "sizing with style: width / minWidth / maxWidth / height / minHeight / maxHeight",
     "viewport flip on collision",
     "Escape key dismissal",
   ],
   features: [
-    "Hover and focus trigger with independent show/hide delay timers.",
-    "Interactive card: moving the pointer to the card cancels the hide timer.",
+    "Hover and focus trigger with independent open/close delay timers.",
+    "Interactive card: moving the pointer to the card cancels the close timer.",
     "Fixed positioning engine shared with Tooltip and Popover.",
     "Automatic viewport-collision flip to opposite placement.",
-    "String-only CSS length sizing for px, %, vw, vh, rem, and calc() values.",
+    "Any CSS length in style; maxWidth stays within the viewport.",
     "Composes with existing trigger handlers and ref without breaking them.",
     "ARIA: aria-expanded and aria-controls on the trigger.",
   ],
@@ -140,44 +120,38 @@ export const hoverCardDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useHoverCard } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const card=useHoverCard({showDelay:0,hideDelay:0});\n  return <section><button {...card.getTriggerProps()}>Custom hover card</button>{card.currentOpen?<div {...card.getContentProps()} aria-label="Custom card">Custom card content</div>:null}</section>;\n}',
+      code: 'import { useHoverCard } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const card=useHoverCard({openDelay:0,closeDelay:0});\n  return <section><button {...card.getTriggerProps()}>Custom hover card</button>{card.open?<div {...card.getContentProps()} aria-label="Custom card">Custom card content</div>:null}</section>;\n}',
     },
     ...([
       {
         title: "Basic hover card",
-        code: `<HoverCard
-  content={
-    <Stack gap="sm" style={{ minWidth: 200 }}>
-      <Label>User Profile</Label>
-      <Stack gap="xs">
-        <Badge>Premium</Badge>
-        <Badge tone="muted">Member since 2024</Badge>
-      </Stack>
+        code: `<HoverCard trigger={<Avatar fallback="UN" size="md" />}>
+  <Stack gap="sm" style={{ minWidth: 200 }}>
+    <Label>User Profile</Label>
+    <Stack gap="xs">
+      <Badge>Premium</Badge>
+      <Badge tone="muted">Member since 2024</Badge>
     </Stack>
-  }
->
-  <Avatar fallback="UN" size="md" />
+  </Stack>
 </HoverCard>`,
       },
       {
         title: "Controlled hover card",
         code: `<HoverCard
-  content={<Label>Controlled content</Label>}
   open={isOpen}
   onOpenChange={(next) => setIsOpen(next)}
+  trigger={<Button>Info</Button>}
 >
-  <Button>Info</Button>
+  <Label>Controlled content</Label>
 </HoverCard>`,
       },
       {
         title: "Sized hover card",
         code: `<HoverCard
-  width="320px"
-  minWidth="240px"
-  maxHeight="40vh"
-  content={<Label>Fixed-width preview content</Label>}
+  style={{ width: "320px", minWidth: "240px", maxHeight: "40vh" }}
+  trigger={<Button>Preview</Button>}
 >
-  <Button>Preview</Button>
+  <Label>Fixed-width preview content</Label>
 </HoverCard>`,
       },
     ] satisfies ComponentDoc["examples"]),
@@ -185,26 +159,23 @@ export const hoverCardDoc: ComponentDoc = {
   preview: (
     <div className="docs-inline-preview">
       <HoverCard
-        content={
-          <Stack gap="sm" style={{ minWidth: 200 }}>
-            <Stack direction="horizontal" inline align="center" gap="sm">
-              <Avatar fallback="JD" shape="circle" size="sm" />
-              <Label>Jane Doe</Label>
-            </Stack>
-            <Stack gap="xs">
-              <Badge size="sm">Admin</Badge>
-              <Badge size="sm" tone="muted">
-                jane@gridra.dev
-              </Badge>
-            </Stack>
-          </Stack>
-        }
-        placement="bottom"
-        showDelay={0}
-        width="320px"
-        maxHeight="40vh"
+        side="bottom"
+        openDelay={0}
+        style={{ width: "320px", maxHeight: "40vh" }}
+        trigger={<Button size="sm">Profile</Button>}
       >
-        <Button size="sm">Profile</Button>
+        <Stack gap="sm" style={{ minWidth: 200 }}>
+          <Stack direction="horizontal" inline align="center" gap="sm">
+            <Avatar fallback="JD" shape="circle" size="sm" />
+            <Label>Jane Doe</Label>
+          </Stack>
+          <Stack gap="xs">
+            <Badge size="sm">Admin</Badge>
+            <Badge size="sm" tone="muted">
+              jane@gridra.dev
+            </Badge>
+          </Stack>
+        </Stack>
       </HoverCard>
     </div>
   ),

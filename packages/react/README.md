@@ -24,8 +24,8 @@ import "@gridra-ui/theme/themes.css";
 export default function App() {
   return (
     <div className="gridra-theme-midnight">
-      <Dialog title="Settings" content="Dialog content">
-        <Button>Open settings</Button>
+      <Dialog title="Settings" trigger={<Button>Open settings</Button>}>
+        Dialog content
       </Dialog>
     </div>
   );

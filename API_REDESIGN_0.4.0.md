@@ -96,6 +96,11 @@ Layer に共通の props は次のとおり。
 | `showDelay` / `hideDelay` | `openDelay` / `closeDelay` |
 | `width` などの大きさ | `style` |
 
+公開する `Side` は、ポップアップの4方向（`top`、`right`、`bottom`、`left`）とする。
+Sidebar の `side` は `"left" | "right"` のまま変えず、専用の型も公開しない。必要なら `NonNullable<SidebarProps["side"]>` で取り出す。
+
+`style` の `maxWidth` は、画面の幅より広くならないように抑える。0.3.1 の `maxWidth` と同じ動きにするため。
+
 | 0.3.1 | 0.4.0 | 変わる props | そのまま |
 | --- | --- | --- | --- |
 | `GridraDialog` | `Dialog` | `children` → `trigger`、`content` → `children`、`closeOnBackdropPointerDown` → `closeOnOutsidePress`。`actions` を追加 | `title` `description` `open` `defaultOpen` `onOpenChange` `size` `closeLabel` `closeOnEscape` `showCloseButton` `initialFocusRef` |
@@ -261,6 +266,7 @@ hook が返すまとまりを、試験導入中の用語で Rig と呼ぶ。**Ri
 | --- | --- |
 | `useDialog` | `currentOpen` → `open`、`getDialogProps` → `getContentProps`、`dialogRef` → `contentRef` |
 | `usePopover` `useTooltip` `useHoverCard` | `currentOpen` → `open`、`anchorRef` → `triggerRef`、`resolvedPlacement` → `resolvedSide` |
+| `useFloatingPosition` | `resolvedPlacement` → `resolvedSide`。受け取る `placement` も `side` にする。`anchorRef` は、開くボタンとは限らないので変えない |
 | `useDropdownMenu` | `currentOpen` → `open`、`resolvedPlacement` → `resolvedSide`、`getMenuProps` → `getContentProps`、`menuId` → `contentId`、`safeActiveIndex` → `activeIndex` |
 | `useContextMenu` | `currentOpen` → `open`、`targetRef` → `triggerRef`、`getTargetProps` → `getTriggerProps`、`getMenuProps` → `getContentProps`、`menuId` → `contentId`、`safeActiveIndex` → `activeIndex` |
 | `useCommandPalette` | `currentOpen` → `open`、`currentQuery` → `query`、`getDialogProps` → `getContentProps`、`safeActiveIndex` → `activeIndex` |
@@ -329,7 +335,6 @@ PR はまとめて 0.4.0 として公開する。途中の状態は npm に公�
 
 | 時期 | 決めること |
 | --- | --- |
-| 3番目 | 公開する `Side` 型はポップアップの4方向とし、Sidebar の `left` / `right` とは分けるか |
 | 6番目 | Alert などは `tone` の一部だけに対応している。6種類すべてに増やすか、部品ごとに選べる範囲を決めるか |
 | 公開前 | CSS のクラス名が部品名と違うもの（`NavMenu` の `gridra-menu` など）を `MIGRATION.md` に載せる |
-| 公開前 | 廃止した props のうち、型エラーにならずに動きが変わるものを `MIGRATION.md` で注意する。JavaScript で InspectorPanel と PropertiesPanel に `onChange` を残した場合と、SnapGuides の `guides` に `active` か `visible` を残した場合（隠していた線が表示される） |
+| 公開前 | 廃止した props のうち、型エラーにならずに動きが変わるものを `MIGRATION.md` で注意する。JavaScript で InspectorPanel と PropertiesPanel に `onChange` を残した場合と、SnapGuides の `guides` に `active` か `visible` を残した場合（隠していた線が表示される）。Dialog で `children` に開くボタンを残した場合も、ボタンが本文の中に入ってしまう |

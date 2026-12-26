@@ -12,11 +12,11 @@ vi.mock("react", async (importOriginal) => {
 });
 
 function Target() {
-  const { getTargetProps } = useContextMenu({
+  const { getTriggerProps } = useContextMenu({
     items: [{ id: "a", label: "A" }],
     defaultOpen: true,
   });
-  return <button {...getTargetProps()}>Target</button>;
+  return <button {...getTriggerProps()}>Target</button>;
 }
 
 it("does not call useLayoutEffect during server rendering", () => {

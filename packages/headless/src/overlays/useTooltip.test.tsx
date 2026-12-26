@@ -14,14 +14,14 @@ afterEach(() => {
 });
 
 function Example({ disabled = false }) {
-  const t = useTooltip({ showDelay: 10, disabled });
+  const t = useTooltip({ openDelay: 10, disabled });
 
   return (
     <>
       <button {...t.getTriggerProps({ "aria-describedby": "existing" })}>
         Help
       </button>
-      {t.currentOpen ? <div {...t.getContentProps()}>Explanation</div> : null}
+      {t.open ? <div {...t.getContentProps()}>Explanation</div> : null}
     </>
   );
 }
@@ -76,12 +76,12 @@ function DefaultDelayExample() {
   return (
     <>
       <button {...t.getTriggerProps()}>Help</button>
-      {t.currentOpen ? <div {...t.getContentProps()}>Explanation</div> : null}
+      {t.open ? <div {...t.getContentProps()}>Explanation</div> : null}
     </>
   );
 }
 
-it("waits for the default show delay when showDelay is omitted", () => {
+it("waits for the default open delay when openDelay is omitted", () => {
   vi.useFakeTimers();
   render(<DefaultDelayExample />);
 

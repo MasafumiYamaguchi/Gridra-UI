@@ -10,8 +10,8 @@ afterEach(() => {
 describe("Dialog", () => {
   it("opens dialog on trigger click via portal", () => {
     render(
-      <Dialog title="Test Dialog" content="Dialog body">
-        <button type="button">Open</button>
+      <Dialog title="Test Dialog" trigger={<button type="button">Open</button>}>
+        Dialog body
       </Dialog>,
     );
     const trigger = screen.getByRole("button", { name: "Open" });
@@ -33,8 +33,11 @@ describe("Dialog", () => {
   it("carries standalone portal and theme classes into the portal backdrop", () => {
     render(
       <div className="gridra-theme-light">
-        <Dialog title="Themed Dialog" content="Dialog body">
-          <button type="button">Open</button>
+        <Dialog
+          title="Themed Dialog"
+          trigger={<button type="button">Open</button>}
+        >
+          Dialog body
         </Dialog>
       </div>,
     );
@@ -52,12 +55,7 @@ describe("Dialog", () => {
 
   it("renders title and description with correct IDs", () => {
     render(
-      <Dialog
-        content="Body"
-        description="A description"
-        open
-        title="Title"
-      />,
+      <Dialog description="A description" open title="Title">Body</Dialog>,
     );
     const dialog = screen.getByRole("dialog");
     const title = screen.getByText("Title");
@@ -69,8 +67,12 @@ describe("Dialog", () => {
 
   it("closes on Escape key", () => {
     render(
-      <Dialog content="Body" defaultOpen title="Dialog">
-        <button type="button">Trigger</button>
+      <Dialog
+        defaultOpen
+        title="Dialog"
+        trigger={<button type="button">Trigger</button>}
+      >
+        Body
       </Dialog>,
     );
 
@@ -83,8 +85,13 @@ describe("Dialog", () => {
 
   it("does not close on Escape when closeOnEscape is false", () => {
     render(
-      <Dialog closeOnEscape={false} content="Body" open title="Dialog">
-        <button type="button">Trigger</button>
+      <Dialog
+        closeOnEscape={false}
+        open
+        title="Dialog"
+        trigger={<button type="button">Trigger</button>}
+      >
+        Body
       </Dialog>,
     );
 
@@ -95,8 +102,12 @@ describe("Dialog", () => {
 
   it("closes on backdrop pointerdown", () => {
     render(
-      <Dialog content="Body" defaultOpen title="Dialog">
-        <button type="button">Trigger</button>
+      <Dialog
+        defaultOpen
+        title="Dialog"
+        trigger={<button type="button">Trigger</button>}
+      >
+        Body
       </Dialog>,
     );
     const backdrop = document.querySelector(
@@ -110,8 +121,12 @@ describe("Dialog", () => {
 
   it("does not close on pointerdown inside dialog surface", () => {
     render(
-      <Dialog content="Body" open title="Dialog">
-        <button type="button">Trigger</button>
+      <Dialog
+        open
+        title="Dialog"
+        trigger={<button type="button">Trigger</button>}
+      >
+        Body
       </Dialog>,
     );
     const dialog = screen.getByRole("dialog");
@@ -121,15 +136,15 @@ describe("Dialog", () => {
     expect(screen.getByRole("dialog")).toBeDefined();
   });
 
-  it("does not close on backdrop when closeOnBackdropPointerDown is false", () => {
+  it("does not close on backdrop when closeOnOutsidePress is false", () => {
     render(
       <Dialog
-        closeOnBackdropPointerDown={false}
-        content="Body"
+        closeOnOutsidePress={false}
         open
         title="Dialog"
+        trigger={<button type="button">Trigger</button>}
       >
-        <button type="button">Trigger</button>
+        Body
       </Dialog>,
     );
     const backdrop = document.querySelector(
@@ -145,11 +160,11 @@ describe("Dialog", () => {
     render(
       <Dialog
         closeLabel="Dismiss"
-        content="Body"
         defaultOpen
         title="Dialog"
+        trigger={<button type="button">Trigger</button>}
       >
-        <button type="button">Trigger</button>
+        Body
       </Dialog>,
     );
     const closeButton = screen.getByRole("button", { name: "Dismiss" });
@@ -163,8 +178,13 @@ describe("Dialog", () => {
 
   it("hides close button when showCloseButton is false", () => {
     render(
-      <Dialog content="Body" open showCloseButton={false} title="Dialog">
-        <button type="button">Trigger</button>
+      <Dialog
+        open
+        showCloseButton={false}
+        title="Dialog"
+        trigger={<button type="button">Trigger</button>}
+      >
+        Body
       </Dialog>,
     );
 
@@ -173,8 +193,8 @@ describe("Dialog", () => {
 
   it("sets aria-haspopup and aria-expanded on trigger", () => {
     render(
-      <Dialog content="Body" title="Dialog">
-        <button type="button">Trigger</button>
+      <Dialog title="Dialog" trigger={<button type="button">Trigger</button>}>
+        Body
       </Dialog>,
     );
     const trigger = screen.getByRole("button", { name: "Trigger" });
@@ -191,12 +211,12 @@ describe("Dialog", () => {
     const onOpenChange = vi.fn();
     render(
       <Dialog
-        content="Controlled"
         open={false}
         onOpenChange={onOpenChange}
         title="Dialog"
+        trigger={<button type="button">Trigger</button>}
       >
-        <button type="button">Trigger</button>
+        Controlled
       </Dialog>,
     );
     const trigger = screen.getByRole("button", { name: "Trigger" });
@@ -210,13 +230,18 @@ describe("Dialog", () => {
   it("composes with existing trigger onClick", () => {
     const existingClick = vi.fn();
     render(
-      <Dialog content="Body" title="Dialog">
-        <button
-          type="button"
-          onClick={existingClick as unknown as React.MouseEventHandler}
-        >
-          Trigger
-        </button>
+      <Dialog
+        title="Dialog"
+        trigger={
+          <button
+            type="button"
+            onClick={existingClick as unknown as React.MouseEventHandler}
+          >
+            Trigger
+          </button>
+        }
+      >
+        Body
       </Dialog>,
     );
     const trigger = screen.getByRole("button", { name: "Trigger" });
@@ -228,14 +253,14 @@ describe("Dialog", () => {
   });
 
   it("renders with size class", () => {
-    render(<Dialog content="Body" open size="lg" title="Dialog" />);
+    render(<Dialog open size="lg" title="Dialog">Body</Dialog>);
     const dialog = screen.getByRole("dialog");
 
     expect(dialog.className).toContain("gridra-dialog--lg");
   });
 
   it("renders without trigger element when children not provided", () => {
-    render(<Dialog content="Body" open title="No Trigger Dialog" />);
+    render(<Dialog open title="No Trigger Dialog">Body</Dialog>);
 
     expect(screen.getByRole("dialog")).toBeDefined();
     expect(screen.getByText("No Trigger Dialog")).toBeDefined();
@@ -243,10 +268,15 @@ describe("Dialog", () => {
 
   it("respects preventDefault on trigger onClick", () => {
     render(
-      <Dialog content="Body" title="Blocked">
-        <button onClick={(e) => e.preventDefault()} type="button">
-          Open
-        </button>
+      <Dialog
+        title="Blocked"
+        trigger={
+          <button onClick={(e) => e.preventDefault()} type="button">
+            Open
+          </button>
+        }
+      >
+        Body
       </Dialog>,
     );
 
@@ -258,7 +288,7 @@ describe("Dialog", () => {
   it("does not crash during server render when controlled open", () => {
     expect(() =>
       renderToString(
-        <Dialog content="Body" open title="Server Dialog" />,
+        <Dialog open title="Server Dialog">Body</Dialog>,
       ),
     ).not.toThrow();
   });

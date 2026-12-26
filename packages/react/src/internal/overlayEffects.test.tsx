@@ -37,9 +37,11 @@ describe("focus when an overlay is open from the first render", () => {
     {
       name: "DropdownMenu",
       element: (
-        <DropdownMenu defaultOpen items={items}>
-          <button>Trigger</button>
-        </DropdownMenu>
+        <DropdownMenu
+          defaultOpen
+          items={items}
+          trigger={<button>Trigger</button>}
+        />
       ),
       expected: () => screen.getByRole("menuitem", { name: "Item A" }),
     },
@@ -87,11 +89,9 @@ describe("focus when an overlay is open from the first render", () => {
 
   it("draws a nested dialog in front when both are open from the start", () => {
     render(
-      <Dialog
-        defaultOpen
-        title="Outer"
-        content={<Dialog defaultOpen title="Inner" content="Body" />}
-      />,
+      <Dialog defaultOpen title="Outer">
+        <Dialog defaultOpen title="Inner">Body</Dialog>
+      </Dialog>,
     );
     const outer = screen.getByRole("dialog", { name: "Outer" });
     const inner = screen.getByRole("dialog", { name: "Inner" });
@@ -113,8 +113,8 @@ describe("focus after a modal closes", () => {
   ])("returns to the trigger when the content uses autoFocus ($name)", ({ wrap }) => {
     render(
       wrap(
-        <Dialog title="Title" content={<input autoFocus />}>
-          <button>Open</button>
+        <Dialog title="Title" trigger={<button>Open</button>}>
+          <input autoFocus />
         </Dialog>,
       ),
     );
@@ -129,9 +129,7 @@ describe("focus after a modal closes", () => {
 
   it("returns to the trigger when nothing was focused before opening", () => {
     render(
-      <Dialog title="Title" content="Body">
-        <button>Open</button>
-      </Dialog>,
+      <Dialog title="Title" trigger={<button>Open</button>}>Body</Dialog>,
     );
     // Safariはボタンを押してもfocusを移さないため、開く前のfocusがbodyになる。
     fireEvent.click(screen.getByText("Open"));
@@ -143,9 +141,7 @@ describe("focus after a modal closes", () => {
 describe("active menu item", () => {
   it("starts from the last item when opened with ArrowUp", () => {
     render(
-      <DropdownMenu items={items}>
-        <button>Trigger</button>
-      </DropdownMenu>,
+      <DropdownMenu items={items} trigger={<button>Trigger</button>} />,
     );
     fireEvent.keyDown(screen.getByText("Trigger"), { key: "ArrowUp" });
     expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Item C" }));
@@ -153,9 +149,11 @@ describe("active menu item", () => {
 
   it("starts from the first item each time a controlled menu opens", () => {
     const view = (open: boolean) => (
-      <DropdownMenu items={items} open={open}>
-        <button>Trigger</button>
-      </DropdownMenu>
+      <DropdownMenu
+        items={items}
+        open={open}
+        trigger={<button>Trigger</button>}
+      />
     );
     const { rerender } = render(view(true));
     fireEvent.keyDown(document.activeElement!, { key: "End" });
@@ -169,9 +167,12 @@ describe("active menu item", () => {
 
   it("focuses the first item when a disabled open menu is enabled", () => {
     const view = (disabled: boolean) => (
-      <DropdownMenu disabled={disabled} items={items} open>
-        <button>Trigger</button>
-      </DropdownMenu>
+      <DropdownMenu
+        disabled={disabled}
+        items={items}
+        open
+        trigger={<button>Trigger</button>}
+      />
     );
     const { rerender } = render(view(true));
     rerender(view(false));
@@ -232,8 +233,8 @@ describe("placement on a narrow screen", () => {
       return this.tagName === "BUTTON" ? anchor : rect(0, 0, ...size);
     });
     render(
-      <Popover content="Content" defaultOpen placement={placement}>
-        <button>Trigger</button>
+      <Popover defaultOpen side={placement} trigger={<button>Trigger</button>}>
+        Content
       </Popover>,
     );
     const popover = screen.getByText("Content");

@@ -17,7 +17,7 @@ export interface UseOverlayLayerOptions {
   modal?: boolean;
   closeOnEscape: boolean;
   /** modalのbackdropのように、外側を押した時の処理を自分で持つ場合は指定しない。 */
-  closeOnOutsidePointerDown?: boolean;
+  closeOnOutsidePress?: boolean;
   contentRef: RefObject<HTMLElement | null>;
   /** 開くために操作した要素。内側のpointerdownで閉じると、開閉の操作と競合するため除外する。 */
   triggerRef?: RefObject<HTMLElement | null>;
@@ -103,7 +103,7 @@ function handleDocumentPointerDown(event: PointerEvent) {
 
   for (const layer of fromFront) {
     if (
-      layer.closeOnOutsidePointerDown &&
+      layer.closeOnOutsidePress &&
       !pressed.has(layer) &&
       !layer.triggerRef?.current?.contains(target)
     ) {

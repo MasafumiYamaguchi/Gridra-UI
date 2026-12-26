@@ -24,8 +24,8 @@ function Palette({
   return (
     <>
       <button onClick={() => p.setOpen(true)}>Open</button>
-      {p.currentOpen ? (
-        <div {...p.getDialogProps()}>
+      {p.open ? (
+        <div {...p.getContentProps()}>
           <h2 id={p.titleId}>Commands</h2>
           <input {...p.getInputProps({ "aria-label": "Search" })} />
           {p.filteredCommands.map((i) => (
@@ -73,4 +73,48 @@ it("keeps controlled search and skips disabled commands", () => {
   fireEvent.keyDown(document, { key: "Escape" });
 
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+function TriggerExample({ closeOnOutsidePress }: { closeOnOutsidePress?: boolean }) {
+  const p = useCommandPalette({ items: [], closeOnOutsidePress, id: "palette" });
+
+  return (
+    <>
+      <button {...p.getTriggerProps()}>Open</button>
+      {p.open ? (
+        <div data-testid="backdrop" {...p.getBackdropProps()}>
+          <div {...p.getContentProps()}>
+            <input {...p.getInputProps({ "aria-label": "Search" })} />
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+it("links the trigger to the content and returns focus to it", () => {
+  render(<TriggerExample />);
+  const trigger = screen.getByRole("button", { name: "Open" });
+
+  expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+  fireEvent.click(trigger);
+
+  expect(trigger.getAttribute("aria-controls")).toBe("palette");
+  expect(screen.getByRole("dialog").id).toBe("palette");
+
+  fireEvent.pointerDown(screen.getByTestId("backdrop"));
+
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(trigger);
+});
+
+it("ignores backdrop presses when closeOnOutsidePress is false", () => {
+  render(<TriggerExample closeOnOutsidePress={false} />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Open" }));
+  fireEvent.pointerDown(screen.getByTestId("backdrop"));
+
+  expect(screen.getByRole("dialog")).toBeTruthy();
 });

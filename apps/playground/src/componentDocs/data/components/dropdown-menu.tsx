@@ -13,10 +13,11 @@ export const dropdownMenuDoc: ComponentDoc = {
   importExample: 'import { DropdownMenu } from "@gridra-ui/react";',
   props: [
     {
-      name: "children",
+      name: "trigger",
       type: "ReactElement",
       required: true,
-      description: "A single trigger element that toggles the menu on click.",
+      description:
+        "A single trigger element that toggles the menu on click.",
     },
     {
       name: "items",
@@ -31,10 +32,11 @@ export const dropdownMenuDoc: ComponentDoc = {
       description: "Called with the item id when a command is activated.",
     },
     {
-      name: "placement",
+      name: "side",
       type: '"top" | "right" | "bottom" | "left"',
       default: '"bottom"',
-      description: "Preferred placement.",
+      description:
+        "Preferred side of the trigger.",
     },
     {
       name: "size",
@@ -43,14 +45,10 @@ export const dropdownMenuDoc: ComponentDoc = {
       description: "Size token for item padding and font.",
     },
     {
-      name: "minWidth",
-      type: "number | string",
-      description: "Minimum width override.",
-    },
-    {
-      name: "maxWidth",
-      type: "number | string",
-      description: "Maximum width override.",
+      name: "style",
+      type: "CSSProperties",
+      description:
+        "Inline style of the menu. Set sizes here, for example { maxWidth: 320 }; maxWidth never exceeds the viewport width.",
     },
     { name: "open", type: "boolean", description: "Controlled open state." },
     {
@@ -77,22 +75,24 @@ export const dropdownMenuDoc: ComponentDoc = {
       description: "Whether Escape closes the menu.",
     },
     {
-      name: "closeOnOutsidePointerDown",
+      name: "closeOnOutsidePress",
       type: "boolean",
       default: "true",
-      description: "Whether outside clicks close.",
+      description:
+        "Whether pressing outside closes the menu.",
     },
     {
-      name: "closeOnAction",
+      name: "closeOnSelect",
       type: "boolean",
       default: "true",
-      description: "Whether activating an item closes the menu.",
+      description:
+        "Whether activating an item closes the menu.",
     },
   ],
   options: [
     "items: command items with id, label, disabled?, destructive?",
     "separators: { type: 'separator' }",
-    "placements: top | right | bottom | left",
+    "sides: top | right | bottom | left",
     "sizes: sm | md | lg",
     "keyboard: ArrowDown/Up, Home/End, Enter/Space, Escape",
     "trigger keyboard: ArrowDown/Enter/Space to open",
@@ -117,7 +117,7 @@ export const dropdownMenuDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useDropdownMenu } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const menu=useDropdownMenu({items:[{id:"a",label:"Action"}]});\n  return <section><button {...menu.getTriggerProps()}>Open custom menu</button>{menu.currentOpen?<div {...menu.getMenuProps()}><button {...menu.getItemProps("a")}>Action</button></div>:null}</section>;\n}',
+      code: 'import { useDropdownMenu } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const menu=useDropdownMenu({items:[{id:"a",label:"Action"}]});\n  return <section><button {...menu.getTriggerProps()}>Open custom menu</button>{menu.open?<div {...menu.getContentProps()}><button {...menu.getItemProps("a")}>Action</button></div>:null}</section>;\n}',
     },
     ...([
       {
@@ -130,9 +130,8 @@ export const dropdownMenuDoc: ComponentDoc = {
     { id: "delete", label: "Delete", destructive: true },
   ]}
   onAction={(id) => console.log(id)}
->
-  <Button>Actions</Button>
-</DropdownMenu>`,
+  trigger={<Button>Actions</Button>}
+/>`,
       },
       {
         title: "With disabled item",
@@ -143,9 +142,8 @@ export const dropdownMenuDoc: ComponentDoc = {
     { type: "separator" as const },
     { id: "close", label: "Close" },
   ]}
->
-  <Button>File</Button>
-</DropdownMenu>`,
+  trigger={<Button>File</Button>}
+/>`,
       },
     ] satisfies ComponentDoc["examples"]),
   ],
@@ -158,11 +156,10 @@ export const dropdownMenuDoc: ComponentDoc = {
           { type: "separator" as const },
           { id: "delete", label: "Delete", destructive: true },
         ]}
-        placement="bottom"
+        side="bottom"
         defaultOpen
-      >
-        <Button>Actions</Button>
-      </DropdownMenu>
+        trigger={<Button>Actions</Button>}
+      />
       <DropdownMenu
         items={[
           { id: "copy", label: "Copy" },
@@ -170,11 +167,10 @@ export const dropdownMenuDoc: ComponentDoc = {
           { type: "separator" as const },
           { id: "undo", label: "Undo", disabled: true },
         ]}
-        placement="right"
+        side="right"
         size="sm"
-      >
-        <Button variant="ghost">Edit</Button>
-      </DropdownMenu>
+        trigger={<Button variant="ghost">Edit</Button>}
+      />
     </div>
   ),
   accessibility:

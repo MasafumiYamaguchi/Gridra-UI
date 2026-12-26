@@ -29,7 +29,7 @@ export interface UseMenuNavigationOptions {
   /** trueの間はitemを実行しない。 */
   disabled?: boolean;
   onAction?: (id: string) => void;
-  closeOnAction?: boolean;
+  closeOnSelect?: boolean;
   /**
    * item実行後とTabでmenuを閉じる時に呼ぶ。
    * 閉じた後のfocus復帰先はtrigger（ボタンや右クリック対象）ごとに違うため、呼び出し側が決める。
@@ -61,7 +61,7 @@ export function useMenuNavigation({
   open,
   disabled = false,
   onAction,
-  closeOnAction = true,
+  closeOnSelect = true,
   close,
 }: UseMenuNavigationOptions): UseMenuNavigationResult {
   const itemRefs = useRef<Map<string, HTMLElement>>(new Map());
@@ -113,7 +113,7 @@ export function useMenuNavigation({
     }
 
     onAction?.(id);
-    if (closeOnAction) {
+    if (closeOnSelect) {
       close();
     }
   };

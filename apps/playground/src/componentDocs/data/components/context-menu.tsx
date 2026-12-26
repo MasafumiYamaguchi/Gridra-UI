@@ -38,14 +38,10 @@ export const contextMenuDoc: ComponentDoc = {
       description: "Size token for item padding and font.",
     },
     {
-      name: "minWidth",
-      type: "number | string",
-      description: "Minimum width override.",
-    },
-    {
-      name: "maxWidth",
-      type: "number | string",
-      description: "Maximum width override.",
+      name: "style",
+      type: "CSSProperties",
+      description:
+        "Inline style of the menu. Set sizes here, for example { maxWidth: 320 }; maxWidth never exceeds the viewport width.",
     },
     { name: "open", type: "boolean", description: "Controlled open state." },
     {
@@ -72,16 +68,18 @@ export const contextMenuDoc: ComponentDoc = {
       description: "Whether Escape closes the menu.",
     },
     {
-      name: "closeOnOutsidePointerDown",
+      name: "closeOnOutsidePress",
       type: "boolean",
       default: "true",
-      description: "Whether outside clicks close.",
+      description:
+        "Whether pressing outside closes the menu.",
     },
     {
-      name: "closeOnAction",
+      name: "closeOnSelect",
       type: "boolean",
       default: "true",
-      description: "Whether activating an item closes the menu.",
+      description:
+        "Whether activating an item closes the menu.",
     },
   ],
   options: [
@@ -110,7 +108,7 @@ export const contextMenuDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useContextMenu } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const menu=useContextMenu({items:[{id:"a",label:"Action"}]});\n  return <section><button {...menu.getTargetProps()}>Custom context target</button>{menu.currentOpen?<div {...menu.getMenuProps()}><button {...menu.getItemProps("a")}>Action</button></div>:null}</section>;\n}',
+      code: 'import { useContextMenu } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const menu=useContextMenu({items:[{id:"a",label:"Action"}]});\n  return <section><button {...menu.getTriggerProps()}>Custom context target</button>{menu.open?<div {...menu.getContentProps()}><button {...menu.getItemProps("a")}>Action</button></div>:null}</section>;\n}',
     },
     ...([
       {

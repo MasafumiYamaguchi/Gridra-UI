@@ -1,23 +1,7 @@
 import type { ReactElement } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HoverCard, type HoverCardProps } from "./HoverCard";
-
-const typeCheckChild = <button type="button">Anchor</button>;
-const validSizingProps: HoverCardProps = {
-  children: typeCheckChild,
-  content: "Valid",
-  width: "320px",
-  maxWidth: "80vw",
-};
-// @ts-expect-error width must be a CSS length string, including px values.
-const invalidWidthProps: HoverCardProps = { ...validSizingProps, width: 320 };
-// @ts-expect-error maxWidth must be a CSS length string, including px values.
-const invalidMaxWidthProps: HoverCardProps = { ...validSizingProps, maxWidth: 400 };
-
-void invalidMaxWidthProps;
-void invalidWidthProps;
-void validSizingProps;
+import { HoverCard } from "./HoverCard";
 
 afterEach(() => {
   cleanup();
@@ -28,8 +12,8 @@ describe("HoverCard", () => {
   it("renders with default placement and size after hover delay", () => {
     vi.useFakeTimers();
     render(
-      <HoverCard content="Card content">
-        <button type="button">Anchor</button>
+      <HoverCard trigger={<button type="button">Anchor</button>}>
+        Card content
       </HoverCard>,
     );
     const anchor = screen.getByRole("button", { name: "Anchor" }) as HTMLElement;
@@ -51,8 +35,8 @@ describe("HoverCard", () => {
   it("stays open while hovering the card", () => {
     vi.useFakeTimers();
     render(
-      <HoverCard content="Interactive card">
-        <button type="button">Anchor</button>
+      <HoverCard trigger={<button type="button">Anchor</button>}>
+        Interactive card
       </HoverCard>,
     );
     const anchor = screen.getByRole("button", { name: "Anchor" }) as HTMLElement;
@@ -72,11 +56,14 @@ describe("HoverCard", () => {
     expect(screen.getByText("Interactive card")).toBeDefined();
   });
 
-  it("closes after hideDelay when leaving card", () => {
+  it("closes after closeDelay when leaving card", () => {
     vi.useFakeTimers();
     render(
-      <HoverCard content="Will close" hideDelay={300}>
-        <button type="button">Anchor</button>
+      <HoverCard
+        closeDelay={300}
+        trigger={<button type="button">Anchor</button>}
+      >
+        Will close
       </HoverCard>,
     );
     const anchor = screen.getByRole("button", { name: "Anchor" }) as HTMLElement;
@@ -103,8 +90,12 @@ describe("HoverCard", () => {
   it("opens on focus and closes on blur", () => {
     vi.useFakeTimers();
     render(
-      <HoverCard content="Focus card" showDelay={0} hideDelay={0}>
-        <button type="button">Anchor</button>
+      <HoverCard
+        openDelay={0}
+        closeDelay={0}
+        trigger={<button type="button">Anchor</button>}
+      >
+        Focus card
       </HoverCard>,
     );
     const anchor = screen.getByRole("button", { name: "Anchor" }) as HTMLElement;
@@ -125,8 +116,8 @@ describe("HoverCard", () => {
   it("closes on Escape", () => {
     vi.useFakeTimers();
     render(
-      <HoverCard content="Escapable" showDelay={0}>
-        <button type="button">Anchor</button>
+      <HoverCard openDelay={0} trigger={<button type="button">Anchor</button>}>
+        Escapable
       </HoverCard>,
     );
     const anchor = screen.getByRole("button", { name: "Anchor" }) as HTMLElement;
@@ -147,8 +138,12 @@ describe("HoverCard", () => {
     vi.useFakeTimers();
     const onOpenChange = vi.fn();
     render(
-      <HoverCard content="Controlled" open={false} onOpenChange={onOpenChange}>
-        <button type="button">Anchor</button>
+      <HoverCard
+        open={false}
+        onOpenChange={onOpenChange}
+        trigger={<button type="button">Anchor</button>}
+      >
+        Controlled
       </HoverCard>,
     );
     const anchor = screen.getByRole("button", { name: "Anchor" });
@@ -162,8 +157,8 @@ describe("HoverCard", () => {
   it("does not open when disabled", () => {
     vi.useFakeTimers();
     render(
-      <HoverCard content="Disabled" disabled>
-        <button type="button">Anchor</button>
+      <HoverCard disabled trigger={<button type="button">Anchor</button>}>
+        Disabled
       </HoverCard>,
     );
     const anchor = screen.getByRole("button", { name: "Anchor" });
@@ -176,8 +171,8 @@ describe("HoverCard", () => {
   it("sets aria-expanded and aria-controls", () => {
     vi.useFakeTimers();
     render(
-      <HoverCard content="Accessible">
-        <button type="button">Anchor</button>
+      <HoverCard trigger={<button type="button">Anchor</button>}>
+        Accessible
       </HoverCard>,
     );
     const anchor = screen.getByRole("button", { name: "Anchor" }) as HTMLElement;
@@ -202,11 +197,11 @@ describe("HoverCard", () => {
     vi.useFakeTimers();
     render(
       <HoverCard
-        content={<button type="button">Inside action</button>}
-        showDelay={0}
-        hideDelay={0}
+        openDelay={0}
+        closeDelay={0}
+        trigger={<button type="button">Anchor</button>}
       >
-        <button type="button">Anchor</button>
+        <button type="button">Inside action</button>
       </HoverCard>,
     );
     const anchor = screen.getByRole("button", { name: "Anchor" }) as HTMLElement;
@@ -232,14 +227,20 @@ describe("HoverCard", () => {
     const onMouseEnter = vi.fn();
     const onMouseLeave = vi.fn();
     render(
-      <HoverCard content="Composed" showDelay={0} hideDelay={0}>
-        <button
-          type="button"
-          onMouseEnter={onMouseEnter as unknown as React.MouseEventHandler}
-          onMouseLeave={onMouseLeave as unknown as React.MouseEventHandler}
-        >
-          Anchor
-        </button>
+      <HoverCard
+        openDelay={0}
+        closeDelay={0}
+        trigger={
+          <button
+            type="button"
+            onMouseEnter={onMouseEnter as unknown as React.MouseEventHandler}
+            onMouseLeave={onMouseLeave as unknown as React.MouseEventHandler}
+          >
+            Anchor
+          </button>
+        }
+      >
+        Composed
       </HoverCard>,
     );
 
@@ -260,15 +261,15 @@ describe("HoverCard", () => {
 
     render(
       <HoverCard
-        content="Composed card"
-        hideDelay={0}
+        closeDelay={0}
         onBlur={onBlur}
         onFocus={onFocus}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
-        showDelay={0}
+        openDelay={0}
+        trigger={<button type="button">Anchor</button>}
       >
-        <button type="button">Anchor</button>
+        Composed card
       </HoverCard>,
     );
     const anchor = screen.getByRole("button", { name: "Anchor" }) as HTMLElement;
@@ -295,8 +296,12 @@ describe("HoverCard", () => {
   it("applies size class and string maxWidth", () => {
     vi.useFakeTimers();
     render(
-      <HoverCard content="Sized" size="lg" maxWidth="400px">
-        <button type="button">Anchor</button>
+      <HoverCard
+        size="lg"
+        style={{ maxWidth: "400px" }}
+        trigger={<button type="button">Anchor</button>}
+      >
+        Sized
       </HoverCard>,
     );
     const anchor = screen.getByRole("button", { name: "Anchor" }) as HTMLElement;
@@ -312,19 +317,21 @@ describe("HoverCard", () => {
     expect(card.style.getPropertyValue("--gridra-hover-card-max-width")).toBe("400px");
   });
 
-  it("applies CSS length sizing variables", () => {
+  it("passes sizes inline and maxWidth through the CSS variable", () => {
     vi.useFakeTimers();
     render(
       <HoverCard
-        content="Custom size"
-        height="40vh"
-        maxHeight="calc(100vh - 48px)"
-        maxWidth="80vw"
-        minHeight="120px"
-        minWidth="50%"
-        width="320px"
+        style={{
+          height: "40vh",
+          maxHeight: "calc(100vh - 48px)",
+          maxWidth: "80vw",
+          minHeight: "120px",
+          minWidth: "50%",
+          width: 320,
+        }}
+        trigger={<button type="button">Anchor</button>}
       >
-        <button type="button">Anchor</button>
+        Custom size
       </HoverCard>,
     );
     const anchor = screen.getByRole("button", { name: "Anchor" }) as HTMLElement;
@@ -336,19 +343,20 @@ describe("HoverCard", () => {
     fireEvent.mouseEnter(anchor);
     act(() => vi.advanceTimersByTime(120));
     const card = screen.getByText("Custom size");
-    expect(card.style.getPropertyValue("--gridra-hover-card-width")).toBe("320px");
-    expect(card.style.getPropertyValue("--gridra-hover-card-min-width")).toBe("50%");
     expect(card.style.getPropertyValue("--gridra-hover-card-max-width")).toBe("80vw");
-    expect(card.style.getPropertyValue("--gridra-hover-card-height")).toBe("40vh");
-    expect(card.style.getPropertyValue("--gridra-hover-card-min-height")).toBe("120px");
-    expect(card.style.getPropertyValue("--gridra-hover-card-max-height")).toBe("calc(100vh - 48px)");
+    expect(card.style.maxWidth).toBe("");
+    expect(card.style.width).toBe("320px");
+    expect(card.style.minWidth).toBe("50%");
+    expect(card.style.height).toBe("40vh");
+    expect(card.style.minHeight).toBe("120px");
+    expect(card.style.maxHeight).toBe("calc(100vh - 48px)");
   });
 
   it("flips placement when out of viewport", () => {
     vi.useFakeTimers();
     render(
-      <HoverCard content="Flipped" placement="top">
-        <button type="button">Anchor</button>
+      <HoverCard side="top" trigger={<button type="button">Anchor</button>}>
+        Flipped
       </HoverCard>,
     );
     const anchor = screen.getByRole("button", { name: "Anchor" }) as HTMLElement;
@@ -370,16 +378,18 @@ describe("HoverCard", () => {
     expect(card.className).toContain("gridra-hover-card--bottom");
   });
 
-  it("warns and renders nothing when children is not a valid element", () => {
+  it("warns and renders nothing when trigger is not a valid element", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { container } = render(
-      <HoverCard content="Card content">
-        {"text" as unknown as ReactElement<Record<string, unknown>>}
+      <HoverCard
+        trigger={"text" as unknown as ReactElement<Record<string, unknown>>}
+      >
+        Card content
       </HoverCard>,
     );
 
     expect(container.innerHTML).toBe("");
-    expect(warn).toHaveBeenCalledWith("HoverCard: children must be a valid React element.");
+    expect(warn).toHaveBeenCalledWith("HoverCard: trigger must be a valid React element.");
     warn.mockRestore();
   });
 });

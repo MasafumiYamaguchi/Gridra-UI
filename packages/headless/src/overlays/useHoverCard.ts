@@ -7,14 +7,15 @@ import {
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
 } from "react";
+import type { Side } from "@gridra-ui/core";
 import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
+import { useCloseFromContent } from "../internal/useCloseFromContent.js";
 import { useOverlayLayer } from "../internal/useOverlayLayer.js";
 import { useFloatingPosition } from "../internal/useFloatingPosition.js";
 import { usePortalMounted } from "../internal/usePortalMounted.js";
 import { useTimer } from "../internal/useTimer.js";
-import type { Placement } from "../internal/floating.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export interface UseHoverCardOptions {
@@ -22,12 +23,12 @@ export interface UseHoverCardOptions {
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
   /** hover/focusしてからカードを表示するまでの待ち時間(ミリ秒)。既定値は120。 */
-  showDelay?: number;
+  openDelay?: number;
   /** leave/blurしてからカードを閉じるまでの待ち時間(ミリ秒)。既定値は120。 */
-  hideDelay?: number;
+  closeDelay?: number;
   disabled?: boolean;
   closeOnEscape?: boolean;
-  placement?: Placement;
+  side?: Side;
   /** アンカー要素とカードの間隔(px)。既定値は0。 */
   offset?: number;
 }
@@ -37,11 +38,11 @@ export function useHoverCard({
   open,
   defaultOpen = false,
   onOpenChange,
-  showDelay = 120,
-  hideDelay = 120,
+  openDelay = 120,
+  closeDelay = 120,
   disabled = false,
   closeOnEscape = true,
-  placement = "bottom",
+  side = "bottom",
   offset = 0,
 }: UseHoverCardOptions = {}) {
   const anchorRef = useRef<HTMLElement | null>(null);
@@ -63,13 +64,15 @@ export function useHoverCard({
     hideTimer.clear();
   };
 
+  const visible = currentOpen && !disabled && portalMounted;
+
   // アンカーとカードの位置・サイズから表示座標を計算する。
-  const { coords, resolvedPlacement } = useFloatingPosition({
+  const { coords, resolvedSide } = useFloatingPosition({
     anchorRef,
     floatingRef: cardRef,
     offset,
-    open: currentOpen && !disabled && portalMounted,
-    placement,
+    open: visible,
+    side,
   });
 
   // 表示開始はhover/focus共通の入口にし、delay中に状態がぶつからないようtimerを一本化する。
@@ -79,20 +82,29 @@ export function useHoverCard({
     }
 
     clearTimers();
-    showTimer.start(() => setCurrentOpen(true), showDelay);
+    showTimer.start(() => setCurrentOpen(true), openDelay);
   };
 
-  // 非表示もmouse/focusの両方から呼ばれるため、即閉じせずhideDelayで操作の揺れを吸収する。
+  // 非表示もmouse/focusの両方から呼ばれるため、即閉じせずcloseDelayで操作の揺れを吸収する。
   const startHide = () => {
     clearTimers();
-    hideTimer.start(() => setCurrentOpen(false), hideDelay);
+    hideTimer.start(() => setCurrentOpen(false), closeDelay);
   };
 
   // Escapeなど明示的な閉じ操作ではdelayを待たず、残っているtimerも同時に破棄する。
-  const close = () => {
+  const dismiss = () => {
     clearTimers();
     setCurrentOpen(false);
   };
+
+  const close = useCloseFromContent({
+    open: currentOpen,
+    visible,
+    triggerRef: anchorRef,
+    dismiss,
+    // triggerのfocusで開き直しが予約されるため取り消す。
+    onFocusReturn: clearTimers,
+  });
 
   // カード内へ入った時はhideだけを止め、すでに予約されたshowはclearTimers側で管理する。
   const cancelHide = hideTimer.clear;
@@ -103,7 +115,7 @@ export function useHoverCard({
     closeOnEscape,
     contentRef: cardRef,
     triggerRef: anchorRef,
-    close,
+    close: dismiss,
   });
 
   // focus がアンカーとカードの間を移動しただけの場合は HoverCard を閉じない。
@@ -191,10 +203,10 @@ export function useHoverCard({
   });
 
   return {
-    currentOpen,
+    open: currentOpen,
     portalMounted,
-    anchorRef,
-    resolvedPlacement,
+    triggerRef: anchorRef,
+    resolvedSide,
     getTriggerProps,
     getContentProps,
     close,

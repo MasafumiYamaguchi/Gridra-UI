@@ -23,14 +23,14 @@ function Menu({
   return (
     <>
       <button
-        {...m.getTargetProps({
+        {...m.getTriggerProps({
           onContextMenu: cancel ? (e) => e.preventDefault() : undefined,
         })}
       >
         Target
       </button>
-      {m.currentOpen ? (
-        <div {...m.getMenuProps()}>
+      {m.open ? (
+        <div {...m.getContentProps()}>
           {["a", "off", "b"].map((id) => (
             <button key={id} {...m.getItemProps(id)}>
               {id}

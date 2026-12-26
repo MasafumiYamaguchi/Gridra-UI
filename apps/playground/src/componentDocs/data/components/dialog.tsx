@@ -20,9 +20,10 @@ export const dialogDoc: ComponentDoc = {
   importExample: 'import { Dialog } from "@gridra-ui/react";',
   props: [
     {
-      name: "children",
+      name: "trigger",
       type: "ReactElement",
-      description: "Optional trigger element that opens the dialog on click.",
+      description:
+        "Optional trigger element that opens the dialog on click.",
     },
     {
       name: "title",
@@ -37,10 +38,17 @@ export const dialogDoc: ComponentDoc = {
       description: "Optional descriptive text wired to aria-describedby.",
     },
     {
-      name: "content",
-      type: "ReactNode",
+      name: "children",
+      type: "ReactNode | (({ close }) => ReactNode)",
       required: true,
-      description: "Dialog body content.",
+      description:
+        "Dialog body content. Pass a function to receive close and dismiss the dialog from inside.",
+    },
+    {
+      name: "actions",
+      type: "ReactNode | (({ close }) => ReactNode)",
+      description:
+        "Buttons shown in a footer below the body. Also accepts a function that receives close.",
     },
     { name: "open", type: "boolean", description: "Controlled open state." },
     {
@@ -73,10 +81,11 @@ export const dialogDoc: ComponentDoc = {
       description: "Whether Escape closes the dialog while it is the front overlay. When false, overlays behind it also stay open.",
     },
     {
-      name: "closeOnBackdropPointerDown",
+      name: "closeOnOutsidePress",
       type: "boolean",
       default: "true",
-      description: "Whether clicking the backdrop closes the dialog.",
+      description:
+        "Whether pressing the backdrop closes the dialog.",
     },
     {
       name: "showCloseButton",
@@ -99,6 +108,8 @@ export const dialogDoc: ComponentDoc = {
     "focus trap with Tab/Shift+Tab wrapping",
     "focus restore to trigger on close",
     "close button with configurable label",
+    "footer actions",
+    "close from inside with ({ close })",
   ],
   features: [
     "Portal-based rendering via createPortal — first component to use portals.",
@@ -120,7 +131,7 @@ export const dialogDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useDialog } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const dialog=useDialog();\n  return <section><button {...dialog.getTriggerProps()}>Open custom dialog</button>{dialog.currentOpen?<div {...dialog.getBackdropProps()}><div {...dialog.getDialogProps()}><h2 id={dialog.titleId}>Custom dialog</h2><button {...dialog.getCloseProps()}>Close custom dialog</button></div></div>:null}</section>;\n}',
+      code: 'import { useDialog } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const dialog=useDialog();\n  return <section><button {...dialog.getTriggerProps()}>Open custom dialog</button>{dialog.open?<div {...dialog.getBackdropProps()}><div {...dialog.getContentProps()}><h2 id={dialog.titleId}>Custom dialog</h2><button {...dialog.getCloseProps()}>Close custom dialog</button></div></div>:null}</section>;\n}',
     },
     ...([
       {
@@ -128,14 +139,12 @@ export const dialogDoc: ComponentDoc = {
         code: `<Dialog
   title="Confirm"
   description="Are you sure you want to proceed?"
-  content={
-    <Stack gap="sm">
-      <Button variant="primary">Proceed</Button>
-      <Button variant="ghost">Cancel</Button>
-    </Stack>
-  }
+  trigger={<Button>Open Dialog</Button>}
 >
-  <Button>Open Dialog</Button>
+  <Stack gap="sm">
+    <Button variant="primary">Proceed</Button>
+    <Button variant="ghost">Cancel</Button>
+  </Stack>
 </Dialog>`,
       },
       {
@@ -143,22 +152,33 @@ export const dialogDoc: ComponentDoc = {
         code: `const [open, setOpen] = useState(false);
 
 <Dialog
-  content={<Label>Settings content</Label>}
   onOpenChange={(next) => setOpen(next)}
   open={open}
   title="Settings"
+  trigger={<Button>Configure</Button>}
 >
-  <Button>Configure</Button>
+  <Label>Settings content</Label>
 </Dialog>`,
       },
       {
         title: "Fullscreen dialog",
+        code: `<Dialog size="fullscreen" title="Editor" trigger={<Button>Expand</Button>}>
+  <Box padding="md" surface="input">Full-width content</Box>
+</Dialog>`,
+      },
+      {
+        title: "Dialog with actions",
         code: `<Dialog
-  content={<Box padding="md" surface="input">Full-width content</Box>}
-  size="fullscreen"
-  title="Editor"
+  trigger={<Button>Delete project</Button>}
+  title="Delete project?"
+  actions={({ close }) => (
+    <>
+      <Button variant="ghost" onClick={close}>Keep project</Button>
+      <Button variant="primary" onClick={close}>Delete</Button>
+    </>
+  )}
 >
-  <Button>Expand</Button>
+  <Label>This cannot be undone.</Label>
 </Dialog>`,
       },
     ] satisfies ComponentDoc["examples"]),
@@ -166,23 +186,21 @@ export const dialogDoc: ComponentDoc = {
   preview: (
     <div className="docs-inline-preview">
       <Dialog
-        content={
-          <Stack gap="sm">
-            <Label>
-              Dialog body content with settings and controls.
-            </Label>
-            <Stack gap="xs">
-              <Checkbox defaultChecked label="Enable feature" />
-              <Checkbox label="Send notifications" />
-            </Stack>
-          </Stack>
-        }
         defaultOpen
         description="Configure your preferences below."
         size="sm"
         title="Preferences"
+        trigger={<Button>Open Preferences</Button>}
       >
-        <Button>Open Preferences</Button>
+        <Stack gap="sm">
+          <Label>
+            Dialog body content with settings and controls.
+          </Label>
+          <Stack gap="xs">
+            <Checkbox defaultChecked label="Enable feature" />
+            <Checkbox label="Send notifications" />
+          </Stack>
+        </Stack>
       </Dialog>
     </div>
   ),

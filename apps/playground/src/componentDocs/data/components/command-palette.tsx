@@ -20,6 +20,12 @@ export const commandPaletteDoc: ComponentDoc = {
         "Array of command items (id, label, description?, group?, keywords?, disabled?, destructive?) and optional separator items.",
     },
     {
+      name: "trigger",
+      type: "ReactElement",
+      description:
+        "Optional element that opens the palette. The palette inherits its theme and returns focus to it.",
+    },
+    {
       name: "onAction",
       type: "(id: string) => void",
       description: "Called with the item id when a command is activated.",
@@ -49,10 +55,11 @@ export const commandPaletteDoc: ComponentDoc = {
       description: "Heading rendered in the palette header.",
     },
     {
-      name: "emptyLabel",
+      name: "empty",
       type: "ReactNode",
       default: '"No commands found."',
-      description: "Shown when no commands match the query.",
+      description:
+        "Shown when no commands match the query.",
     },
     {
       name: "size",
@@ -73,16 +80,24 @@ export const commandPaletteDoc: ComponentDoc = {
       description: "Callback when query should change.",
     },
     {
-      name: "closeOnAction",
+      name: "closeOnSelect",
       type: "boolean",
       default: "true",
-      description: "Whether activating a command closes the palette.",
+      description:
+        "Whether activating a command closes the palette.",
     },
     {
       name: "closeOnEscape",
       type: "boolean",
       default: "true",
       description: "Whether Escape closes the palette.",
+    },
+    {
+      name: "closeOnOutsidePress",
+      type: "boolean",
+      default: "true",
+      description:
+        "Whether pressing the backdrop closes the palette.",
     },
     {
       name: "showCloseButton",
@@ -121,7 +136,7 @@ export const commandPaletteDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useCommandPalette } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const palette=useCommandPalette({items:[{id:"one",label:"First command"},{id:"two",label:"Second command"}]});\n  return <section><button onClick={()=>palette.setOpen(true)}>Open custom palette</button>{palette.currentOpen?<div {...palette.getDialogProps()}><h2 id={palette.titleId}>Custom commands</h2><input {...palette.getInputProps({"aria-label":"Search commands"})}/>{palette.filteredCommands.map(item=><button key={item.id} {...palette.getItemProps(item.id)}>{item.label}</button>)}</div>:null}</section>;\n}',
+      code: 'import { useCommandPalette } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const palette=useCommandPalette({items:[{id:"one",label:"First command"},{id:"two",label:"Second command"}]});\n  return <section><button onClick={()=>palette.setOpen(true)}>Open custom palette</button>{palette.open?<div {...palette.getContentProps()}><h2 id={palette.titleId}>Custom commands</h2><input {...palette.getInputProps({"aria-label":"Search commands"})}/>{palette.filteredCommands.map(item=><button key={item.id} {...palette.getItemProps(item.id)}>{item.label}</button>)}</div>:null}</section>;\n}',
     },
     ...([
       {
@@ -153,6 +168,17 @@ export const commandPaletteDoc: ComponentDoc = {
     onAction={(id) => { handle(id); setOpen(false); }}
   />
 </>`,
+      },
+      {
+        title: "With trigger",
+        code: `<CommandPalette
+  trigger={<Button>Open commands</Button>}
+  items={[
+    { id: "new", label: "New File" },
+    { id: "save", label: "Save" },
+  ]}
+  onAction={(id) => console.log(id)}
+/>`,
       },
     ] satisfies ComponentDoc["examples"]),
   ],

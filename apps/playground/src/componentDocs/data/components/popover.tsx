@@ -20,23 +20,25 @@ export const popoverDoc: ComponentDoc = {
   importExample: 'import { Popover } from "@gridra-ui/react";',
   props: [
     {
-      name: "children",
+      name: "trigger",
       type: "ReactElement",
       required: true,
       description:
         "A single trigger element that toggles the popover on click.",
     },
     {
-      name: "content",
-      type: "ReactNode",
+      name: "children",
+      type: "ReactNode | (({ close }) => ReactNode)",
       required: true,
-      description: "Content rendered inside the popover.",
+      description:
+        "Content rendered inside the popover. Pass a function to receive close; focus returns to the trigger.",
     },
     {
-      name: "placement",
+      name: "side",
       type: '"top" | "right" | "bottom" | "left"',
       default: '"bottom"',
-      description: "Preferred placement relative to the trigger.",
+      description:
+        "Preferred side of the trigger.",
     },
     {
       name: "size",
@@ -45,9 +47,10 @@ export const popoverDoc: ComponentDoc = {
       description: "Size token controlling padding and font size.",
     },
     {
-      name: "maxWidth",
-      type: "number | string",
-      description: "Maximum width override for the popover.",
+      name: "style",
+      type: "CSSProperties",
+      description:
+        "Inline style of the popover. Set sizes here, for example { maxWidth: 320 }; maxWidth never exceeds the viewport width.",
     },
     { name: "open", type: "boolean", description: "Controlled open state." },
     {
@@ -75,15 +78,15 @@ export const popoverDoc: ComponentDoc = {
       description: "Whether Escape closes the popover while it is the front overlay. When false, Escape passes to the overlay behind it.",
     },
     {
-      name: "closeOnOutsidePointerDown",
+      name: "closeOnOutsidePress",
       type: "boolean",
       default: "true",
       description:
-        "Whether clicking outside the trigger and popover closes it.",
+        "Whether pressing outside the trigger and popover closes it.",
     },
   ],
   options: [
-    "placements: top | right | bottom | left",
+    "sides: top | right | bottom | left",
     "sizes: sm | md | lg",
     "controlled or uncontrolled open state",
     "viewport flip on collision",
@@ -109,23 +112,19 @@ export const popoverDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { usePopover } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const popover=usePopover();\n  return <section><button {...popover.getTriggerProps()}>Open custom popover</button>{popover.currentOpen?<div {...popover.getContentProps()}>Custom popover content</div>:null}</section>;\n}',
+      code: 'import { usePopover } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const popover=usePopover();\n  return <section><button {...popover.getTriggerProps()}>Open custom popover</button>{popover.open?<div {...popover.getContentProps()}>Custom popover content</div>:null}</section>;\n}',
     },
     ...([
       {
         title: "Basic popover",
-        code: `<Popover
-  content={
-    <Stack gap="sm" style={{ minWidth: 160 }}>
-      <Label>Options</Label>
-      <Stack gap="xs">
-        <Checkbox label="Snap to grid" defaultChecked />
-        <Checkbox label="Show labels" />
-      </Stack>
+        code: `<Popover trigger={<Button>Settings</Button>}>
+  <Stack gap="sm" style={{ minWidth: 160 }}>
+    <Label>Options</Label>
+    <Stack gap="xs">
+      <Checkbox label="Snap to grid" defaultChecked />
+      <Checkbox label="Show labels" />
     </Stack>
-  }
->
-  <Button>Settings</Button>
+  </Stack>
 </Popover>`,
       },
       {
@@ -133,49 +132,41 @@ export const popoverDoc: ComponentDoc = {
         code: `const [open, setOpen] = useState(false);
 
 <Popover
-  content={<Label>Controlled content</Label>}
   open={open}
   onOpenChange={(next) => setOpen(next)}
+  trigger={<Button>Toggle</Button>}
 >
-  <Button>Toggle</Button>
+  <Label>Controlled content</Label>
 </Popover>`,
       },
       {
         title: "Disabled popover",
-        code: `<Popover content="Unreachable" disabled>
-  <Button>Disabled trigger</Button>
+        code: `<Popover disabled trigger={<Button>Disabled trigger</Button>}>
+  Unreachable
 </Popover>`,
       },
     ] satisfies ComponentDoc["examples"]),
   ],
   preview: (
     <div className="docs-inline-preview">
-      <Popover
-        content={
-          <Stack gap="sm" style={{ minWidth: 160 }}>
-            <Label>View</Label>
-            <Stack gap="xs">
-              <Checkbox defaultChecked label="Guides" />
-              <Checkbox label="Labels" />
-            </Stack>
+      <Popover side="bottom" defaultOpen trigger={<Button>Open</Button>}>
+        <Stack gap="sm" style={{ minWidth: 160 }}>
+          <Label>View</Label>
+          <Stack gap="xs">
+            <Checkbox defaultChecked label="Guides" />
+            <Checkbox label="Labels" />
           </Stack>
-        }
-        placement="bottom"
-        defaultOpen
-      >
-        <Button>Open</Button>
+        </Stack>
       </Popover>
       <Popover
-        content={
-          <Stack gap="xs" style={{ minWidth: 120 }}>
-            <Label>Filter</Label>
-            <Input defaultValue="" placeholder="Search..." />
-          </Stack>
-        }
-        placement="right"
+        side="right"
         size="sm"
+        trigger={<Button variant="ghost">Filter</Button>}
       >
-        <Button variant="ghost">Filter</Button>
+        <Stack gap="xs" style={{ minWidth: 120 }}>
+          <Label>Filter</Label>
+          <Input defaultValue="" placeholder="Search..." />
+        </Stack>
       </Popover>
     </div>
   ),

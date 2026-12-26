@@ -22,7 +22,7 @@ export interface UseDialogOptions {
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
   closeOnEscape?: boolean;
-  closeOnBackdropPointerDown?: boolean;
+  closeOnOutsidePress?: boolean;
   initialFocusRef?: RefObject<HTMLElement | null>;
   hasDescription?: boolean;
   /** dialog要素のid。省略時は自動生成し、triggerのaria-controlsも同じidを指す。 */
@@ -35,13 +35,13 @@ export function useDialog({
   defaultOpen = false,
   onOpenChange,
   closeOnEscape = true,
-  closeOnBackdropPointerDown = true,
+  closeOnOutsidePress = true,
   initialFocusRef,
   hasDescription = false,
   id,
 }: UseDialogOptions = {}) {
   const triggerRef = useRef<HTMLElement | null>(null);
-  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
   const [currentOpen, setCurrentOpen] = useControllableValue(
     open,
     defaultOpen,
@@ -51,8 +51,14 @@ export function useDialog({
   const titleId = useId();
   const descriptionId = useId();
 
+  const openRef = useRef(currentOpen);
+  openRef.current = currentOpen;
+
   const close = () => {
-    setCurrentOpen(false);
+    // 保存などを待ってから古いcloseが呼ばれても、閉じた後に重ねて通知しない。
+    if (openRef.current) {
+      setCurrentOpen(false);
+    }
   };
 
   const openDialog = () => {
@@ -69,7 +75,7 @@ export function useDialog({
 
   useModalFocus({
     visible: currentOpen && portalMounted,
-    contentRef: dialogRef,
+    contentRef,
     initialFocusRef,
     triggerRef,
   });
@@ -78,12 +84,12 @@ export function useDialog({
     open: currentOpen,
     modal: true,
     closeOnEscape,
-    contentRef: dialogRef,
+    contentRef,
     close,
   });
 
   const handleBackdropPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!closeOnBackdropPointerDown) {
+    if (!closeOnOutsidePress) {
       return;
     }
 
@@ -115,7 +121,7 @@ export function useDialog({
     }),
   });
 
-  const getDialogProps = (
+  const getContentProps = (
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
   ): MergeProps<HTMLAttributes<HTMLDivElement>, {
     id: string;
@@ -136,7 +142,7 @@ export function useDialog({
     "aria-describedby": hasDescription ? descriptionId : undefined,
     tabIndex: props.tabIndex ?? -1,
     ref: mergeRefs(props.ref, (element: HTMLDivElement | null) => {
-      dialogRef.current = element;
+      contentRef.current = element;
     }),
   });
 
@@ -162,15 +168,15 @@ export function useDialog({
   });
 
   return {
-    currentOpen,
+    open: currentOpen,
     portalMounted,
     triggerRef,
-    dialogRef,
+    contentRef,
     titleId,
     descriptionId,
     close,
     getTriggerProps,
-    getDialogProps,
+    getContentProps,
     getBackdropProps,
     getCloseProps,
   };

@@ -27,8 +27,8 @@ export interface UseContextMenuOptions {
   onOpenChange?: (next: boolean, previous: boolean) => void;
   disabled?: boolean;
   closeOnEscape?: boolean;
-  closeOnOutsidePointerDown?: boolean;
-  closeOnAction?: boolean;
+  closeOnOutsidePress?: boolean;
+  closeOnSelect?: boolean;
 }
 
 /** 右クリック・キーボード起動とメニュー内の操作を管理する。 */
@@ -40,10 +40,10 @@ export function useContextMenu({
   onOpenChange,
   disabled = false,
   closeOnEscape = true,
-  closeOnOutsidePointerDown = true,
-  closeOnAction = true,
+  closeOnOutsidePress = true,
+  closeOnSelect = true,
 }: UseContextMenuOptions) {
-  const targetRef = useRef<HTMLElement | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [currentOpen, setCurrentOpen] = useControllableValue(
     open,
@@ -54,7 +54,7 @@ export function useContextMenu({
   const [origin, setOrigin] = useState({ top: 0, left: 0 });
   const [coords, setCoords] = useState({ top: -9999, left: -9999 });
   const portalMounted = usePortalMounted();
-  const menuId = useId();
+  const contentId = useId();
 
   // menuのDOMが実際に描画されている間だけ、focusの移動と位置の計測を行う。
   const visible = currentOpen && !disabled && portalMounted;
@@ -62,12 +62,12 @@ export function useContextMenu({
   // Context menuを閉じた後はtriggerへfocusを戻し、キーボード操作の復帰先を失わないようにする。
   const close = () => {
     setCurrentOpen(false);
-    targetRef.current?.focus();
+    triggerRef.current?.focus();
   };
 
   const {
     enabledIds,
-    safeActiveIndex,
+    safeActiveIndex: activeIndex,
     setActiveIndex,
     activateItem,
     handleMenuKeyDown,
@@ -77,7 +77,7 @@ export function useContextMenu({
     open: visible,
     disabled,
     onAction,
-    closeOnAction,
+    closeOnSelect,
     close,
   });
 
@@ -85,9 +85,9 @@ export function useContextMenu({
     open: currentOpen,
     disabled,
     closeOnEscape,
-    closeOnOutsidePointerDown,
+    closeOnOutsidePress,
     contentRef: menuRef,
-    triggerRef: targetRef,
+    triggerRef,
     close,
   });
 
@@ -141,7 +141,7 @@ export function useContextMenu({
 
     if (isContextMenuKey || isShiftF10) {
       event.preventDefault();
-      const target = targetRef.current;
+      const target = triggerRef.current;
       if (target) {
         const rect = target.getBoundingClientRect();
         // キーボード起動ではポインタ座標がないため、triggerの左下をmenu起点にする。
@@ -150,7 +150,7 @@ export function useContextMenu({
     }
   };
 
-  const getTargetProps = <T extends HTMLElement = HTMLButtonElement>(
+  const getTriggerProps = <T extends HTMLElement = HTMLButtonElement>(
     props: HTMLAttributes<T> & { ref?: Ref<T> } = {},
   ): MergeProps<HTMLAttributes<T>, {
     "aria-controls": string | undefined;
@@ -161,17 +161,17 @@ export function useContextMenu({
     ref: MergedRef<T>;
   }> => ({
     ...props,
-    "aria-controls": currentOpen && !disabled ? menuId : undefined,
+    "aria-controls": currentOpen && !disabled ? contentId : undefined,
     "aria-expanded": !disabled ? currentOpen : undefined,
     "aria-haspopup": "menu" as const,
     onContextMenu: composeHandlers(props.onContextMenu, handleContextMenu),
     onKeyDown: composeHandlers(props.onKeyDown, handleKeyDown),
     ref: mergeRefs(props.ref, (element: T | null) => {
-      targetRef.current = element;
+      triggerRef.current = element;
     }),
   });
 
-  const getMenuProps = (
+  const getContentProps = (
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
   ): MergeProps<HTMLAttributes<HTMLDivElement>, {
     id: string;
@@ -181,7 +181,7 @@ export function useContextMenu({
     style: MergeProps<CSSProperties, { position: "fixed"; top: number; left: number }>;
   }> => ({
     ...props,
-    id: menuId,
+    id: contentId,
     role: "menu" as const,
     onKeyDown: composeHandlers(props.onKeyDown, handleMenuKeyDown),
     ref: mergeRefs(props.ref, (element: HTMLDivElement | null) => {
@@ -196,15 +196,15 @@ export function useContextMenu({
   });
 
   return {
-    currentOpen,
+    open: currentOpen,
     portalMounted,
-    targetRef,
-    menuId,
+    triggerRef,
+    contentId,
     coords,
     enabledIds,
-    safeActiveIndex,
-    getTargetProps,
-    getMenuProps,
+    activeIndex,
+    getTriggerProps,
+    getContentProps,
     getItemProps,
     activateItem,
     close,

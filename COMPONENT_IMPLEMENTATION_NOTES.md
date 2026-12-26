@@ -323,11 +323,11 @@ Current status: implemented.
 Implemented:
 
 - Lightweight tooltip component exported from `@gridra-ui/react`.
-- Supports `top` / `right` / `bottom` / `left` placement.
+- Supports `side` (`top` / `right` / `bottom` / `left`).
 - Supports controlled/uncontrolled open state (`open` / `defaultOpen` / `onOpenChange`).
 - Opens by `hover` and `focus`, closes on `mouseleave` and `blur`.
-- Supports configurable `showDelay`.
-- Supports `size` tokens (`sm` / `md` / `lg`) and `maxWidth` override (`number | string`).
+- Supports configurable `openDelay`.
+- Supports `size` tokens (`sm` / `md` / `lg`); custom sizes come from `style`, and `maxWidth` never exceeds the viewport.
 - Flips to the opposite side when the requested side lacks room, and shifts along the anchor to stay inside the viewport.
 
 Not implemented yet:
@@ -341,7 +341,7 @@ Current data flow:
 
 ```text
 anchor hover/focus
-  -> optional showDelay timer
+  -> optional openDelay timer
   -> open state update (internal or controlled callback)
   -> measure anchor + tooltip rect
   -> compute placement, optional flip, and shift into the viewport
@@ -357,10 +357,11 @@ Implemented:
 - Renders via a portal with inherited Gridra theme context.
 
 - Click-triggered non-modal overlay component exported from `@gridra-ui/react`.
-- Supports `top` / `right` / `bottom` / `left` placement.
+- Supports `side` (`top` / `right` / `bottom` / `left`).
 - Supports controlled/uncontrolled open state (`open` / `defaultOpen` / `onOpenChange`).
 - Opens on trigger click, closes on Escape key or outside pointerdown (both configurable).
-- Supports `size` tokens (`sm` / `md` / `lg`) and `maxWidth` override (`number | string`).
+- Supports `size` tokens (`sm` / `md` / `lg`); custom sizes come from `style`, and `maxWidth` never exceeds the viewport.
+- Opened by the `trigger` element; `children` may be a function receiving `close`, which returns focus to the trigger.
 - Flips to the opposite side when the requested side lacks room, and shifts along the anchor to stay inside the viewport.
 - Wires `aria-expanded` and `aria-controls` on the trigger.
 - Composes with existing trigger `onClick` and `ref` without breaking them.
@@ -394,10 +395,11 @@ Implemented:
 
 - Modal dialog component exported from `@gridra-ui/react`.
 - Renders into `document.body` via `createPortal` — first portal-based component.
-- Optional trigger element with `aria-haspopup="dialog"` and `aria-expanded`.
+- Optional `trigger` element with `aria-haspopup="dialog"` and `aria-expanded`.
 - `role="dialog"`, `aria-modal="true"`, `aria-labelledby` to title, `aria-describedby` to optional description.
 - Supports controlled/uncontrolled open state (`open` / `defaultOpen` / `onOpenChange`).
-- Backdrop with optional pointer-down dismissal (`closeOnBackdropPointerDown`).
+- Backdrop with optional pointer-down dismissal (`closeOnOutsidePress`).
+- Body content is `children`; optional `actions` render in a footer. Both may be functions receiving `close`.
 - Escape key dismissal (`closeOnEscape`).
 - Close button with configurable accessible label (`showCloseButton`, `closeLabel`).
 - Focus trap: `Tab` and `Shift+Tab` cycle through focusable elements inside the dialog.
@@ -409,7 +411,7 @@ Not implemented yet:
 
 - Body scroll locking.
 - Nested dialog orchestration.
-- Compound component parts (header, body, footer slots).
+- Compound component parts (header, body).
 - Animated open/close transitions.
 
 Current data flow:
@@ -443,8 +445,8 @@ Implemented:
 - Trigger keyboard: `ArrowDown`/`Enter`/`Space` open menu, `ArrowUp` opens and focuses last item.
 - Disabled items are rendered, skipped by keyboard, and never invoke `onAction`.
 - Destructive items receive visual accent treatment.
-- Supports `size` tokens (`sm`/`md`/`lg`) and `minWidth`/`maxWidth` overrides.
-- Outside pointer-down and Escape close (configurable). `closeOnAction` controls auto-close on activation.
+- Supports `size` tokens (`sm`/`md`/`lg`); custom sizes come from `style`.
+- Outside pointer-down and Escape close (configurable). `closeOnSelect` controls auto-close on activation.
 
 Not implemented yet:
 
@@ -462,7 +464,7 @@ trigger click / ArrowDown
   -> arrow keys move active item
   -> Enter/Space/click selects item
   -> onAction(id)
-  -> close (or stay open if closeOnAction=false)
+  -> close (or stay open if closeOnSelect=false)
 ```
 
 ### ContextMenu
@@ -481,8 +483,8 @@ Implemented:
 - Reuses `DropdownMenu` CSS classes for visual consistency.
 - Full keyboard navigation: `ArrowDown`/`ArrowUp`, `Home`/`End`, `Enter`/`Space`, `Escape`, `Tab`.
 - WAI-ARIA: `role="menu"`, `role="menuitem"`, `role="separator"`, `aria-haspopup="menu"`, `aria-expanded`.
-- Supports controlled/uncontrolled open state, `disabled`, `closeOnAction`, `closeOnEscape`, `closeOnOutsidePointerDown`.
-- Size tokens (`sm`/`md`/`lg`) and `minWidth`/`maxWidth` overrides.
+- Supports controlled/uncontrolled open state, `disabled`, `closeOnSelect`, `closeOnEscape`, `closeOnOutsidePress`.
+- Size tokens (`sm`/`md`/`lg`); custom sizes come from `style`.
 
 Not implemented yet:
 
@@ -500,7 +502,7 @@ pointer contextmenu / ContextMenu key / Shift+F10
   -> focus first enabled menuitem
   -> keyboard/click activates command
   -> onAction(id)
-  -> close (or stay open if closeOnAction=false)
+  -> close (or stay open if closeOnSelect=false)
 ```
 
 ### CommandPalette
@@ -517,9 +519,10 @@ Implemented:
 - Supports controlled/uncontrolled `open` and `query` state (`open`/`defaultOpen`/`onOpenChange`, `query`/`defaultQuery`/`onQueryChange`).
 - Full keyboard navigation: `ArrowDown`/`ArrowUp`, `Home`/`End`, `Enter` to activate, `Escape` to close, and modal `Tab` focus trapping.
 - Disabled commands are rendered, skipped by keyboard, and never invoke `onAction`.
-- `closeOnAction` (default true), `closeOnEscape`, backdrop-pointer-down close, close button.
+- `closeOnSelect` (default true), `closeOnEscape`, `closeOnOutsidePress`, close button.
+- Optional `trigger`, which provides the theme and receives focus on close.
 - Size variants: `sm` (400px), `md` (560px), `lg` (720px).
-- Configurable `title`, `placeholder`, `emptyLabel`.
+- Configurable `title`, `placeholder`, `empty`.
 - Focus restores to the previously focused element on close.
 - Query resets on close in uncontrolled mode.
 - JSX labels/descriptions should provide searchable terms through `keywords`.
@@ -553,14 +556,14 @@ Implemented:
 - Renders via a portal with inherited Gridra theme context.
 
 - Interactive hover card component exported from `@gridra-ui/react`.
-- Opens on `mouseenter` and `focus` after configurable `showDelay`.
-- Closes after `hideDelay` on `mouseleave` / `blur` from both trigger and card.
+- Opens on `mouseenter` and `focus` after configurable `openDelay`.
+- Closes after `closeDelay` on `mouseleave` / `blur` from both trigger and card.
 - Interactive: pointer move from trigger to card cancels the hide timer.
 - Escape key closes immediately.
 - Fixed positioning with viewport collision flip — same engine as `Tooltip` and `Popover`.
-- Supports controlled/uncontrolled open state, `disabled`, `placement`, and `size` tokens (`sm`/`md`/`lg`).
-- Supports string-only CSS length sizing: `width`, `minWidth`, `maxWidth`, `height`, `minHeight`, and `maxHeight`.
-- Sizing values are passed as CSS strings such as `"320px"`, `"32vw"`, `"50%"`, `"40vh"`, or `"calc(100vh - 48px)"`; numeric px shorthand is intentionally not supported.
+- Supports controlled/uncontrolled open state, `disabled`, `side`, and `size` tokens (`sm`/`md`/`lg`).
+- Sizes come from `style` (`width`, `height`, and so on); `maxWidth` never exceeds the viewport.
+- `children` may be a function receiving `close`, which returns focus to the `trigger`.
 - ARIA: trigger has `aria-expanded` and `aria-controls` while open.
 - Composes with existing trigger `onMouseEnter`, `onMouseLeave`, `onFocus`, `onBlur`, and `ref`.
 
@@ -574,12 +577,12 @@ Current data flow:
 
 ```text
 trigger mouseenter/focus
-  -> showDelay timer
+  -> openDelay timer
   -> open
   -> fixed-position card near trigger
   -> card mouseenter cancels hide
   -> trigger/card mouseleave
-  -> hideDelay timer
+  -> closeDelay timer
    -> close
 ```
 

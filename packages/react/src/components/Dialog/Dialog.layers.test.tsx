@@ -23,7 +23,7 @@ describe("Dialog initial focus", () => {
     { name: "defaultOpen", props: { defaultOpen: true } },
     { name: "open", props: { open: true } },
   ])("moves focus inside when mounted with $name", ({ props }) => {
-    render(<Dialog {...props} title="Title" content="Body" />);
+    render(<Dialog {...props} title="Title">Body</Dialog>);
 
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Close dialog" }),
@@ -36,12 +36,9 @@ describe("Dialog initial focus", () => {
   ])("prefers initialFocusRef when mounted with $name", ({ props }) => {
     const ref = createRef<HTMLButtonElement>();
     render(
-      <Dialog
-        {...props}
-        title="Title"
-        content={<button ref={ref}>OK</button>}
-        initialFocusRef={ref}
-      />,
+      <Dialog {...props} title="Title" initialFocusRef={ref}>
+        <button ref={ref}>OK</button>
+      </Dialog>,
     );
 
     expect(document.activeElement).toBe(ref.current);
@@ -49,7 +46,7 @@ describe("Dialog initial focus", () => {
 
   it("falls back to the dialog itself when nothing inside is focusable", () => {
     render(
-      <Dialog defaultOpen showCloseButton={false} title="Title" content="Body" />,
+      <Dialog defaultOpen showCloseButton={false} title="Title">Body</Dialog>,
     );
 
     expect(document.activeElement).toBe(screen.getByRole("dialog"));
@@ -60,7 +57,7 @@ describe("Dialog initial focus", () => {
       <>
         <button>Before</button>
         {open ? (
-          <Dialog defaultOpen title="Title" content={<input autoFocus />} />
+          <Dialog defaultOpen title="Title"><input autoFocus /></Dialog>
         ) : null}
       </>
     );
@@ -81,8 +78,12 @@ describe("Dialog nested overlays", () => {
   function renderInDialog(content: ReactNode) {
     const onOpenChange = vi.fn();
     render(
-      <Dialog title="Outer" content={content} onOpenChange={onOpenChange}>
-        <button>Open dialog</button>
+      <Dialog
+        title="Outer"
+        onOpenChange={onOpenChange}
+        trigger={<button>Open dialog</button>}
+      >
+        {content}
       </Dialog>,
     );
     fireEvent.click(screen.getByText("Open dialog"));
@@ -100,9 +101,7 @@ describe("Dialog nested overlays", () => {
     {
       name: "Popover",
       content: (
-        <Popover content="Inner overlay">
-          <button>Target</button>
-        </Popover>
+        <Popover trigger={<button>Target</button>}>Inner overlay</Popover>
       ),
       open: () => fireEvent.click(screen.getByText("Target")),
       find: () => screen.queryByText("Inner overlay"),
@@ -110,9 +109,7 @@ describe("Dialog nested overlays", () => {
     {
       name: "DropdownMenu",
       content: (
-        <DropdownMenu items={items}>
-          <button>Target</button>
-        </DropdownMenu>
+        <DropdownMenu items={items} trigger={<button>Target</button>} />
       ),
       open: () => fireEvent.click(screen.getByText("Target")),
       find: () => screen.queryByRole("menu"),
@@ -130,8 +127,8 @@ describe("Dialog nested overlays", () => {
     {
       name: "HoverCard",
       content: (
-        <HoverCard content="Inner overlay" defaultOpen>
-          <button>Target</button>
+        <HoverCard defaultOpen trigger={<button>Target</button>}>
+          Inner overlay
         </HoverCard>
       ),
       open: () => {},
@@ -146,8 +143,8 @@ describe("Dialog nested overlays", () => {
     {
       name: "Dialog",
       content: (
-        <Dialog title="Inner" content="Inner overlay">
-          <button>Target</button>
+        <Dialog title="Inner" trigger={<button>Target</button>}>
+          Inner overlay
         </Dialog>
       ),
       open: () => fireEvent.click(screen.getByText("Target")),
@@ -175,8 +172,12 @@ describe("Dialog nested overlays", () => {
 
   it("does not close the outer dialog behind one that ignores Escape", () => {
     const onOpenChange = renderInDialog(
-      <Dialog closeOnEscape={false} title="Inner" content="Inner overlay">
-        <button>Target</button>
+      <Dialog
+        closeOnEscape={false}
+        title="Inner"
+        trigger={<button>Target</button>}
+      >
+        Inner overlay
       </Dialog>,
     );
     fireEvent.click(screen.getByText("Target"));
@@ -191,8 +192,8 @@ describe("Dialog nested overlays", () => {
     { name: "is disabled", props: { disabled: true } },
   ])("still closes the dialog when an open popover $name", ({ props }) => {
     const onOpenChange = renderInDialog(
-      <Popover {...props} content="Inner overlay" open>
-        <button>Target</button>
+      <Popover {...props} open trigger={<button>Target</button>}>
+        Inner overlay
       </Popover>,
     );
 
@@ -236,13 +237,13 @@ describe("Dialog stacking order", () => {
   it.each([
     {
       name: "Popover",
-      content: <Popover content="Inner overlay">{target}</Popover>,
+      content: <Popover trigger={target}>Inner overlay</Popover>,
       open: clickTarget,
       className: "gridra-popover",
     },
     {
       name: "DropdownMenu",
-      content: <DropdownMenu items={items}>{target}</DropdownMenu>,
+      content: <DropdownMenu items={items} trigger={target} />,
       open: clickTarget,
       className: "gridra-dropdown-menu",
     },
@@ -255,9 +256,7 @@ describe("Dialog stacking order", () => {
     {
       name: "HoverCard",
       content: (
-        <HoverCard content="Inner overlay" defaultOpen>
-          {target}
-        </HoverCard>
+        <HoverCard defaultOpen trigger={target}>Inner overlay</HoverCard>
       ),
       open: () => {},
       className: "gridra-hover-card",
@@ -279,7 +278,7 @@ describe("Dialog stacking order", () => {
       className: "gridra-command-palette__backdrop",
     },
   ])("puts the $name opened inside in front", ({ content, open, className }) => {
-    render(<Dialog defaultOpen title="Outer" content={content} />);
+    render(<Dialog defaultOpen title="Outer">{content}</Dialog>);
     open();
 
     expect(getFrontPortal().classList.contains(className)).toBe(true);
@@ -287,15 +286,9 @@ describe("Dialog stacking order", () => {
 
   it("puts a nested dialog in front of the outer one", () => {
     render(
-      <Dialog
-        defaultOpen
-        title="Outer"
-        content={
-          <Dialog title="Inner" content="Inner overlay">
-            {target}
-          </Dialog>
-        }
-      />,
+      <Dialog defaultOpen title="Outer">
+        <Dialog title="Inner" trigger={target}>Inner overlay</Dialog>
+      </Dialog>,
     );
     clickTarget();
 
@@ -310,16 +303,12 @@ describe("Dialog stacking order", () => {
     }
     render(
       <CueProvider>
-        <Dialog
-          defaultOpen
-          title="Outer"
-          content={
-            <>
-              <ShowToast />
-              <Popover content="Inner overlay">{target}</Popover>
-            </>
-          }
-        />
+        <Dialog defaultOpen title="Outer">
+          <>
+            <ShowToast />
+            <Popover trigger={target}>Inner overlay</Popover>
+          </>
+        </Dialog>
       </CueProvider>,
     );
     fireEvent.click(screen.getByText("Show toast"));
@@ -333,14 +322,14 @@ describe("Dialog stacking order", () => {
     "covers a popover that was already open when it is placed %s the dialog",
     (position) => {
       const popover = (
-        <Popover content="Page overlay" defaultOpen>
-          <button>Anchor</button>
+        <Popover defaultOpen trigger={<button>Anchor</button>}>
+          Page overlay
         </Popover>
       );
       const view = (open: boolean) => (
         <>
           {position === "before" ? popover : null}
-          <Dialog open={open} title="Dialog" content="Body" />
+          <Dialog open={open} title="Dialog">Body</Dialog>
           {position === "after" ? popover : null}
         </>
       );
@@ -358,19 +347,16 @@ describe("Dialog stacking order", () => {
     const view = (disabled: boolean, open: boolean) => (
       <>
         <Popover
-          content="Page overlay"
           disabled={disabled}
           onOpenChange={onPopoverChange}
           open
+          trigger={<button>Anchor</button>}
         >
-          <button>Anchor</button>
+          Page overlay
         </Popover>
-        <Dialog
-          onOpenChange={onDialogChange}
-          open={open}
-          title="Dialog"
-          content="Body"
-        />
+        <Dialog onOpenChange={onDialogChange} open={open} title="Dialog">
+          Body
+        </Dialog>
       </>
     );
     // 先に開いていたPopoverを一度隠し、Dialogを開いた後に再び表示する。
