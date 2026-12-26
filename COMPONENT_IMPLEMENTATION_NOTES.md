@@ -404,7 +404,7 @@ Implemented:
 - Close button with configurable accessible label (`showCloseButton`, `closeLabel`).
 - Focus trap: `Tab` and `Shift+Tab` cycle through focusable elements inside the dialog.
 - Focus restore: returns focus to the previously focused element or trigger on close.
-- Supports `initialFocusRef` for custom initial focus target.
+- Initial focus: `initialFocusRef`, then an element with `autoFocus`, then the first focusable element.
 - Size variants: `sm` (360px), `md` (480px), `lg` (640px), `fullscreen`.
 
 Not implemented yet:

@@ -106,7 +106,7 @@ function CloseExample() {
   );
 }
 
-it("returns focus to the trigger only when close removes the focused content", () => {
+it("returns focus to the trigger only when close or Escape removes the focused content", () => {
   render(<CloseExample />);
   const trigger = screen.getByRole("button", { name: "Open" });
   const outside = screen.getByRole("button", { name: "Outside" });
@@ -117,12 +117,12 @@ it("returns focus to the trigger only when close removes the focused content", (
 
   expect(document.activeElement).toBe(trigger);
 
-  // Escapeと中身の外にあるfocusは、今までどおり動かさない。
   fireEvent.click(trigger);
   screen.getByRole("button", { name: "Inner" }).focus();
   fireEvent.keyDown(document, { key: "Escape" });
-  expect(document.activeElement).not.toBe(trigger);
+  expect(document.activeElement).toBe(trigger);
 
+  // 中身の外にあるfocusは動かさない。
   fireEvent.click(trigger);
   outside.focus();
   fireEvent.click(screen.getByRole("button", { name: "Inner" }));

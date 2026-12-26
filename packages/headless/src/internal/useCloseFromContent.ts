@@ -1,4 +1,4 @@
-/* Layerの中身から呼ぶcloseと、閉じた後にfocusをtriggerへ戻す処理をまとめたヘルパー。 */
+/* Layerの中身から呼ぶcloseやEscapeで閉じる処理と、閉じた後にfocusをtriggerへ戻す処理をまとめたヘルパー。 */
 import { useEffect, useRef, type RefObject } from "react";
 
 export interface UseCloseFromContentOptions {
@@ -42,7 +42,7 @@ export function useCloseFromContent({
     // 表示が切り替わった時だけ判断する。
   }, [visible]);
 
-  return () => {
+  const close = () => {
     // 保存などを待ってから古いcloseが呼ばれても、閉じた後に重ねて通知しない。
     if (!openRef.current) {
       return;
@@ -51,4 +51,16 @@ export function useCloseFromContent({
     requestedRef.current = true;
     dismiss();
   };
+
+  const closeByEscape = () => {
+    const active = document.activeElement;
+    // マウスだけで開いた時など、もともとfocusがなければ、閉じた後も動かさない。
+    if (active === null || active === document.body) {
+      dismiss();
+    } else {
+      close();
+    }
+  };
+
+  return { close, closeByEscape };
 }
