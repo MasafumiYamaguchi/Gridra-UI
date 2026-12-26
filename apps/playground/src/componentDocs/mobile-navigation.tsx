@@ -1,4 +1,4 @@
-import { GridraSidebarToggle } from "@gridra-ui/react";
+import { SidebarToggle } from "@gridra-ui/react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 // styles.css のモバイル境界と揃える。
@@ -68,7 +68,7 @@ export function MobileNavigation({ children, open, onDismiss, returnFocusRef, fa
     <div className="docs-drawer__panel">
       <div className="docs-drawer__header">
         <span className="docs-eyebrow">Documentation</span>
-        <GridraSidebarToggle open aria-label="Close navigation" onOpenChange={onDismiss} />
+        <SidebarToggle open aria-label="Close navigation" onOpenChange={onDismiss} />
       </div>
       {search}
       {children}

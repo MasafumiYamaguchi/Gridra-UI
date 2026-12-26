@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /* DropdownMenuとContextMenuが共有するitem定義。どちらのhookからも参照するため、特定のhookのファイルに置かない。 */
 
-export type GridraDropdownMenuCommandItem = {
+export type MenuCommandItem = {
   id: string;
   label: ReactNode;
   disabled?: boolean;
@@ -10,13 +10,13 @@ export type GridraDropdownMenuCommandItem = {
 };
 
 // separatorは操作対象ではないため、idなしでも描画できる。
-export type GridraDropdownMenuSeparatorItem = {
+export type MenuSeparatorItem = {
   type: "separator";
   id?: string;
 };
 
-export type GridraDropdownMenuItem =
-  GridraDropdownMenuCommandItem | GridraDropdownMenuSeparatorItem;
+export type MenuItem =
+  MenuCommandItem | MenuSeparatorItem;
 
 /**
  * separator以外の実行できるitemかを判定する。

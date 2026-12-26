@@ -1,12 +1,12 @@
-import type { GridraNodePlacement } from "./types.js";
-import type { GridraPoint } from "@gridra-ui/core";
+import type { NodePlacement } from "./types.js";
+import type { Point } from "@gridra-ui/core";
 import { normalizeGridPlacement, normalizeGridPlacementForDrag, normalizeGridSpan, type GridMetrics } from "./geometry.js";
 
 export interface PlacementInput {
   metrics: GridMetrics;
-  currentPoint: GridraPoint;
-  origin: GridraPoint;
-  startPlacement: GridraNodePlacement;
+  currentPoint: Point;
+  origin: Point;
+  startPlacement: NodePlacement;
 }
 
 function getCellDelta({ metrics, currentPoint, origin }: PlacementInput) {
@@ -16,7 +16,7 @@ function getCellDelta({ metrics, currentPoint, origin }: PlacementInput) {
   };
 }
 
-export function computeDragPlacement(input: PlacementInput): GridraNodePlacement {
+export function computeDragPlacement(input: PlacementInput): NodePlacement {
   const { metrics, startPlacement } = input;
   const delta = getCellDelta(input);
   // 移動はspanを維持し、配置の終端がグリッド内に収まるように補正する。
@@ -25,7 +25,7 @@ export function computeDragPlacement(input: PlacementInput): GridraNodePlacement
   }, metrics.columns, metrics.rows);
 }
 
-export function computeResizePlacement(input: PlacementInput): GridraNodePlacement {
+export function computeResizePlacement(input: PlacementInput): NodePlacement {
   const { metrics, startPlacement } = input;
   const delta = getCellDelta(input);
   // リサイズは配置の始点を維持し、残りのセル数でspanを制限する。

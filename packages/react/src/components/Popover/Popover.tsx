@@ -1,0 +1,125 @@
+import { usePopover } from "@gridra-ui/headless";
+import {
+  cloneElement,
+  isValidElement,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
+import { cx } from "../../internal/classNames.js";
+import { getChildRef } from "../../internal/getChildRef.js";
+import { getPortalTarget } from "../../internal/theme.js";
+import { usePortalTheme } from "../../internal/portalTheme.js";
+
+export type PopoverPlacement = "top" | "right" | "bottom" | "left";
+
+type PopoverSize = "sm" | "md" | "lg";
+
+export interface PopoverProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "content" | "children" | "onChange"
+> {
+  children: ReactElement<Record<string, unknown>>;
+  content: ReactNode;
+  placement?: PopoverPlacement;
+  size?: PopoverSize;
+  maxWidth?: number | string;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (next: boolean, previous: boolean) => void;
+  disabled?: boolean;
+  closeOnEscape?: boolean;
+  closeOnOutsidePointerDown?: boolean;
+}
+
+const POPOVER_OFFSET = 6;
+
+export function Popover({
+  children,
+  className,
+  closeOnEscape = true,
+  closeOnOutsidePointerDown = true,
+  content,
+  defaultOpen = false,
+  disabled = false,
+  maxWidth,
+  onOpenChange,
+  open,
+  placement = "bottom",
+  size = "md",
+  style,
+  ...props
+}: PopoverProps) {
+  const {
+    currentOpen,
+    portalMounted,
+    anchorRef,
+    resolvedPlacement,
+    getTriggerProps,
+    getContentProps,
+  } = usePopover({
+    open,
+    defaultOpen,
+    onOpenChange,
+    disabled,
+    closeOnEscape,
+    closeOnOutsidePointerDown,
+    placement,
+    offset: POPOVER_OFFSET,
+  });
+  const anchorProps = getTriggerProps<HTMLElement>(
+    isValidElement(children)
+      ? { ...children.props, ref: getChildRef<HTMLElement>(children) }
+      : {},
+  );
+  // Portal化してもテーマが揃うよう、アンカー側のテーマclassを引き継ぐ。
+  const portalTheme = usePortalTheme(
+    anchorRef,
+    undefined,
+    currentOpen && !disabled && portalMounted,
+  );
+  const popoverClassName = cx(
+    "gridra-portal-root",
+    portalTheme.className,
+    "gridra-popover",
+    `gridra-popover--${resolvedPlacement}`,
+    `gridra-popover--${size}`,
+    className,
+  );
+
+  // 数値はpxへ変換し、未指定と文字列指定はそのまま使う。
+  const maxWidthValue =
+    typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth;
+
+  // 座標(top / left)と位置指定はgetContentPropsが付与する。
+  const contentProps = getContentProps({
+    ...props,
+    className: popoverClassName,
+    style: {
+      ...portalTheme.style,
+      ...style,
+      "--gridra-popover-max-width": maxWidthValue,
+    } as CSSProperties,
+  });
+  const portalTarget = getPortalTarget();
+
+  // cloneElementできないchildrenはアンカーとして成立しないため描画しない。
+  if (!isValidElement(children)) {
+    return null;
+  }
+
+  return (
+    <>
+      {/* アンカーは元のDOM位置に残し、浮動部分だけをPortal先へ分離する。 */}
+      {cloneElement(children, anchorProps)}
+      {currentOpen && !disabled && portalMounted && portalTarget
+        ? createPortal(
+            <div {...contentProps}>{content}</div>,
+            portalTarget,
+          )
+        : null}
+    </>
+  );
+}

@@ -1,17 +1,17 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import type { CSSProperties, ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GridraPopover, GridraTooltip, GridraHoverCard, GridraDropdownMenu, GridraContextMenu, GridraDialog } from "../index";
+import { Popover, Tooltip, HoverCard, DropdownMenu, ContextMenu, Dialog } from "../index";
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const anchor = <button data-testid="anchor" style={{ "--gridra-color-accent": "red" } as CSSProperties}>Anchor</button>;
 const cases: [string, ReactElement, string][] = [
-  ["popover", <GridraPopover defaultOpen content="Content">{anchor}</GridraPopover>, ".gridra-popover"],
-  ["tooltip", <GridraTooltip defaultOpen content="Content">{anchor}</GridraTooltip>, ".gridra-tooltip"],
-  ["hover card", <GridraHoverCard defaultOpen content="Content">{anchor}</GridraHoverCard>, ".gridra-hover-card"],
-  ["dropdown", <GridraDropdownMenu defaultOpen items={[{ id: "one", label: "One" }]}>{anchor}</GridraDropdownMenu>, ".gridra-dropdown-menu"],
-  ["context menu", <GridraContextMenu defaultOpen items={[{ id: "one", label: "One" }]}>{anchor}</GridraContextMenu>, ".gridra-context-menu"],
-  ["dialog", <GridraDialog defaultOpen title="Dialog">{anchor}</GridraDialog>, ".gridra-dialog__backdrop"],
+  ["popover", <Popover defaultOpen content="Content">{anchor}</Popover>, ".gridra-popover"],
+  ["tooltip", <Tooltip defaultOpen content="Content">{anchor}</Tooltip>, ".gridra-tooltip"],
+  ["hover card", <HoverCard defaultOpen content="Content">{anchor}</HoverCard>, ".gridra-hover-card"],
+  ["dropdown", <DropdownMenu defaultOpen items={[{ id: "one", label: "One" }]}>{anchor}</DropdownMenu>, ".gridra-dropdown-menu"],
+  ["context menu", <ContextMenu defaultOpen items={[{ id: "one", label: "One" }]}>{anchor}</ContextMenu>, ".gridra-context-menu"],
+  ["dialog", <Dialog defaultOpen title="Dialog">{anchor}</Dialog>, ".gridra-dialog__backdrop"],
 ];
 describe("portal components preserve inherited token updates", () => {
   it.each(cases)("updates inline tokens in an open %s", async (_, element, selector) => {
@@ -31,7 +31,7 @@ describe("portal components preserve inherited token updates", () => {
   it("does not collect CSS or recreate observers for closed tooltips", () => {
     function Closed({ tick }: { tick: number }) {
       return <div><span>{tick}</span>{Array.from({ length: 20 }, (_, index) => (
-        <GridraTooltip key={index} open={false} content="Closed"><button>{index}</button></GridraTooltip>
+        <Tooltip key={index} open={false} content="Closed"><button>{index}</button></Tooltip>
       ))}</div>;
     }
     const styles = vi.spyOn(window, "getComputedStyle");

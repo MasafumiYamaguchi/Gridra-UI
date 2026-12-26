@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GRIDRA_BUILT_IN_THEME_NAMES } from "@gridra-ui/react";
+import { BUILT_IN_THEME_NAMES } from "@gridra-ui/react";
 import { ComponentDocsPage } from "./ui";
 import { componentDocs } from "./data";
 
@@ -42,7 +42,7 @@ afterEach(() => {
 
 function renderDocs(hash = "") {
   window.history.replaceState(null, "", `/docs${hash}`);
-  render(<ComponentDocsPage theme={GRIDRA_BUILT_IN_THEME_NAMES[0]} onThemeChange={vi.fn()} />);
+  render(<ComponentDocsPage theme={BUILT_IN_THEME_NAMES[0]} onThemeChange={vi.fn()} />);
   return within(screen.getByRole("navigation", { name: "Component documentation" }));
 }
 
@@ -58,19 +58,19 @@ describe("documentation navigation", () => {
       expect(nav.getByText(category)).toBeTruthy();
     }
     fireEvent.click(nav.getByText("Controls"));
-    expect(nav.getByText("GridraButton")).toBeTruthy();
+    expect(nav.getByText("Button")).toBeTruthy();
     expect(heading()).toBe(initialHeading);
     expect(window.location.hash).toBe("");
-    fireEvent.click(nav.getByText("GridraButton"));
-    expect(heading()).toBe("GridraButton");
-    expect(window.location.hash).toBe("#docs-GridraButton");
-    expect(nav.getByText("GridraButton").closest("[aria-current]")?.getAttribute("aria-current")).toBe("page");
+    fireEvent.click(nav.getByText("Button"));
+    expect(heading()).toBe("Button");
+    expect(window.location.hash).toBe("#docs-Button");
+    expect(nav.getByText("Button").closest("[aria-current]")?.getAttribute("aria-current")).toBe("page");
   });
 
   it("opens the category containing a directly linked document", () => {
-    const nav = renderDocs("#docs-GridraButton");
-    expect(heading()).toBe("GridraButton");
-    expect(nav.getByText("GridraButton")).toBeTruthy();
+    const nav = renderDocs("#docs-Button");
+    expect(heading()).toBe("Button");
+    expect(nav.getByText("Button")).toBeTruthy();
     expect(nav.getByText("Controls").closest("[role=treeitem]")?.getAttribute("aria-expanded")).toBe("true");
   });
 
@@ -78,18 +78,18 @@ describe("documentation navigation", () => {
     const nav = renderDocs();
     const search = screen.getByRole("searchbox", { name: "Search components" });
     fireEvent.change(search, { target: { value: "button" } });
-    expect(nav.getByText("GridraButton")).toBeTruthy();
-    expect(nav.getByText("GridraIconButton")).toBeTruthy();
+    expect(nav.getByText("Button")).toBeTruthy();
+    expect(nav.getByText("IconButton")).toBeTruthy();
     expect(nav.queryByText("Layout")).toBeNull();
-    expect(heading()).toBe("GridraBox");
+    expect(heading()).toBe("Box");
     fireEvent.change(search, { target: { value: "Overlays" } });
-    expect(nav.getByText("GridraDialog")).toBeTruthy();
+    expect(nav.getByText("Dialog")).toBeTruthy();
     fireEvent.change(search, { target: { value: "no-such-component" } });
     expect(nav.getByText("No matches")).toBeTruthy();
-    expect(heading()).toBe("GridraBox");
+    expect(heading()).toBe("Box");
     fireEvent.change(search, { target: { value: "" } });
-    expect(nav.getByText("GridraBox")).toBeTruthy();
-    expect(nav.queryByText("GridraButton")).toBeNull();
+    expect(nav.getByText("Box")).toBeTruthy();
+    expect(nav.queryByText("Button")).toBeNull();
   });
 
   it("expands and collapses all categories and supports keyboard activation", () => {
@@ -97,10 +97,10 @@ describe("documentation navigation", () => {
     fireEvent.click(nav.getByRole("button", { name: "Expand all" }));
     for (const doc of componentDocs) expect(nav.getByText(doc.name)).toBeTruthy();
     fireEvent.click(nav.getByRole("button", { name: "Collapse all" }));
-    expect(nav.queryByText("GridraBox")).toBeNull();
+    expect(nav.queryByText("Box")).toBeNull();
     fireEvent.keyDown(nav.getByText("Controls").closest(".gridra-tree-view__row")!, { key: "Enter" });
-    fireEvent.keyDown(nav.getByText("GridraButton").closest(".gridra-tree-view__row")!, { key: " " });
-    expect(heading()).toBe("GridraButton");
+    fireEvent.keyDown(nav.getByText("Button").closest(".gridra-tree-view__row")!, { key: " " });
+    expect(heading()).toBe("Button");
   });
 
   it("switches between preview and code with the keyboard", () => {
@@ -135,13 +135,13 @@ describe("documentation navigation", () => {
     reader.scrollTop = 100;
     fireEvent.click(within(screen.getByRole("navigation", { name: "On this page" })).getByRole("link", { name: "Props" }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 668, behavior: "smooth" });
-    expect(window.location.hash).toBe("#docs-GridraBox/props");
-    expect(heading()).toBe("GridraBox");
+    expect(window.location.hash).toBe("#docs-Box/props");
+    expect(heading()).toBe("Box");
   });
 
   it("restores a component and section from a direct link", () => {
-    renderDocs("#docs-GridraButton/props");
-    expect(heading()).toBe("GridraButton");
+    renderDocs("#docs-Button/props");
+    expect(heading()).toBe("Button");
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
     expect(within(screen.getByRole("navigation", { name: "On this page" }))
       .getByRole("link", { name: "Props" }).getAttribute("aria-current")).toBe("location");
@@ -153,14 +153,14 @@ describe("documentation navigation", () => {
     expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "Search components" }));
     fireEvent.click(within(screen.getByRole("navigation", { name: "Previous and next components" }))
       .getByRole("button", { name: /Next/ }));
-    expect(heading()).toBe("GridraStack");
-    expect(window.location.hash).toBe("#docs-GridraStack");
+    expect(heading()).toBe("Stack");
+    expect(window.location.hash).toBe("#docs-Stack");
   });
 });
 
 function renderMobileDocs() {
   mobile = true;
-  window.history.replaceState(null, "", "/docs#docs-GridraButton");
+  window.history.replaceState(null, "", "/docs#docs-Button");
   return render(<ComponentDocsPage theme="dark" onThemeChange={vi.fn()} />);
 }
 
@@ -205,10 +205,10 @@ describe("mobile documentation drawer", () => {
     renderMobileDocs();
     openNavigation();
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "splitpane" } });
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Component documentation" })).getByText("GridraSplitPane"));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Component documentation" })).getByText("SplitPane"));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(within(screen.getByRole("article")).getByRole("heading", { level: 2 }));
-    expect(window.location.hash).toBe("#docs-GridraSplitPane");
+    expect(window.location.hash).toBe("#docs-SplitPane");
     expect(document.body.style.overflow).toBe("");
     openNavigation();
     expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("splitpane");
@@ -237,9 +237,9 @@ describe("mobile documentation drawer", () => {
   it("follows hash navigation and closes any open drawer", () => {
     renderMobileDocs();
     openNavigation();
-    window.history.replaceState(null, "", "#docs-GridraSlider/props");
+    window.history.replaceState(null, "", "#docs-Slider/props");
     fireEvent(window, new Event("hashchange"));
-    expect(heading()).toBe("GridraSlider");
+    expect(heading()).toBe("Slider");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: "instant" });
     expect(document.body.style.overflow).toBe("");
@@ -267,10 +267,10 @@ it("cycles Tab at the drawer boundaries without focusing the background", () => 
 });
 
 it("returns to the document heading when a hash drops its section", () => {
-  renderDocs("#docs-GridraButton/props");
+  renderDocs("#docs-Button/props");
   const reader = screen.getByRole("main");
   reader.scrollTop = 500;
-  window.history.replaceState(null, "", "#docs-GridraButton");
+  window.history.replaceState(null, "", "#docs-Button");
   fireEvent(window, new Event("hashchange"));
   expect(reader.scrollTop).toBe(0);
 });

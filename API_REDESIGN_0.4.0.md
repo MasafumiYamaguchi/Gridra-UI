@@ -1,6 +1,6 @@
 # 0.4.0 新旧 API 対応表
 
-0.3.1 の公開 API を、0.4.0 でどう変えるかの一覧。**2026-12-27 に内容を確定した。実装はこれから行う。**
+0.3.1 の公開 API を、0.4.0 でどう変えるかの一覧。**2026-12-27 に内容を確定し、「実装の順番」に沿って実装している。**
 用語は [GLOSSARY.md](./GLOSSARY.md)、操作と読み上げは [ACCESSIBILITY.md](./ACCESSIBILITY.md) に従う。
 
 古い名前は残さない。リリース時に、この表を `MIGRATION.md` へ移す。
@@ -216,12 +216,13 @@ Progress の `default` は、今も `accent` と同じ色なので `accent` に�
 | `GRIDRA_BUILT_IN_THEME_NAMES` | `BUILT_IN_THEME_NAMES` | 接頭辞を外す |
 
 一括で置き換えるときは、`GridraMenuItem` を先に `NavMenuItem` へ変え、その後で `GridraDropdownMenuItem` を `MenuItem` へ変える。逆にすると混ざる。
+`GridraCanvasNode`（`CanvasNodeData`）と headless の `GridraTabsItem`（`TabsItemState`）も、`Gridra` を外すだけだと別のものを指す名前になるので、先に変える。
 
 ### 公開をやめる名前
 
 | 名前 | 代わり |
 | --- | --- |
-| 見た目の選択肢だけの型（`GridraButtonSize`、`GridraBadgeVariant` など） | `ButtonProps["size"]` のように取り出す。共通の `Tone`、`Side`、`Orientation`、`ComponentSize` は公開する |
+| 見た目の選択肢だけの型（`GridraButtonSize`、`GridraBadgeVariant` など） | `NonNullable<ButtonProps["size"]>` のように取り出す。`NonNullable` がないと `undefined` も含まれる。共通の `Tone`、`Side`、`Orientation`、`ComponentSize` は公開する |
 | `GridraToastPosition` `GridraTabsActivationMode` `GridraAccordionType` | 同上 |
 | `GridraAccordionValue` | `string[]` |
 | `GridraId` `GridraSelectableItem` | `string`、`{ id: string }` |
@@ -232,6 +233,9 @@ Progress の `default` は、今も `accent` と同じ色なので `accent` に�
 | `useClientLayoutEffect` `useDocumentEvent` `FOCUSABLE_SELECTOR` `getFocusableElements` | なし。headless の中だけで使う |
 
 `internal` は GRIDRA UI のパッケージ同士で使う入口で、互換性を保証しない。
+
+次の型は props の形と一緒に変えるため、1番目の PR では残し、4番目の PR で公開をやめる: `AccordionType`、`AccordionValue`、`BreadcrumbHierarchyIssue`。
+`Cell` と `Side` にまとめる型も同じ理由で、それぞれ2番目と3番目の PR まで残す。
 
 `composeHandlers`、`mergeRefs`、`useControllableValue`、`useFloatingPosition`、`resolveAriaInvalid`、`isCommand`、`QueuedToast`、`useToast` は同じ名前で公開し続ける。
 `getMinimap` と関連する型は `@gridra-ui/core` から import する。headless からの再公開はやめる。
@@ -312,3 +316,15 @@ hook が返すまとまりを、試験導入中の用語で Rig と呼ぶ。**Ri
 8. Cell の操作（キーボード、ドラッグしない操作、読み上げ）
 
 PR はまとめて 0.4.0 として公開する。途中の状態は npm に公開しない。
+
+## 未決定の点
+
+確定後のレビューで見つかった点。該当する PR を始める前に決め、上の表に反映する。
+
+| 時期 | 決めること |
+| --- | --- |
+| 1番目の後 | `CanvasState` は、ブラウザ標準の型と同じ名前になる。`Node` と同じ理由で別の名前にするか |
+| 2番目 | SnapGuide は列か行の片方だけでも指定できる。`Cell` をそのまま使うと両方が必須になるが、それでよいか |
+| 3番目 | 公開する `Side` 型はポップアップの4方向とし、Sidebar の `left` / `right` とは分けるか |
+| 6番目 | Alert などは `tone` の一部だけに対応している。6種類すべてに増やすか、部品ごとに選べる範囲を決めるか |
+| 公開前 | CSS のクラス名が部品名と違うもの（`NavMenu` の `gridra-menu` など）を `MIGRATION.md` に載せる |

@@ -11,7 +11,7 @@ function luminance(hex: string) {
 }
 
 const samples: { language: DocsCodeLanguage; code: string }[] = [
-  { language: "tsx", code: 'import { GridraBox } from "@gridra-ui/react";\n// Layout preview\n<GridraBox padding="md" disabled={false}>Content</GridraBox>' },
+  { language: "tsx", code: 'import { Box } from "@gridra-ui/react";\n// Layout preview\n<Box padding="md" disabled={false}>Content</Box>' },
   { language: "ts", code: '// Node count\nconst count: number = 42;\nfunction label(value: string) { return value; }' },
   { language: "css", code: '/* Panel styles */\n.panel { display: grid; gap: 12px; color: #ffffff; }' },
   { language: "bash", code: '# Install packages\nnpm install @gridra-ui/react\necho "Installed"' },

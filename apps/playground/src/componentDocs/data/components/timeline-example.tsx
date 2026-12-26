@@ -1,7 +1,7 @@
-import { GridraTimeline } from "@gridra-ui/react";
-import type { GridraTimelineItem, GridraTimelineOrientation } from "@gridra-ui/react";
+import { Timeline } from "@gridra-ui/react";
+import type { TimelineItem, TimelineProps } from "@gridra-ui/react";
 
-const history: GridraTimelineItem[] = [
+const history: TimelineItem[] = [
   {
     id: "learning",
     date: "2022年4月",
@@ -27,6 +27,6 @@ const history: GridraTimelineItem[] = [
   },
 ];
 
-export function TimelineExample({ orientation = "vertical" }: { orientation?: GridraTimelineOrientation }) {
-  return <GridraTimeline aria-label="ポートフォリオの活動履歴" items={history} orientation={orientation} />;
+export function TimelineExample({ orientation = "vertical" }: { orientation?: TimelineProps["orientation"] }) {
+  return <Timeline aria-label="ポートフォリオの活動履歴" items={history} orientation={orientation} />;
 }

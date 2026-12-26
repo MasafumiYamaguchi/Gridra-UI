@@ -2,11 +2,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode, useState, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GridraCommandPalette } from "../components/GridraCommandPalette";
-import { GridraContextMenu } from "../components/GridraContextMenu";
-import { GridraDialog } from "../components/GridraDialog";
-import { GridraDropdownMenu } from "../components/GridraDropdownMenu";
-import { GridraPopover } from "../components/GridraPopover";
+import { CommandPalette } from "../components/CommandPalette";
+import { ContextMenu } from "../components/ContextMenu";
+import { Dialog } from "../components/Dialog";
+import { DropdownMenu } from "../components/DropdownMenu";
+import { Popover } from "../components/Popover";
 
 afterEach(() => {
   cleanup();
@@ -26,29 +26,29 @@ describe("focus when an overlay is open from the first render", () => {
   const cases: { name: string; element: ReactNode; expected: () => Element }[] = [
     {
       name: "CommandPalette",
-      element: <GridraCommandPalette defaultOpen items={items} />,
+      element: <CommandPalette defaultOpen items={items} />,
       expected: () => screen.getByRole("textbox"),
     },
     {
       name: "controlled CommandPalette",
-      element: <GridraCommandPalette open items={items} />,
+      element: <CommandPalette open items={items} />,
       expected: () => screen.getByRole("textbox"),
     },
     {
       name: "DropdownMenu",
       element: (
-        <GridraDropdownMenu defaultOpen items={items}>
+        <DropdownMenu defaultOpen items={items}>
           <button>Trigger</button>
-        </GridraDropdownMenu>
+        </DropdownMenu>
       ),
       expected: () => screen.getByRole("menuitem", { name: "Item A" }),
     },
     {
       name: "ContextMenu",
       element: (
-        <GridraContextMenu defaultOpen items={items}>
+        <ContextMenu defaultOpen items={items}>
           <button>Target</button>
-        </GridraContextMenu>
+        </ContextMenu>
       ),
       expected: () => screen.getByRole("menuitem", { name: "Item A" }),
     },
@@ -77,9 +77,9 @@ describe("focus when an overlay is open from the first render", () => {
 
   it("places a ContextMenu inside the viewport", () => {
     render(
-      <GridraContextMenu defaultOpen items={items}>
+      <ContextMenu defaultOpen items={items}>
         <button>Target</button>
-      </GridraContextMenu>,
+      </ContextMenu>,
     );
     const menu = screen.getByRole("menu");
     expect([menu.style.top, menu.style.left]).toEqual(["0px", "0px"]);
@@ -87,10 +87,10 @@ describe("focus when an overlay is open from the first render", () => {
 
   it("draws a nested dialog in front when both are open from the start", () => {
     render(
-      <GridraDialog
+      <Dialog
         defaultOpen
         title="Outer"
-        content={<GridraDialog defaultOpen title="Inner" content="Body" />}
+        content={<Dialog defaultOpen title="Inner" content="Body" />}
       />,
     );
     const outer = screen.getByRole("dialog", { name: "Outer" });
@@ -113,9 +113,9 @@ describe("focus after a modal closes", () => {
   ])("returns to the trigger when the content uses autoFocus ($name)", ({ wrap }) => {
     render(
       wrap(
-        <GridraDialog title="Title" content={<input autoFocus />}>
+        <Dialog title="Title" content={<input autoFocus />}>
           <button>Open</button>
-        </GridraDialog>,
+        </Dialog>,
       ),
     );
     const trigger = screen.getByText("Open");
@@ -129,9 +129,9 @@ describe("focus after a modal closes", () => {
 
   it("returns to the trigger when nothing was focused before opening", () => {
     render(
-      <GridraDialog title="Title" content="Body">
+      <Dialog title="Title" content="Body">
         <button>Open</button>
-      </GridraDialog>,
+      </Dialog>,
     );
     // Safariはボタンを押してもfocusを移さないため、開く前のfocusがbodyになる。
     fireEvent.click(screen.getByText("Open"));
@@ -143,9 +143,9 @@ describe("focus after a modal closes", () => {
 describe("active menu item", () => {
   it("starts from the last item when opened with ArrowUp", () => {
     render(
-      <GridraDropdownMenu items={items}>
+      <DropdownMenu items={items}>
         <button>Trigger</button>
-      </GridraDropdownMenu>,
+      </DropdownMenu>,
     );
     fireEvent.keyDown(screen.getByText("Trigger"), { key: "ArrowUp" });
     expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Item C" }));
@@ -153,9 +153,9 @@ describe("active menu item", () => {
 
   it("starts from the first item each time a controlled menu opens", () => {
     const view = (open: boolean) => (
-      <GridraDropdownMenu items={items} open={open}>
+      <DropdownMenu items={items} open={open}>
         <button>Trigger</button>
-      </GridraDropdownMenu>
+      </DropdownMenu>
     );
     const { rerender } = render(view(true));
     fireEvent.keyDown(document.activeElement!, { key: "End" });
@@ -169,9 +169,9 @@ describe("active menu item", () => {
 
   it("focuses the first item when a disabled open menu is enabled", () => {
     const view = (disabled: boolean) => (
-      <GridraDropdownMenu disabled={disabled} items={items} open>
+      <DropdownMenu disabled={disabled} items={items} open>
         <button>Trigger</button>
-      </GridraDropdownMenu>
+      </DropdownMenu>
     );
     const { rerender } = render(view(true));
     rerender(view(false));
@@ -186,7 +186,7 @@ describe("CommandPalette active item", () => {
       return (
         <>
           <button onClick={() => setOpen(true)}>Reopen</button>
-          <GridraCommandPalette items={items} onOpenChange={setOpen} open={open} />
+          <CommandPalette items={items} onOpenChange={setOpen} open={open} />
         </>
       );
     }
@@ -208,9 +208,9 @@ describe("CommandPalette active item", () => {
 
 it("moves an open ContextMenu to the next right-clicked point", () => {
   render(
-    <GridraContextMenu items={items}>
+    <ContextMenu items={items}>
       <button>Target</button>
-    </GridraContextMenu>,
+    </ContextMenu>,
   );
   const target = screen.getByText("Target");
   fireEvent.contextMenu(target, { clientX: 10, clientY: 20 });
@@ -232,9 +232,9 @@ describe("placement on a narrow screen", () => {
       return this.tagName === "BUTTON" ? anchor : rect(0, 0, ...size);
     });
     render(
-      <GridraPopover content="Content" defaultOpen placement={placement}>
+      <Popover content="Content" defaultOpen placement={placement}>
         <button>Trigger</button>
-      </GridraPopover>,
+      </Popover>,
     );
     const popover = screen.getByText("Content");
     return {

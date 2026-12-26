@@ -1,4 +1,4 @@
-export const GRIDRA_BUILT_IN_THEME_NAMES = [
+export const BUILT_IN_THEME_NAMES = [
   "dark",
   "light",
   "midnight",
@@ -6,9 +6,9 @@ export const GRIDRA_BUILT_IN_THEME_NAMES = [
   "ember",
 ] as const;
 
-export type GridraBuiltInThemeName =
-  (typeof GRIDRA_BUILT_IN_THEME_NAMES)[number];
+export type BuiltInThemeName =
+  (typeof BUILT_IN_THEME_NAMES)[number];
 
-export type GridraThemeName =
-  | GridraBuiltInThemeName
+export type ThemeName =
+  | BuiltInThemeName
   | (string & Record<never, never>);

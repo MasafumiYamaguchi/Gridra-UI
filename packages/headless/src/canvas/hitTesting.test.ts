@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { getGridMetrics } from "./geometry";
 import { hitTestConnections, hitTestNodes } from "./hitTesting";
-import type { GridraCanvasNode, GridraNodeConnection } from "./types";
+import type { CanvasNodeData, CanvasConnection } from "./types";
 
 describe("canvas hit testing helpers", () => {
-  const nodes: GridraCanvasNode[] = [
+  const nodes: CanvasNodeData[] = [
     { id: "a", placement: { column: 1, row: 1 } },
     { id: "b", placement: { column: 3, row: 2 } },
   ];
-  const connections: GridraNodeConnection[] = [
+  const connections: CanvasConnection[] = [
     { sourceId: "a", targetId: "b" },
     { sourceId: "a", targetId: "missing" },
   ];

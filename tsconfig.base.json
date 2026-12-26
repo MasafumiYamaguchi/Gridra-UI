@@ -9,6 +9,12 @@
       "@gridra-ui/core": [
         "packages/core/src/index.ts"
       ],
+      "@gridra-ui/core/internal": [
+        "packages/core/src/internal.ts"
+      ],
+      "@gridra-ui/headless/internal": [
+        "packages/headless/src/internal/index.ts"
+      ],
       "@gridra-ui/react": [
         "packages/react/src/index.ts"
       ],

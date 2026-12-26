@@ -13,7 +13,7 @@ GRIDRA UI は、高密度でパネル中心の GRIDRA らしいインターフ�
 ## パッケージ
 
 - [`@gridra-ui/react`](https://www.npmjs.com/package/@gridra-ui/react): React コンポーネントとインタラクション層。
-- [`@gridra-ui/core`](https://www.npmjs.com/package/@gridra-ui/core): フレームワークに依存しない ID、ジオメトリ型、状態ヘルパー。
+- [`@gridra-ui/core`](https://www.npmjs.com/package/@gridra-ui/core): フレームワークに依存しないジオメトリ型とミニマップの計算。
 - [`@gridra-ui/headless`](https://www.npmjs.com/package/@gridra-ui/headless): Reactの状態・操作Hook、ARIA属性、イベントとrefの合成。
 - [`@gridra-ui/theme`](https://www.npmjs.com/package/@gridra-ui/theme): CSS 変数トークンと5つの組み込みテーマプリセット。
 - `@gridra-ui/playground`: ローカル確認とコンポーネントドキュメント用の Vite アプリ。
@@ -60,7 +60,7 @@ React >=18.2 の既存アプリで、コンポーネントは公開パッケー�
 
 ```tsx
 import { useState } from "react";
-import { GridraSlider, GridraSplitPane } from "@gridra-ui/react";
+import { Slider, SplitPane } from "@gridra-ui/react";
 import "@gridra-ui/theme/base.css";
 import "@gridra-ui/theme/themes.css";
 
@@ -70,10 +70,10 @@ export default function App() {
 
   return (
     <div className="gridra-theme-midnight" style={{ height: 320 }}>
-      <GridraSplitPane sizes={sizes} onSizesChange={setSizes}>
+      <SplitPane sizes={sizes} onSizesChange={setSizes}>
         <div>Tools</div>
         <div>
-          <GridraSlider
+          <Slider
             aria-label="Opacity"
             min={0}
             max={100}
@@ -84,7 +84,7 @@ export default function App() {
           />
         </div>
         <div>Inspector</div>
-      </GridraSplitPane>
+      </SplitPane>
     </div>
   );
 }
@@ -97,9 +97,9 @@ export default function App() {
 `base.css`の読み込みだけで、各部品に既定のトークンを適用します。
 テーマclassは任意のDOMに付けられ、ページの寸法とレイアウトは利用側が指定します。
 
-空間編集には`useGridraCanvas({ state, onStateChange, grid, interactions })`を使います。
+空間編集には`useCanvas({ state, onStateChange, grid, interactions })`を使います。
 利用側が持つ状態は、配置を含む`nodes`、`connections`、`selectedIds`、`selectedConnections`です。
-Hookのgettersを自前のコンテナ、button、ハンドルに取り付け、同じコンテナ内に`overlayProps`を渡した`GridraCanvasOverlay`を配置します。
+Hookのgettersを自前のコンテナ、button、ハンドルに取り付け、同じコンテナ内に`overlayProps`を渡した`CanvasOverlay`を配置します。
 コンテナに寸法を指定し、ノードを均等なCSS Gridの直接の子要素に置きます。
 Hookは要素を描画せず、入力状態も直接変更しません。
 
@@ -140,7 +140,7 @@ packages/react
   React コンポーネントとインタラクション層を export
 
 packages/core
-  フレームワーク非依存の ID、ジオメトリ型、小さな状態ヘルパーを提供
+  フレームワーク非依存のジオメトリ型とミニマップの計算を提供
 
 packages/theme
   カラートークン契約と5つの組み込みテーマプリセットを提供
@@ -199,14 +199,14 @@ playground には、ローカルのコンポーネントドキュメントと表
 
 ## コンポーネントの選び方
 
-新規コードでは、状態表示に `GridraBadge`、メタデータのラベル表示に
-`GridraBadge variant="outline"` を使用してください。
+新規コードでは、状態表示に `Badge`、メタデータのラベル表示に
+`Badge variant="outline"` を使用してください。
 1.0未満のAPI整理として、`GridraTag` と `GridraGrid` および関連する型を削除しました。
-`GridraTag` は `GridraBadge variant="outline"` へ移行してください。
+`GridraTag` は `Badge variant="outline"` へ移行してください。
 ラベルのサイズ、文字の大小、はみ出し対策は維持されます。
 `.gridra-tag*` のCSSセレクターはBadgeのセレクターへ、
 `--gridra-tag-*` の上書き設定は `--gridra-badge-outline-*` へ変更してください。
-項目の選択には `GridraSelectableGrid`、レイアウトには `GridraGridLayout` を使用してください。
+項目の選択には `SelectableGrid`、レイアウトには `GridLayout` を使用してください。
 
 `GridraInline`、`GridraInlineItem`、`GridraCluster` および関連する型も削除しました。
 `.gridra-inline*` / `.gridra-cluster*` のCSSセレクターはStackのセレクターへ変更してください。
@@ -214,9 +214,9 @@ playground には、ローカルのコンポーネントドキュメントと表
 
 ```tsx
 // 横並び（旧GridraInline）
-<GridraStack direction="horizontal" inline align="center" gap="sm" />
+<Stack direction="horizontal" inline align="center" gap="sm" />
 // 折り返し（旧GridraCluster）
-<GridraStack direction="horizontal" wrap align="center" gap="sm" rowGap="md" />
+<Stack direction="horizontal" wrap align="center" gap="sm" rowGap="md" />
 // 残りの幅を埋める子要素（旧GridraInlineItem）
-<GridraStackItem grow />
+<StackItem grow />
 ```

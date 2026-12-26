@@ -35,117 +35,117 @@ Presentational/native components such as Box, Card, Badge, Input, and Textarea
 stay in the styled package. Extract reusable behavior only where it exists;
 do not create a matching headless component for every styled component.
 
-- [x] GridraSelectableGrid: useGridraSelectableGrid and styled integration.
+- [x] SelectableGrid: useSelectableGrid and styled integration.
 
-- [x] GridraPagination: useGridraPagination and styled integration.
+- [x] Pagination: usePagination and styled integration.
 
-- [x] GridraStepper: useGridraStepper and styled integration.
+- [x] Stepper: useStepper and styled integration.
 
-- [x] GridraMenu: useGridraMenu and styled integration.
+- [x] NavMenu: useNavMenu and styled integration.
 
-- [x] GridraTreeView: useGridraTreeView and styled integration.
+- [x] TreeView: useTreeView and styled integration.
 
-- [x] GridraSidebarToggle: useGridraSidebarToggle and styled integration.
+- [x] SidebarToggle: useSidebarToggle and styled integration.
 
-- [x] GridraSidebar: useGridraSidebar and styled integration.
+- [x] Sidebar: useSidebar and styled integration.
 
-- [x] GridraSplitPane: useGridraSplitPane and styled integration.
+- [x] SplitPane: useSplitPane and styled integration.
 
-- [x] GridraPopover: useGridraPopover and styled integration.
+- [x] Popover: usePopover and styled integration.
 
-- [x] GridraTooltip: useGridraTooltip and styled integration.
+- [x] Tooltip: useTooltip and styled integration.
 
-- [x] GridraHoverCard: useGridraHoverCard and styled integration.
+- [x] HoverCard: useHoverCard and styled integration.
 
-- [x] GridraDialog: useGridraDialog and styled integration.
+- [x] Dialog: useDialog and styled integration.
 
-- [x] GridraDropdownMenu: useGridraDropdownMenu and styled integration.
+- [x] DropdownMenu: useDropdownMenu and styled integration.
 
-- [x] GridraContextMenu: useGridraContextMenu and styled integration.
+- [x] ContextMenu: useContextMenu and styled integration.
 
-- [x] GridraCommandPalette: useGridraCommandPalette and styled integration.
+- [x] CommandPalette: useCommandPalette and styled integration.
 
-- [x] GridraToast: useGridraToastQueue and styled integration.
+- [x] Toast: useToastQueue and styled integration.
 
-- [x] GridraField: useGridraField and styled integration.
+- [x] Field: useField and styled integration.
 
-- [x] GridraCheckbox: useGridraCheckbox and styled integration.
+- [x] Checkbox: useCheckbox and styled integration.
 
-- [x] GridraRadio: useGridraRadio and styled integration.
+- [x] Radio: useRadio and styled integration.
 
-- [x] GridraSwitch: getGridraSwitchProps and styled integration.
+- [x] Switch: getSwitchProps and styled integration.
 
-- [x] GridraSlider: useGridraSlider and styled integration.
+- [x] Slider: useSlider and styled integration.
 
-- [x] GridraButton: getGridraButtonProps and styled integration.
+- [x] Button: getButtonProps and styled integration.
 
-- [x] GridraIconButton: getGridraIconButtonProps and styled integration.
+- [x] IconButton: getIconButtonProps and styled integration.
 
-- [x] GridraBreadcrumb: useGridraBreadcrumb and styled integration.
+- [x] Breadcrumb: useBreadcrumb and styled integration.
 
-- [x] GridraInspectorPanel: useGridraInspectorPanel and styled integration.
+- [x] InspectorPanel: useInspectorPanel and styled integration.
 
-- [x] GridraPropertiesPanel: useGridraPropertiesPanel and styled integration.
+- [x] PropertiesPanel: usePropertiesPanel and styled integration.
 
-- [x] GridraProgress: getGridraProgress and styled integration.
+- [x] Progress: getProgress and styled integration.
 
-- [x] GridraAvatar: getGridraAvatar and styled integration.
+- [x] Avatar: getAvatar and styled integration.
 
-- [x] GridraMinimap: getGridraMinimap and styled integration.
+- [x] Minimap: getMinimap and styled integration.
 
-- [x] GridraInput: useControlDescriptionIds and styled integration.
+- [x] Input: native input with styled integration; useField covers custom markup.
 
-- [x] GridraToolbar: getGridraToolbar and styled integration.
+- [x] Toolbar: getToolbar and styled integration.
 
 ## Current Implemented Surface
 
 - [x] Parent-free CSS tokens and scoped theme classes
-- [x] `useGridraCanvas` and `GridraCanvasOverlay`
-- [x] `GridraSelectableGrid` (`GridraGrid` has been removed)
-- [x] `GridraPanel`
-- [x] `GridraNode`
-- [x] `GridraMinimap`
-- [x] `GridraInspectorPanel`
-- [x] `GridraPropertiesPanel`
-- [x] `GridraSelectionBox`
-- [x] `GridraDragHandle`
-- [x] `GridraResizeHandle`
-- [x] `GridraConnectionHandle`
-- [x] `GridraSnapGuide`
-- [x] `GridraToolbar`
-- [x] `GridraTooltip`
-- [x] `GridraPopover`
-- [x] `GridraDialog`
-- [x] `GridraDropdownMenu`
-- [x] `GridraContextMenu`
-- [x] `GridraCommandPalette`
-- [x] `GridraHoverCard`
-- [x] `GridraAvatar`
-- [x] `GridraBadge`
-- [x] `GridraButton`
-- [x] `GridraCheckbox`
-- [x] `GridraDivider`
-- [x] `GridraField`
-- [x] `GridraIconButton`
-- [x] `GridraInput`
-- [x] `GridraLabel`
-- [x] `GridraMenu`
-- [x] `GridraRadio`
-- [x] `GridraSelect`
-- [x] `GridraSlider`
-- [x] `GridraSidebar`
-- [x] `GridraSpinner`
-- [x] `GridraSwitch`
-- [x] `GridraTextarea`
-- [x] `GridraBox`
-- [x] `GridraGridLayout`
-- [x] `GridraStack`
-- [x] `GridraSplitPane`
-- [x] `GridraAccordion`
-- [x] `GridraBreadcrumb`
-- [x] `GridraTabs`
-- [x] `GridraTreeView`
-- [x] `GridraTimeline`
+- [x] `useCanvas` and `CanvasOverlay`
+- [x] `SelectableGrid` (`GridraGrid` has been removed)
+- [x] `Panel`
+- [x] `CanvasNode`
+- [x] `Minimap`
+- [x] `InspectorPanel`
+- [x] `PropertiesPanel`
+- [x] `SelectionBox`
+- [x] `DragHandle`
+- [x] `ResizeHandle`
+- [x] `ConnectionHandle`
+- [x] `SnapGuide`
+- [x] `Toolbar`
+- [x] `Tooltip`
+- [x] `Popover`
+- [x] `Dialog`
+- [x] `DropdownMenu`
+- [x] `ContextMenu`
+- [x] `CommandPalette`
+- [x] `HoverCard`
+- [x] `Avatar`
+- [x] `Badge`
+- [x] `Button`
+- [x] `Checkbox`
+- [x] `Divider`
+- [x] `Field`
+- [x] `IconButton`
+- [x] `Input`
+- [x] `Label`
+- [x] `NavMenu`
+- [x] `Radio`
+- [x] `Select`
+- [x] `Slider`
+- [x] `Sidebar`
+- [x] `Spinner`
+- [x] `Switch`
+- [x] `Textarea`
+- [x] `Box`
+- [x] `GridLayout`
+- [x] `Stack`
+- [x] `SplitPane`
+- [x] `Accordion`
+- [x] `Breadcrumb`
+- [x] `Tabs`
+- [x] `TreeView`
+- [x] `Timeline`
 
 ## Priority 1: Gridra Core
 
@@ -194,12 +194,12 @@ Layout components should support dense application surfaces rather than marketin
 - [x] Inline
 - [x] Cluster
 - [x] Grid Layout
-- [x] Container (Integrated into `GridraBox`)
+- [x] Container (Integrated into `Box`)
 - [x] Split Pane
-- [x] Resizable Panel Group (Integrated into `GridraSplitPane` three-pane mode)
+- [x] Resizable Panel Group (Integrated into `SplitPane` three-pane mode)
 - [x] Sidebar
-- [x] Header (Out of scope as library component; compose with `GridraBox` / `GridraStack`)
-- [x] Footer (Out of scope as library component; compose with `GridraBox` / `GridraStack`)
+- [x] Header (Out of scope as library component; compose with `Box` / `Stack`)
+- [x] Footer (Out of scope as library component; compose with `Box` / `Stack`)
 
 ## Priority 4: Overlays And Interaction
 
@@ -222,7 +222,7 @@ Useful once the playground and documentation need more structure.
 - [x] Breadcrumb
 - [x] Accordion
 - [x] Tree View
-- [x] GridraMenu
+- [x] NavMenu
 - [x] Pagination
 - [x] Stepper
 
@@ -311,11 +311,11 @@ Track option complexity as a design risk before adding more option-heavy compone
 
 Keep interaction extraction small enough that component-specific accessibility behavior stays readable.
 
-1. [ ] Shared item helpers first: before extracting keyboard behavior, add small internal helpers for repeated command-item derivation such as filtering command items, filtering enabled items, mapping enabled ids, and resolving a bounded active index. Keep these helpers pure and data-only so `GridraDropdownMenu`, `GridraContextMenu`, and `GridraCommandPalette` can share the same item preparation rules without sharing DOM or focus behavior.
+1. [ ] Shared item helpers first: before extracting keyboard behavior, add small internal helpers for repeated command-item derivation such as filtering command items, filtering enabled items, mapping enabled ids, and resolving a bounded active index. Keep these helpers pure and data-only so `DropdownMenu`, `ContextMenu`, and `CommandPalette` can share the same item preparation rules without sharing DOM or focus behavior.
 2. [ ] Shared boundary helpers: centralize simple index boundary logic such as clamp and wrap in internal pure functions. Use clamp where the component should stay at the nearest valid item, and wrap where menu-style arrow navigation should cycle from end to start.
 3. [ ] ID-based navigation resolver: extract only the shared item-switching decision for command-like components. The helper should accept enabled item ids, the current id or index, the requested key/action, and a boundary mode such as clamp or wrap, then return the next id/index plus whether the key was handled.
 4. [x] Share DOM effects only after the behavior is proven identical. Mounting, modal focus, layering (Escape, outside press, Tab), positioning and timers now live in `packages/headless/src/internal`; see "Effects" in `DEVELOPMENT_NOTES.md`. Keep `preventDefault`, `stopPropagation`, key handling and action dispatch inside each component.
-5. [ ] Cover the helpers and resolver with pure tests first: include empty lists, single item, first/last boundaries, disabled items already filtered out, enabled-id derivation, clamp behavior for `GridraCommandPalette`, and wrap behavior for menu-style components.
+5. [ ] Cover the helpers and resolver with pure tests first: include empty lists, single item, first/last boundaries, disabled items already filtered out, enabled-id derivation, clamp behavior for `CommandPalette`, and wrap behavior for menu-style components.
 
 ## Suggested Implementation Order
 
@@ -339,20 +339,20 @@ Keep interaction extraction small enough that component-specific accessibility b
 Prefer one entry point per task. Before 1.0, remove redundant APIs instead of
 maintaining aliases and wrappers. Document breaking changes and migration paths.
 
-- Flex layouts: `GridraStack` owns vertical/horizontal, inline display, wrapping,
-  independent rowGap, separators, and `GridraStackItem grow`. `GridraInline`,
+- Flex layouts: `Stack` owns vertical/horizontal, inline display, wrapping,
+  independent rowGap, separators, and `StackItem grow`. `GridraInline`,
   `GridraInlineItem`, and `GridraCluster`, their types, and legacy CSS selectors
   have been removed. Migrate to Stack and StackItem.
-- Item selection and layout: keep `GridraSelectableGrid` and `GridraGridLayout`
+- Item selection and layout: keep `SelectableGrid` and `GridLayout`
   separate; the old `GridraGrid` name and its types have been removed.
 - Form composition: consolidate label, hint/error association, and field state
-  through `GridraField` while preserving custom-control escape hatches.
+  through `Field` while preserving custom-control escape hatches.
 - Editor panels: share field rendering and numeric parsing; align Inspector
   placement with the Node placement model before removing caller-side adapters.
 - Surfaces: make Panel a content surface, Sidebar the app-shell region, and Card
   the media/description/footer surface. Simplify contracts and document migrations
   rather than preserving a redundant sidebar role on Panel.
-- Navigation: `GridraMenu` is persistent navigation (`nav`/list and links).
+- Navigation: `NavMenu` is persistent navigation (`nav`/list and links).
   DropdownMenu and ContextMenu are command menus (`role=menu`). Share command
   metadata and keyboard helpers without treating navigation and actions as one widget.
 - Overlay and button internals: share modal focus handling and button state

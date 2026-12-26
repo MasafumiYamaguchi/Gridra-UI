@@ -1,69 +1,69 @@
 import type { HTMLAttributes } from "react";
-import type { GridraId, GridraMinimapPlacement, GridraRect } from "@gridra-ui/core";
+import type { MinimapPlacement, Orientation, Rect } from "@gridra-ui/core";
 
-export interface GridraCanvasNode {
-  id: GridraId;
-  placement: GridraNodePlacement;
+export interface CanvasNodeData {
+  id: string;
+  placement: NodePlacement;
 }
 
-export interface GridraNodeConnection {
-  sourceId: GridraId;
-  targetId: GridraId;
+export interface CanvasConnection {
+  sourceId: string;
+  targetId: string;
 }
 
 /** 保存する状態は利用側が管理し、ノード固有の追加フィールドも保持する。 */
-export interface GridraCanvasState<TNode extends GridraCanvasNode = GridraCanvasNode> {
+export interface CanvasState<TNode extends CanvasNodeData = CanvasNodeData> {
   nodes: TNode[];
-  connections: GridraNodeConnection[];
-  selectedIds: GridraId[];
-  selectedConnections: GridraNodeConnection[];
+  connections: CanvasConnection[];
+  selectedIds: string[];
+  selectedConnections: CanvasConnection[];
 }
 
-export type GridraSelectionMode = "replace" | "additive" | "toggle";
-export interface GridraSelectionModifierKeys {
+export type CanvasSelectionMode = "replace" | "additive" | "toggle";
+export interface CanvasSelectionModifierKeys {
   additive?: "Shift";
   toggle?: "Meta" | "Control";
 }
 
-export interface UseGridraCanvasOptions<TNode extends GridraCanvasNode = GridraCanvasNode> {
-  state: GridraCanvasState<TNode>;
-  onStateChange: (next: GridraCanvasState<TNode>, previous: GridraCanvasState<TNode>) => void;
+export interface UseCanvasOptions<TNode extends CanvasNodeData = CanvasNodeData> {
+  state: CanvasState<TNode>;
+  onStateChange: (next: CanvasState<TNode>, previous: CanvasState<TNode>) => void;
   grid?: { columns?: number; rows?: number };
   interactions?: {
     dragging?: boolean;
     resizing?: boolean;
     connecting?: boolean;
     rangeSelection?: boolean;
-    selectionMode?: GridraSelectionMode;
-    selectionModifierKeys?: GridraSelectionModifierKeys;
+    selectionMode?: CanvasSelectionMode;
+    selectionModifierKeys?: CanvasSelectionModifierKeys;
   };
 }
 
-export interface GridraConnectionSegment {
-  connection: GridraNodeConnection;
+export interface CanvasConnectionSegment {
+  connection: CanvasConnection;
   path: string;
   selected?: boolean;
 }
-export interface GridraCanvasSnapGuide {
+export interface CanvasSnapGuide {
   end?: number;
-  orientation: GridraSnapGuideOrientation;
+  orientation: Orientation;
   position: number;
   start?: number;
 }
 
 /** paddingとgapを含むコンテナ内のピクセル座標で描画する。 */
-export interface GridraCanvasOverlayProps extends HTMLAttributes<HTMLDivElement> {
+export interface CanvasOverlayProps extends HTMLAttributes<HTMLDivElement> {
   width: number;
   height: number;
-  segments: GridraConnectionSegment[];
+  segments: CanvasConnectionSegment[];
   previewPath?: string;
-  selectionRect?: GridraRect;
-  snapGuides: GridraCanvasSnapGuide[];
-  gridLines?: GridraCanvasSnapGuide[];
-  onConnectionSelect?: (connection: GridraNodeConnection) => void;
+  selectionRect?: Rect;
+  snapGuides: CanvasSnapGuide[];
+  gridLines?: CanvasSnapGuide[];
+  onConnectionSelect?: (connection: CanvasConnection) => void;
 }
 
 /** 空間操作で共有する型。描画コンポーネントへの依存を持たせない。 */
-export type GridraNodePlacement = GridraMinimapPlacement;
-export type GridraSnapGuideOrientation = "vertical" | "horizontal";
-export type GridraConnectionHandleKind = "input" | "output";
+export type NodePlacement = MinimapPlacement;
+export type { Orientation };
+export type ConnectionHandleKind = "input" | "output";

@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { GridraStepper } from "@gridra-ui/react";
+import { Stepper } from "@gridra-ui/react";
 import * as ts from "typescript";
 
 const cssRelativePath = "../../../../packages/theme/src/base.css";
@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 it.each(["cards", "ruler", "line", "boxes"] as const)("keeps disabled %s states distinct without compounding opacity", (variant) => {
-  render(<GridraStepper variant={variant} disabled currentId="current" items={[
+  render(<Stepper variant={variant} disabled currentId="current" items={[
     { id: "done", label: "Done" }, { id: "current", label: "Current" },
     { id: "pending", label: "Pending" }, { id: "locked", label: "Locked", disabled: true },
   ]} />);
@@ -33,15 +33,15 @@ it.each(["cards", "ruler", "line", "boxes"] as const)("keeps disabled %s states 
 });
 
 it("gives a single ruler label the full flex width", () => {
-  const { rerender } = render(<GridraStepper variant="ruler" items={[{ id: "only", label: "Only" }]} />);
+  const { rerender } = render(<Stepper variant="ruler" items={[{ id: "only", label: "Only" }]} />);
   expect(getComputedStyle(screen.getByRole("listitem")).flexGrow).toBe("1");
   expect(getComputedStyle(screen.getByRole("button")).alignItems).toBe("flex-end");
-  rerender(<GridraStepper variant="ruler" items={[{ id: "first", label: "First" }, { id: "last", label: "Last" }]} />);
+  rerender(<Stepper variant="ruler" items={[{ id: "first", label: "First" }, { id: "last", label: "Last" }]} />);
   expect(getComputedStyle(screen.getAllByRole("listitem")[0]).flexGrow).toBe("0.5");
 });
 
 it.each(["cards", "line"] as const)("contains a long %s sequence in a local scroll area", (variant) => {
-  render(<GridraStepper variant={variant} style={{ width: 600 }} items={Array.from({ length: 8 }, (_, index) => ({
+  render(<Stepper variant={variant} style={{ width: 600 }} items={Array.from({ length: 8 }, (_, index) => ({
     id: String(index), label: `Workflow step ${index + 1}`,
   }))} />);
   const navStyle = getComputedStyle(screen.getByRole("navigation"));
