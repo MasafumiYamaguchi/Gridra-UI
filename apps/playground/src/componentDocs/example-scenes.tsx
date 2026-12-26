@@ -611,6 +611,20 @@ function ExampleCommandPalette2() {
   );
 }
 
+function ExampleCommandPalette3() {
+  return (
+    <div className="docs-example-content docs-example-content--gridra-command-palette">
+      <CommandPalette
+        trigger={<Button>Open commands</Button>}
+        items={[
+          { id: "new", label: "New File" },
+          { id: "save", label: "Save" },
+        ]}
+      />
+    </div>
+  );
+}
+
 function ExampleConnectionHandle1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-connection-handle">
@@ -680,14 +694,12 @@ function ExampleDialog1() {
       <Dialog
         title="Confirm"
         description="Are you sure you want to proceed?"
-        content={
-          <Stack gap="sm">
-            <Button variant="primary">Proceed</Button>
-            <Button variant="ghost">Cancel</Button>
-          </Stack>
-        }
+        trigger={<Button>Open Dialog</Button>}
       >
-        <Button>Open Dialog</Button>
+        <Stack gap="sm">
+          <Button variant="primary">Proceed</Button>
+          <Button variant="ghost">Cancel</Button>
+        </Stack>
       </Dialog>
     </div>
   );
@@ -699,12 +711,12 @@ function ExampleDialog2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-dialog">
       <Dialog
-        content={<Label>Settings content</Label>}
         onOpenChange={(next) => setOpen(next)}
         open={open}
         title="Settings"
+        trigger={<Button>Configure</Button>}
       >
-        <Button>Configure</Button>
+        <Label>Settings content</Label>
       </Dialog>
     </div>
   );
@@ -714,15 +726,36 @@ function ExampleDialog3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-dialog">
       <Dialog
-        content={
-          <Box padding="md" surface="input">
-            Full-width content
-          </Box>
-        }
         size="fullscreen"
         title="Editor"
+        trigger={<Button>Expand</Button>}
       >
-        <Button>Expand</Button>
+        <Box padding="md" surface="input">
+          Full-width content
+        </Box>
+      </Dialog>
+    </div>
+  );
+}
+
+function ExampleDialog4() {
+  return (
+    <div className="docs-example-content docs-example-content--gridra-dialog">
+      <Dialog
+        trigger={<Button>Delete project</Button>}
+        title="Delete project?"
+        actions={({ close }) => (
+          <>
+            <Button variant="ghost" onClick={close}>
+              Keep project
+            </Button>
+            <Button variant="primary" onClick={close}>
+              Delete
+            </Button>
+          </>
+        )}
+      >
+        <Label>This cannot be undone.</Label>
       </Dialog>
     </div>
   );
@@ -764,9 +797,8 @@ function ExampleDropdownMenu1() {
           { id: "delete", label: "Delete", destructive: true },
         ]}
         onAction={(id) => console.log(id)}
-      >
-        <Button>Actions</Button>
-      </DropdownMenu>
+        trigger={<Button>Actions</Button>}
+      />
     </div>
   );
 }
@@ -781,9 +813,8 @@ function ExampleDropdownMenu2() {
           { type: "separator" as const },
           { id: "close", label: "Close" },
         ]}
-      >
-        <Button>File</Button>
-      </DropdownMenu>
+        trigger={<Button>File</Button>}
+      />
     </div>
   );
 }
@@ -927,18 +958,14 @@ function ExampleGridLayout3() {
 function ExampleHoverCard1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-hover-card">
-      <HoverCard
-        content={
-          <Stack gap="sm" style={{ minWidth: 200 }}>
-            <Label>User Profile</Label>
-            <Stack gap="xs">
-              <Badge>Premium</Badge>
-              <Badge tone="muted">Member since 2024</Badge>
-            </Stack>
+      <HoverCard trigger={<Avatar fallback="UN" size="md" />}>
+        <Stack gap="sm" style={{ minWidth: 200 }}>
+          <Label>User Profile</Label>
+          <Stack gap="xs">
+            <Badge>Premium</Badge>
+            <Badge tone="muted">Member since 2024</Badge>
           </Stack>
-        }
-      >
-        <Avatar fallback="UN" size="md" />
+        </Stack>
       </HoverCard>
     </div>
   );
@@ -950,11 +977,11 @@ function ExampleHoverCard2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-hover-card">
       <HoverCard
-        content={<Label>Controlled content</Label>}
         open={isOpen}
         onOpenChange={(next) => setIsOpen(next)}
+        trigger={<Button>Info</Button>}
       >
-        <Button>Info</Button>
+        <Label>Controlled content</Label>
       </HoverCard>
     </div>
   );
@@ -964,12 +991,10 @@ function ExampleHoverCard3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-hover-card">
       <HoverCard
-        width="320px"
-        minWidth="240px"
-        maxHeight="40vh"
-        content={<Label>Fixed-width preview content</Label>}
+        style={{ width: "320px", minWidth: "240px", maxHeight: "40vh" }}
+        trigger={<Button>Preview</Button>}
       >
-        <Button>Preview</Button>
+        <Label>Fixed-width preview content</Label>
       </HoverCard>
     </div>
   );
@@ -1299,18 +1324,14 @@ function ExamplePanel1() {
 function ExamplePopover1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-popover">
-      <Popover
-        content={
-          <Stack gap="sm" style={{ minWidth: 160 }}>
-            <Label>Options</Label>
-            <Stack gap="xs">
-              <Checkbox label="Snap to grid" defaultChecked />
-              <Checkbox label="Show labels" />
-            </Stack>
+      <Popover trigger={<Button>Settings</Button>}>
+        <Stack gap="sm" style={{ minWidth: 160 }}>
+          <Label>Options</Label>
+          <Stack gap="xs">
+            <Checkbox label="Snap to grid" defaultChecked />
+            <Checkbox label="Show labels" />
           </Stack>
-        }
-      >
-        <Button>Settings</Button>
+        </Stack>
       </Popover>
     </div>
   );
@@ -1322,11 +1343,11 @@ function ExamplePopover2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-popover">
       <Popover
-        content={<Label>Controlled content</Label>}
         open={open}
         onOpenChange={(next) => setOpen(next)}
+        trigger={<Button>Toggle</Button>}
       >
-        <Button>Toggle</Button>
+        <Label>Controlled content</Label>
       </Popover>
     </div>
   );
@@ -1335,8 +1356,8 @@ function ExamplePopover2() {
 function ExamplePopover3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-popover">
-      <Popover content="Unreachable" disabled>
-        <Button>Disabled trigger</Button>
+      <Popover disabled trigger={<Button>Disabled trigger</Button>}>
+        Unreachable
       </Popover>
     </div>
   );
@@ -1927,7 +1948,7 @@ function ExampleToolbar1() {
 function ExampleTooltip1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-tooltip">
-      <Tooltip content="Helpful hint" placement="top">
+      <Tooltip content="Helpful hint" side="top">
         <Button size="sm">Hover me</Button>
       </Tooltip>
     </div>
@@ -1939,9 +1960,9 @@ function ExampleTooltip2() {
     <div className="docs-example-content docs-example-content--gridra-tooltip">
       <Tooltip
         content="Longer text with width control."
-        placement="right"
+        side="right"
         size="lg"
-        maxWidth={280}
+        style={{ maxWidth: 280 }}
       >
         <IconButton label="Info">i</IconButton>
       </Tooltip>
@@ -2255,7 +2276,7 @@ function ExampleHeadlessPopover() {
   return (
     <section>
       <button {...popover.getTriggerProps()}>Open custom popover</button>
-      {popover.currentOpen ? (
+      {popover.open ? (
         <div {...popover.getContentProps()}>Custom popover content</div>
       ) : null}
     </section>
@@ -2263,12 +2284,12 @@ function ExampleHeadlessPopover() {
 }
 
 function ExampleHeadlessTooltip() {
-  const tooltip = useTooltip({ showDelay: 0 });
+  const tooltip = useTooltip({ openDelay: 0 });
 
   return (
     <section>
       <button {...tooltip.getTriggerProps()}>Custom help</button>
-      {tooltip.currentOpen ? (
+      {tooltip.open ? (
         <div {...tooltip.getContentProps()}>Custom tooltip content</div>
       ) : null}
     </section>
@@ -2276,12 +2297,12 @@ function ExampleHeadlessTooltip() {
 }
 
 function ExampleHeadlessHoverCard() {
-  const card = useHoverCard({ showDelay: 0, hideDelay: 0 });
+  const card = useHoverCard({ openDelay: 0, closeDelay: 0 });
 
   return (
     <section>
       <button {...card.getTriggerProps()}>Custom hover card</button>
-      {card.currentOpen ? (
+      {card.open ? (
         <div {...card.getContentProps()} aria-label="Custom card">
           Custom card content
         </div>
@@ -2296,9 +2317,9 @@ function ExampleHeadlessDialog() {
   return (
     <section>
       <button {...dialog.getTriggerProps()}>Open custom dialog</button>
-      {dialog.currentOpen ? (
+      {dialog.open ? (
         <div {...dialog.getBackdropProps()}>
-          <div {...dialog.getDialogProps()}>
+          <div {...dialog.getContentProps()}>
             <h2 id={dialog.titleId}>Custom dialog</h2>
             <button {...dialog.getCloseProps()}>Close custom dialog</button>
           </div>
@@ -2314,8 +2335,8 @@ function ExampleHeadlessDropdownMenu() {
   return (
     <section>
       <button {...menu.getTriggerProps()}>Open custom menu</button>
-      {menu.currentOpen ? (
-        <div {...menu.getMenuProps()}>
+      {menu.open ? (
+        <div {...menu.getContentProps()}>
           <button {...menu.getItemProps("a")}>Action</button>
         </div>
       ) : null}
@@ -2328,9 +2349,9 @@ function ExampleHeadlessContextMenu() {
 
   return (
     <section>
-      <button {...menu.getTargetProps()}>Custom context target</button>
-      {menu.currentOpen ? (
-        <div {...menu.getMenuProps()}>
+      <button {...menu.getTriggerProps()}>Custom context target</button>
+      {menu.open ? (
+        <div {...menu.getContentProps()}>
           <button {...menu.getItemProps("a")}>Action</button>
         </div>
       ) : null}
@@ -2349,8 +2370,8 @@ function ExampleHeadlessCommandPalette() {
   return (
     <section>
       <button onClick={() => palette.setOpen(true)}>Open custom palette</button>
-      {palette.currentOpen ? (
-        <div {...palette.getDialogProps()}>
+      {palette.open ? (
+        <div {...palette.getContentProps()}>
           <h2 id={palette.titleId}>Custom commands</h2>
           <input
             {...palette.getInputProps({ "aria-label": "Search commands" })}
@@ -2674,6 +2695,7 @@ export const examplePreviews: Record<string, Record<string, ReactNode>> = {
   "CommandPalette": {
     "Basic command palette": <ExampleCommandPalette1 />,
     "Controlled with trigger": <ExampleCommandPalette2 />,
+    "With trigger": <ExampleCommandPalette3 />,
   },
   "ConnectionHandle": {
     "Input and output": <ExampleConnectionHandle1 />,
@@ -2689,6 +2711,7 @@ export const examplePreviews: Record<string, Record<string, ReactNode>> = {
     "Basic trigger dialog": <ExampleDialog1 />,
     "Controlled dialog": <ExampleDialog2 />,
     "Fullscreen dialog": <ExampleDialog3 />,
+    "Dialog with actions": <ExampleDialog4 />,
   },
   "Divider": {
     "Horizontal dividers": <ExampleDivider1 />,

@@ -92,11 +92,11 @@ describe("ContextMenu", () => {
     expect(screen.getByRole("menu")).toBeDefined();
   });
 
-  it("does not close on action when closeOnAction is false", () => {
+  it("does not close on action when closeOnSelect is false", () => {
     const onAction = vi.fn();
     render(
       <ContextMenu
-        closeOnAction={false}
+        closeOnSelect={false}
         items={basicItems}
         onAction={onAction}
         defaultOpen

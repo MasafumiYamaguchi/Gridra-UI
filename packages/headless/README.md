@@ -28,10 +28,10 @@ export function SettingsDialog() {
   return (
     <>
       <button {...dialog.getTriggerProps()}>Open settings</button>
-      {dialog.currentOpen && dialog.portalMounted
+      {dialog.open && dialog.portalMounted
         ? createPortal(
             <div {...dialog.getBackdropProps({ className: "backdrop" })}>
-              <div {...dialog.getDialogProps({ className: "dialog" })}>
+              <div {...dialog.getContentProps({ className: "dialog" })}>
                 <h2 id={dialog.titleId}>Settings</h2>
                 <button {...dialog.getCloseProps()}>Close</button>
               </div>

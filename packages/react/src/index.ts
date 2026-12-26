@@ -59,3 +59,4 @@ export * from "./components/TreeView/index.js";
 export * from "./components/Popover/index.js";
 export * from "./components/Tooltip/index.js";
 export * from "./theme.js";
+export type { Side } from "@gridra-ui/headless";

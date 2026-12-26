@@ -1,19 +1,17 @@
-import { useHoverCard } from "@gridra-ui/headless";
+import { useHoverCard, type Side } from "@gridra-ui/headless";
 import {
   cloneElement,
   isValidElement,
-  type CSSProperties,
   type HTMLAttributes,
   type ReactElement,
-  type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "../../internal/classNames.js";
 import { getChildRef } from "../../internal/getChildRef.js";
+import { renderLayerContent, type LayerContent } from "../../internal/layerContent.js";
+import { getLayerStyle } from "../../internal/layerStyle.js";
 import { getPortalTarget } from "../../internal/theme.js";
 import { usePortalTheme } from "../../internal/portalTheme.js";
-
-export type HoverCardPlacement = "top" | "right" | "bottom" | "left";
 
 type HoverCardSize = "sm" | "md" | "lg";
 
@@ -22,21 +20,15 @@ export interface HoverCardProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   "content" | "children" | "onChange"
 > {
-  children: ReactElement<Record<string, unknown>>;
-  content: ReactNode;
-  placement?: HoverCardPlacement;
+  trigger: ReactElement<Record<string, unknown>>;
+  children: LayerContent;
+  side?: Side;
   size?: HoverCardSize;
-  width?: string;
-  minWidth?: string;
-  maxWidth?: string;
-  height?: string;
-  minHeight?: string;
-  maxHeight?: string;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
-  showDelay?: number;
-  hideDelay?: number;
+  openDelay?: number;
+  closeDelay?: number;
   disabled?: boolean;
   closeOnEscape?: boolean;
 }
@@ -46,94 +38,90 @@ const HOVER_CARD_OFFSET = 4;
 export function HoverCard({
   children,
   className,
+  closeDelay,
   closeOnEscape = true,
-  content,
   defaultOpen = false,
   disabled = false,
-  height,
-  hideDelay,
-  maxHeight,
-  maxWidth,
-  minHeight,
-  minWidth,
   onOpenChange,
   open,
-  placement = "bottom",
-  showDelay,
+  openDelay,
+  side = "bottom",
   size = "md",
   style,
-  width,
+  trigger,
   ...props
 }: HoverCardProps) {
   const {
-    currentOpen,
+    open: isOpen,
     portalMounted,
-    anchorRef,
-    resolvedPlacement,
+    triggerRef,
+    resolvedSide,
     getTriggerProps,
     getContentProps,
+    close,
   } = useHoverCard({
     open,
     defaultOpen,
     onOpenChange,
-    showDelay,
-    hideDelay,
+    openDelay,
+    closeDelay,
     disabled,
     closeOnEscape,
-    placement,
+    side,
     offset: HOVER_CARD_OFFSET,
   });
   const portalTheme = usePortalTheme(
-    anchorRef,
+    triggerRef,
     undefined,
-    currentOpen && !disabled && portalMounted,
+    isOpen && !disabled && portalMounted,
   );
 
-  // childrenが有効なReact要素でない場合は何もレンダリングしない
-  if (!isValidElement(children)) {
-    console.warn("HoverCard: children must be a valid React element.");
+  // triggerが有効なReact要素でない場合は何もレンダリングしない
+  if (!isValidElement(trigger)) {
+    console.warn("HoverCard: trigger must be a valid React element.");
 
     return null;
   }
 
   const anchorProps = getTriggerProps<HTMLElement>({
-    ...children.props,
-    ref: getChildRef<HTMLElement>(children),
+    ...trigger.props,
+    ref: getChildRef<HTMLElement>(trigger),
   });
   const cardClassName = cx(
     "gridra-portal-root",
     portalTheme.className,
     "gridra-hover-card",
-    `gridra-hover-card--${resolvedPlacement}`,
+    `gridra-hover-card--${resolvedSide}`,
     `gridra-hover-card--${size}`,
     className,
   );
 
-  // ユーザー指定の style を保ちつつ、サイズ指定用 CSS 変数を付与する。
-  // 任意サイズはCSS変数でtheme側へ渡し、classの種類を増やさない。
+  // 大きさは利用側のstyleで指定する。
   // id / role / ref、カード側のhover・focus処理、座標(top / left)・位置指定はgetContentPropsが付与する。
   const contentProps = getContentProps({
     ...props,
     className: cardClassName,
-    style: {
-      ...portalTheme.style,
-      ...style,
-      "--gridra-hover-card-width": width,
-      "--gridra-hover-card-min-width": minWidth,
-      "--gridra-hover-card-max-width": maxWidth,
-      "--gridra-hover-card-height": height,
-      "--gridra-hover-card-min-height": minHeight,
-      "--gridra-hover-card-max-height": maxHeight,
-    } as CSSProperties,
+    style: getLayerStyle(
+      portalTheme.style,
+      style,
+      "--gridra-hover-card-max-width",
+      [
+        "--gridra-hover-card-width",
+        "--gridra-hover-card-min-width",
+        "--gridra-hover-card-height",
+        "--gridra-hover-card-min-height",
+        "--gridra-hover-card-max-height",
+      ],
+    ),
   });
   const portalTarget = getPortalTarget();
 
   return (
     <>
-      {cloneElement(children, anchorProps)}
-      {currentOpen && !disabled && portalMounted && portalTarget
+      {cloneElement(trigger, anchorProps)}
+      {isOpen && !disabled && portalMounted && portalTarget
         ? createPortal(
-            <div {...contentProps}>{content}</div>,
+            <div {...contentProps}>{renderLayerContent(children, close)}</div>,
             portalTarget,
           )
         : null}

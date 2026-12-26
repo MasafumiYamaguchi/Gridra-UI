@@ -1,5 +1,6 @@
 import { useDialog } from "@gridra-ui/headless";
 import {
+  Children,
   cloneElement,
   isValidElement,
   type HTMLAttributes,
@@ -10,6 +11,7 @@ import {
 import { createPortal } from "react-dom";
 import { cx } from "../../internal/classNames.js";
 import { getChildRef } from "../../internal/getChildRef.js";
+import { renderLayerContent, type LayerContent } from "../../internal/layerContent.js";
 import { getPortalTarget } from "../../internal/theme.js";
 import { usePortalTheme } from "../../internal/portalTheme.js";
 
@@ -20,28 +22,30 @@ export interface DialogProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   "content" | "title" | "children" | "onChange"
 > {
-  children?: ReactElement<Record<string, unknown>>;
+  trigger?: ReactElement<Record<string, unknown>>;
   title: ReactNode;
   description?: ReactNode;
-  content: ReactNode;
+  children: LayerContent;
+  /** 本文の下に並べるボタンなど。 */
+  actions?: LayerContent;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
   size?: DialogSize;
   closeLabel?: string;
   closeOnEscape?: boolean;
-  closeOnBackdropPointerDown?: boolean;
+  closeOnOutsidePress?: boolean;
   showCloseButton?: boolean;
   initialFocusRef?: RefObject<HTMLElement | null>;
 }
 
 export function Dialog({
+  actions,
   children,
   className,
   closeLabel = "Close dialog",
-  closeOnBackdropPointerDown = true,
   closeOnEscape = true,
-  content,
+  closeOnOutsidePress = true,
   defaultOpen = false,
   description,
   initialFocusRef,
@@ -51,16 +55,18 @@ export function Dialog({
   size = "md",
   style,
   title,
+  trigger,
   ...props
 }: DialogProps) {
   const {
-    currentOpen,
+    open: isOpen,
     portalMounted,
     triggerRef,
     titleId,
     descriptionId,
+    close,
     getTriggerProps,
-    getDialogProps,
+    getContentProps,
     getBackdropProps,
     getCloseProps,
   } = useDialog({
@@ -68,23 +74,22 @@ export function Dialog({
     defaultOpen,
     onOpenChange,
     closeOnEscape,
-    closeOnBackdropPointerDown,
+    closeOnOutsidePress,
     initialFocusRef,
     hasDescription: Boolean(description),
     id: props.id,
   });
-  const triggerElement = children;
   const triggerProps =
-    triggerElement && isValidElement(triggerElement)
+    trigger && isValidElement(trigger)
       ? getTriggerProps<HTMLElement>({
-          ...triggerElement.props,
-          ref: getChildRef<HTMLElement>(triggerElement),
+          ...trigger.props,
+          ref: getChildRef<HTMLElement>(trigger),
         })
       : undefined;
   const portalTheme = usePortalTheme(
     triggerRef,
     undefined,
-    currentOpen && portalMounted,
+    isOpen && portalMounted,
   );
   const dialogClassName = cx(
     "gridra-dialog",
@@ -97,13 +102,20 @@ export function Dialog({
     "gridra-dialog__backdrop",
   );
   const portalTarget = getPortalTarget();
+  // 関数の場合も、本文と同じく表示する時にだけ呼ぶ。
+  const renderedActions =
+    isOpen && portalMounted ? renderLayerContent(actions, close) : null;
+  // 条件付きで書いたactionsが空になった時に、枠だけを残さない。
+  const hasActions = Children.toArray(renderedActions).some(
+    (child) => child !== "",
+  );
 
   return (
     <>
-      {triggerElement && isValidElement(triggerElement)
-        ? cloneElement(triggerElement, triggerProps)
+      {trigger && isValidElement(trigger)
+        ? cloneElement(trigger, triggerProps)
         : null}
-      {currentOpen && portalMounted && portalTarget
+      {isOpen && portalMounted && portalTarget
         ? createPortal(
             <div
               {...getBackdropProps({
@@ -112,7 +124,7 @@ export function Dialog({
               })}
             >
               <div
-                {...getDialogProps(props)}
+                {...getContentProps(props)}
                 className={dialogClassName}
                 style={style}
               >
@@ -139,7 +151,14 @@ export function Dialog({
                     </button>
                   ) : null}
                 </header>
-                <div className="gridra-dialog__body">{content}</div>
+                <div className="gridra-dialog__body">
+                  {renderLayerContent(children, close)}
+                </div>
+                {hasActions ? (
+                  <footer className="gridra-dialog__actions">
+                    {renderedActions}
+                  </footer>
+                ) : null}
               </div>
             </div>,
             portalTarget,

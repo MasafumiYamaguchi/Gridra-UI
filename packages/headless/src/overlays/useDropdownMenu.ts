@@ -17,6 +17,7 @@ import {
 } from "../internal/useMenuNavigation.js";
 import { useOverlayLayer } from "../internal/useOverlayLayer.js";
 import { usePortalMounted } from "../internal/usePortalMounted.js";
+import type { Side } from "@gridra-ui/core";
 import type { MenuItem } from "../menu/menuItems.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
@@ -27,11 +28,11 @@ export interface UseDropdownMenuOptions {
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
   disabled?: boolean;
-  placement?: "top" | "right" | "bottom" | "left";
+  side?: Side;
   offset?: number;
   closeOnEscape?: boolean;
-  closeOnOutsidePointerDown?: boolean;
-  closeOnAction?: boolean;
+  closeOnOutsidePress?: boolean;
+  closeOnSelect?: boolean;
 }
 
 /** メニューの開閉・項目操作とキーボードフォーカスを共有する。 */
@@ -42,11 +43,11 @@ export function useDropdownMenu({
   defaultOpen = false,
   onOpenChange,
   disabled = false,
-  placement = "bottom",
+  side = "bottom",
   offset = 0,
   closeOnEscape = true,
-  closeOnOutsidePointerDown = true,
-  closeOnAction = true,
+  closeOnOutsidePress = true,
+  closeOnSelect = true,
 }: UseDropdownMenuOptions) {
   const triggerRef = useRef<HTMLElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -56,7 +57,7 @@ export function useDropdownMenu({
     onOpenChange,
   );
   const portalMounted = usePortalMounted();
-  const menuId = useId();
+  const contentId = useId();
 
   // menuのDOMが実際に描画されている間だけ、focusの移動と位置の計測を行う。
   const visible = currentOpen && !disabled && portalMounted;
@@ -68,7 +69,7 @@ export function useDropdownMenu({
 
   const {
     enabledIds,
-    safeActiveIndex,
+    safeActiveIndex: activeIndex,
     setActiveIndex,
     activateItem,
     handleMenuKeyDown,
@@ -78,7 +79,7 @@ export function useDropdownMenu({
     open: visible,
     disabled,
     onAction,
-    closeOnAction,
+    closeOnSelect,
     close,
   });
 
@@ -99,20 +100,20 @@ export function useDropdownMenu({
   };
 
   // anchor基準の位置計算は共通hookに寄せ、DropdownMenu本体は開閉・focus・actionに集中する。
-  const { coords, resolvedPlacement } = useFloatingPosition({
+  const { coords, resolvedSide } = useFloatingPosition({
     alignment: "start",
     anchorRef: triggerRef,
     floatingRef: menuRef,
     offset,
     open: visible,
-    placement,
+    side,
   });
 
   useOverlayLayer({
     open: currentOpen,
     disabled,
     closeOnEscape,
-    closeOnOutsidePointerDown,
+    closeOnOutsidePress,
     contentRef: menuRef,
     triggerRef,
     close,
@@ -161,7 +162,7 @@ export function useDropdownMenu({
     ref: MergedRef<T>;
   }> => ({
     ...props,
-    "aria-controls": !disabled && currentOpen ? menuId : undefined,
+    "aria-controls": !disabled && currentOpen ? contentId : undefined,
     "aria-expanded": !disabled ? currentOpen : undefined,
     "aria-haspopup": "menu" as const,
     onClick: composeHandlers(props.onClick, toggleOpen),
@@ -171,7 +172,7 @@ export function useDropdownMenu({
     }),
   });
 
-  const getMenuProps = (
+  const getContentProps = (
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
   ): MergeProps<HTMLAttributes<HTMLDivElement>, {
     id: string;
@@ -181,7 +182,7 @@ export function useDropdownMenu({
     style: MergeProps<CSSProperties, { position: "fixed"; top: number; left: number }>;
   }> => ({
     ...props,
-    id: menuId,
+    id: contentId,
     role: "menu" as const,
     onKeyDown: composeHandlers(props.onKeyDown, handleMenuKeyDown),
     ref: mergeRefs(props.ref, (element: HTMLDivElement | null) => {
@@ -205,16 +206,16 @@ export function useDropdownMenu({
   });
 
   return {
-    currentOpen,
+    open: currentOpen,
     portalMounted,
     triggerRef,
-    menuId,
+    contentId,
     coords,
-    resolvedPlacement,
+    resolvedSide,
     enabledIds,
-    safeActiveIndex,
+    activeIndex,
     getTriggerProps,
-    getMenuProps,
+    getContentProps,
     getItemProps,
     activateItem,
     close,

@@ -16,9 +16,10 @@ describe("DropdownMenu", () => {
 
   it("opens on trigger click with default placement and size", () => {
     render(
-      <DropdownMenu items={basicItems}>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     const trigger = screen.getByRole("button", { name: "Menu" }) as HTMLElement;
     Object.defineProperty(trigger, "getBoundingClientRect", {
@@ -39,9 +40,11 @@ describe("DropdownMenu", () => {
 
   it("flips placement with start alignment when the menu would overflow", () => {
     render(
-      <DropdownMenu items={basicItems} placement="bottom">
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        side="bottom"
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     const trigger = screen.getByRole("button", { name: "Menu" }) as HTMLElement;
     Object.defineProperty(trigger, "getBoundingClientRect", {
@@ -79,9 +82,11 @@ describe("DropdownMenu", () => {
 
   it("renders menuitem and separator roles", () => {
     render(
-      <DropdownMenu items={basicItems} defaultOpen>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        defaultOpen
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     expect(screen.getByRole("menuitem", { name: "New" })).toBeDefined();
     expect(screen.getByRole("menuitem", { name: "Open" })).toBeDefined();
@@ -92,9 +97,12 @@ describe("DropdownMenu", () => {
   it("calls onAction with item id on click and closes", () => {
     const onAction = vi.fn();
     render(
-      <DropdownMenu items={basicItems} onAction={onAction} defaultOpen>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        onAction={onAction}
+        defaultOpen
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     fireEvent.click(screen.getByRole("menuitem", { name: "New" }));
     expect(onAction).toHaveBeenCalledWith("new");
@@ -108,26 +116,28 @@ describe("DropdownMenu", () => {
       { id: "b", label: "B", disabled: true },
     ];
     render(
-      <DropdownMenu items={disabledItems} onAction={onAction} defaultOpen>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={disabledItems}
+        onAction={onAction}
+        defaultOpen
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     fireEvent.click(screen.getByRole("menuitem", { name: "B" }));
     expect(onAction).not.toHaveBeenCalled();
     expect(screen.getByRole("menu")).toBeDefined();
   });
 
-  it("does not close on action when closeOnAction is false", () => {
+  it("does not close on action when closeOnSelect is false", () => {
     const onAction = vi.fn();
     render(
       <DropdownMenu
-        closeOnAction={false}
+        closeOnSelect={false}
         items={basicItems}
         onAction={onAction}
         defaultOpen
-      >
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     fireEvent.click(screen.getByRole("menuitem", { name: "New" }));
     expect(onAction).toHaveBeenCalledWith("new");
@@ -136,9 +146,11 @@ describe("DropdownMenu", () => {
 
   it("closes on Escape", () => {
     render(
-      <DropdownMenu items={basicItems} defaultOpen>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        defaultOpen
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
@@ -146,9 +158,11 @@ describe("DropdownMenu", () => {
 
   it("closes on outside pointerdown", () => {
     render(
-      <DropdownMenu items={basicItems} defaultOpen>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        defaultOpen
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     const outside = document.createElement("div");
     document.body.appendChild(outside);
@@ -159,9 +173,10 @@ describe("DropdownMenu", () => {
 
   it("sets aria-haspopup and aria-expanded on trigger", () => {
     render(
-      <DropdownMenu items={basicItems}>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     const trigger = screen.getByRole("button", { name: "Menu" });
     expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
@@ -178,9 +193,8 @@ describe("DropdownMenu", () => {
         items={basicItems}
         open={false}
         onOpenChange={onOpenChange}
-      >
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     const trigger = screen.getByRole("button", { name: "Menu" }) as HTMLElement;
     Object.defineProperty(trigger, "getBoundingClientRect", {
@@ -197,9 +211,11 @@ describe("DropdownMenu", () => {
 
   it("does not open when disabled", () => {
     render(
-      <DropdownMenu items={basicItems} disabled>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        disabled
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     expect(screen.queryByRole("menu")).toBeNull();
@@ -207,9 +223,11 @@ describe("DropdownMenu", () => {
 
   it("navigates with ArrowDown and ArrowUp", () => {
     render(
-      <DropdownMenu items={basicItems} defaultOpen>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        defaultOpen
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     const menu = screen.getByRole("menu");
 
@@ -226,9 +244,12 @@ describe("DropdownMenu", () => {
   it("activates item with Enter", () => {
     const onAction = vi.fn();
     render(
-      <DropdownMenu items={basicItems} onAction={onAction} defaultOpen>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        onAction={onAction}
+        defaultOpen
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     const menu = screen.getByRole("menu");
     fireEvent.keyDown(menu, { key: "ArrowDown" });
@@ -239,9 +260,12 @@ describe("DropdownMenu", () => {
   it("activates item with Space", () => {
     const onAction = vi.fn();
     render(
-      <DropdownMenu items={basicItems} onAction={onAction} defaultOpen>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        onAction={onAction}
+        defaultOpen
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     const menu = screen.getByRole("menu");
     fireEvent.keyDown(menu, { key: " " });
@@ -250,9 +274,11 @@ describe("DropdownMenu", () => {
 
   it("Home and End jump to first and last enabled item", () => {
     render(
-      <DropdownMenu items={basicItems} defaultOpen>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        defaultOpen
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     const menu = screen.getByRole("menu");
 
@@ -270,9 +296,11 @@ describe("DropdownMenu", () => {
       { id: "c", label: "C" },
     ];
     render(
-      <DropdownMenu items={mixedItems} defaultOpen>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={mixedItems}
+        defaultOpen
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     const menu = screen.getByRole("menu");
 
@@ -288,9 +316,10 @@ describe("DropdownMenu", () => {
 
   it("opens with ArrowDown on trigger", () => {
     render(
-      <DropdownMenu items={basicItems}>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     const trigger = screen.getByRole("button", { name: "Menu" }) as HTMLElement;
     Object.defineProperty(trigger, "getBoundingClientRect", {
@@ -306,9 +335,11 @@ describe("DropdownMenu", () => {
 
   it("applies destructive class", () => {
     render(
-      <DropdownMenu items={basicItems} defaultOpen>
-        <button type="button">Menu</button>
-      </DropdownMenu>,
+      <DropdownMenu
+        items={basicItems}
+        defaultOpen
+        trigger={<button type="button">Menu</button>}
+      />,
     );
     const deleteItem = screen.getByRole("menuitem", { name: "Delete" });
     expect(deleteItem.className).toContain("gridra-dropdown-menu__item--destructive");

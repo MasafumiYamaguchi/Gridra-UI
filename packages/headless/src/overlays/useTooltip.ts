@@ -7,13 +7,13 @@ import {
   type FocusEvent as ReactFocusEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
+import type { Side } from "@gridra-ui/core";
 import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
 import { useFloatingPosition } from "../internal/useFloatingPosition.js";
 import { usePortalMounted } from "../internal/usePortalMounted.js";
 import { useTimer } from "../internal/useTimer.js";
-import type { Placement } from "../internal/floating.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export interface UseTooltipOptions {
@@ -21,9 +21,9 @@ export interface UseTooltipOptions {
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
   /** hover/focusしてからTooltipを表示するまでの待ち時間(ミリ秒)。既定値は120。 */
-  showDelay?: number;
+  openDelay?: number;
   disabled?: boolean;
-  placement?: Placement;
+  side?: Side;
   /** アンカー要素とTooltipの間隔(px)。既定値は0。 */
   offset?: number;
 }
@@ -33,9 +33,9 @@ export function useTooltip({
   open,
   defaultOpen = false,
   onOpenChange,
-  showDelay = 120,
+  openDelay = 120,
   disabled = false,
-  placement = "top",
+  side = "top",
   offset = 0,
 }: UseTooltipOptions = {}) {
   // childrenはTooltipを表示するきっかけとなるアンカー要素として扱う。
@@ -51,12 +51,12 @@ export function useTooltip({
   const tooltipId = useId();
 
   // アンカーとTooltipの実寸から、画面内に収まる座標と向きを求める。
-  const { coords, resolvedPlacement } = useFloatingPosition({
+  const { coords, resolvedSide } = useFloatingPosition({
     anchorRef,
     floatingRef: tooltipRef,
     offset,
     open: currentOpen && !disabled && portalMounted,
-    placement,
+    side,
   });
 
   const openWithDelay = () => {
@@ -64,7 +64,7 @@ export function useTooltip({
       return;
     }
 
-    openTimer.start(() => setCurrentOpen(true), showDelay);
+    openTimer.start(() => setCurrentOpen(true), openDelay);
   };
 
   const close = () => {
@@ -75,7 +75,7 @@ export function useTooltip({
 
   /**
    * トリガー要素へ展開するprops。
-   * hover/focusで `showDelay` 後に表示し、leave/blurで閉じる。
+   * hover/focusで `openDelay` 後に表示し、leave/blurで閉じる。
    * 表示中は既存の `aria-describedby` にTooltipのidを連結し、`ref` でアンカー要素を取得する。
    * 利用側が渡したイベントハンドラと `ref` は上書きせず合成される。
    */
@@ -131,10 +131,10 @@ export function useTooltip({
   });
 
   return {
-    currentOpen,
+    open: currentOpen,
     portalMounted,
-    anchorRef,
-    resolvedPlacement,
+    triggerRef: anchorRef,
+    resolvedSide,
     getTriggerProps,
     getContentProps,
     close,

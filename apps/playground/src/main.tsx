@@ -402,16 +402,16 @@ function Playground({
               <Badge tone="muted">top/right/bottom/left</Badge>
             </Stack>
             <Stack direction="horizontal" wrap align="center" gap="sm">
-              <Tooltip content="Top hint" placement="top">
+              <Tooltip content="Top hint" side="top">
                 <Button size="sm">Top</Button>
               </Tooltip>
-              <Tooltip content="Right hint with max width override for numeric sizing." maxWidth={220} placement="right" size="lg">
+              <Tooltip content="Right hint with max width override for numeric sizing." style={{ maxWidth: 220 }} side="right" size="lg">
                 <Button size="sm">Right</Button>
               </Tooltip>
-              <Tooltip content="Bottom hint" placement="bottom">
+              <Tooltip content="Bottom hint" side="bottom">
                 <Button size="sm">Bottom</Button>
               </Tooltip>
-              <Tooltip content="Left hint" placement="left" size="sm">
+              <Tooltip content="Left hint" side="left" size="sm">
                 <Button size="sm">Left</Button>
               </Tooltip>
             </Stack>

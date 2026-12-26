@@ -2673,6 +2673,15 @@
   background: var(--gridra-color-accent);
 }
 
+.gridra-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--gridra-space-sm);
+  padding: var(--gridra-space-md);
+  border-top: 1px solid var(--gridra-color-border);
+}
+
 .gridra-dropdown-menu {
   position: fixed;
   width: max-content;

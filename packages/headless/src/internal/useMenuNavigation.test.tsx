@@ -19,14 +19,14 @@ function Menu({
   items = defaultItems,
   open = true,
   disabled = false,
-  closeOnAction = true,
+  closeOnSelect = true,
   onAction,
   close = () => {},
 }: {
   items?: MenuItem[];
   open?: boolean;
   disabled?: boolean;
-  closeOnAction?: boolean;
+  closeOnSelect?: boolean;
   onAction?: (id: string) => void;
   close?: () => void;
 }) {
@@ -34,7 +34,7 @@ function Menu({
     items,
     open,
     disabled,
-    closeOnAction,
+    closeOnSelect,
     onAction,
     close,
   });
@@ -127,10 +127,10 @@ describe("useMenuNavigation", () => {
     expect(close).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps the menu open after an action when closeOnAction is false", () => {
+  it("keeps the menu open after an action when closeOnSelect is false", () => {
     const onAction = vi.fn();
     const close = vi.fn();
-    render(<Menu closeOnAction={false} onAction={onAction} close={close} />);
+    render(<Menu closeOnSelect={false} onAction={onAction} close={close} />);
 
     fireEvent.click(screen.getByText("B"));
 

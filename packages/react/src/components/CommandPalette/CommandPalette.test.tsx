@@ -288,10 +288,10 @@ describe("CommandPalette", () => {
     expect(document.activeElement).toBe(activeItem);
   });
 
-  it("uses custom placeholder, title, and empty label", () => {
+  it("uses custom placeholder, title, and empty content", () => {
     render(
       <CommandPalette
-        emptyLabel="Nothing to see"
+        empty="Nothing to see"
         items={basicItems}
         defaultOpen
         placeholder="Find..."

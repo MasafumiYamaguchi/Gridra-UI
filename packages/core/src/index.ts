@@ -12,6 +12,8 @@ export interface Rect extends Point, Size {}
 
 export type Orientation = "vertical" | "horizontal";
 
+export type Side = "top" | "right" | "bottom" | "left";
+
 // Nodeのネイティブ ESM でも読み込めるよう、相対importには拡張子を付ける。
 export * from "./cell.js";
 export * from "./minimap.js";

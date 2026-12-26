@@ -32,8 +32,8 @@ function Menu({
       >
         Open
       </button>
-      {m.currentOpen ? (
-        <div {...m.getMenuProps()}>
+      {m.open ? (
+        <div {...m.getContentProps()}>
           {["a", "off", "b"].map((id) => (
             <button key={id} {...m.getItemProps(id)}>
               {id}

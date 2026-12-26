@@ -19,7 +19,7 @@ function Example({
   return (
     <>
       <button {...p.getTriggerProps()}>Open</button>
-      {p.currentOpen ? <div {...p.getContentProps()}>Content</div> : null}
+      {p.open ? <div {...p.getContentProps()}>Content</div> : null}
     </>
   );
 }
@@ -88,4 +88,43 @@ it("links content by id and applies structural fixed positioning over caller sty
   expect(contentRef.current).toBe(content);
   expect(content.style.position).toBe("fixed");
   expect(content.style.color).toBe("red");
+});
+
+function CloseExample() {
+  const p = usePopover();
+
+  return (
+    <>
+      <button {...p.getTriggerProps()}>Open</button>
+      <button>Outside</button>
+      {p.open ? (
+        <div {...p.getContentProps()}>
+          <button onClick={p.close}>Inner</button>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+it("returns focus to the trigger only when close removes the focused content", () => {
+  render(<CloseExample />);
+  const trigger = screen.getByRole("button", { name: "Open" });
+  const outside = screen.getByRole("button", { name: "Outside" });
+
+  fireEvent.click(trigger);
+  screen.getByRole("button", { name: "Inner" }).focus();
+  fireEvent.click(screen.getByRole("button", { name: "Inner" }));
+
+  expect(document.activeElement).toBe(trigger);
+
+  // Escapeと中身の外にあるfocusは、今までどおり動かさない。
+  fireEvent.click(trigger);
+  screen.getByRole("button", { name: "Inner" }).focus();
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(document.activeElement).not.toBe(trigger);
+
+  fireEvent.click(trigger);
+  outside.focus();
+  fireEvent.click(screen.getByRole("button", { name: "Inner" }));
+  expect(document.activeElement).toBe(outside);
 });

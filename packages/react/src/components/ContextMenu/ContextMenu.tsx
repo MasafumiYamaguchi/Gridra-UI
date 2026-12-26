@@ -7,13 +7,13 @@ import {
   cloneElement,
   isValidElement,
   useMemo,
-  type CSSProperties,
   type HTMLAttributes,
   type ReactElement,
 } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "../../internal/classNames.js";
 import { getChildRef } from "../../internal/getChildRef.js";
+import { getLayerStyle } from "../../internal/layerStyle.js";
 import { getPortalTarget } from "../../internal/theme.js";
 import { usePortalTheme } from "../../internal/portalTheme.js";
 import type { DropdownMenuProps } from "../DropdownMenu/DropdownMenu.js";
@@ -34,30 +34,21 @@ export interface ContextMenuProps extends Omit<
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
   size?: ContextMenuSize;
-  minWidth?: number | string;
-  maxWidth?: number | string;
   disabled?: boolean;
   closeOnEscape?: boolean;
-  closeOnOutsidePointerDown?: boolean;
-  closeOnAction?: boolean;
-}
-
-// 数値はpxへ変換し、未指定と文字列指定はそのまま使う。
-function toCssLength(value: number | string | undefined) {
-  return typeof value === "number" ? `${value}px` : value;
+  closeOnOutsidePress?: boolean;
+  closeOnSelect?: boolean;
 }
 
 export function ContextMenu({
   children,
   className,
-  closeOnAction = true,
   closeOnEscape = true,
-  closeOnOutsidePointerDown = true,
+  closeOnOutsidePress = true,
+  closeOnSelect = true,
   defaultOpen = false,
   disabled = false,
   items,
-  maxWidth,
-  minWidth,
   onAction,
   onOpenChange,
   open,
@@ -66,13 +57,13 @@ export function ContextMenu({
   ...props
 }: ContextMenuProps) {
   const {
-    currentOpen,
+    open: isOpen,
     portalMounted,
-    targetRef,
+    triggerRef,
     enabledIds,
-    safeActiveIndex,
-    getTargetProps,
-    getMenuProps,
+    activeIndex,
+    getTriggerProps,
+    getContentProps,
     getItemProps,
   } = useContextMenu({
     items,
@@ -82,19 +73,19 @@ export function ContextMenu({
     onOpenChange,
     disabled,
     closeOnEscape,
-    closeOnOutsidePointerDown,
-    closeOnAction,
+    closeOnOutsidePress,
+    closeOnSelect,
   });
   const triggerElement = children;
-  const targetProps = getTargetProps<HTMLElement>(
+  const targetProps = getTriggerProps<HTMLElement>(
     isValidElement(children)
       ? { ...children.props, ref: getChildRef<HTMLElement>(children) }
       : {},
   );
   const portalTheme = usePortalTheme(
-    targetRef,
+    triggerRef,
     undefined,
-    currentOpen && !disabled && portalMounted,
+    isOpen && !disabled && portalMounted,
   );
   const menuClassName = cx(
     "gridra-portal-root",
@@ -105,17 +96,16 @@ export function ContextMenu({
     className,
   );
 
-  // menuの位置（top/left）はgetMenuPropsが付けるため、ここではtheme・利用者style・幅の変数だけを組み立てる。
+  // menuの位置（top/left）はgetContentPropsが付けるため、ここではthemeと利用者のstyleだけを組み立てる。
   const menuStyle = useMemo(
     () =>
-      ({
-        ...portalTheme.style,
-        ...style,
-        // min/max幅は任意値なのでCSS変数でtheme側へ渡し、classの種類を増やさない。
-        "--gridra-dropdown-menu-min-width": toCssLength(minWidth),
-        "--gridra-dropdown-menu-max-width": toCssLength(maxWidth),
-      }) as CSSProperties,
-    [portalTheme.style, minWidth, maxWidth, style],
+      getLayerStyle(
+        portalTheme.style,
+        style,
+        "--gridra-dropdown-menu-max-width",
+        ["--gridra-dropdown-menu-min-width"],
+      ),
+    [portalTheme.style, style],
   );
   const portalTarget = getPortalTarget();
 
@@ -126,10 +116,10 @@ export function ContextMenu({
   return (
     <>
       {cloneElement(triggerElement, targetProps)}
-      {currentOpen && !disabled && portalMounted && portalTarget
+      {isOpen && !disabled && portalMounted && portalTarget
         ? createPortal(
             <div
-              {...getMenuProps({
+              {...getContentProps({
                 ...props,
                 className: menuClassName,
                 style: menuStyle,
@@ -146,7 +136,7 @@ export function ContextMenu({
                   );
                 }
 
-                const isActive = enabledIds[safeActiveIndex] === item.id;
+                const isActive = enabledIds[activeIndex] === item.id;
 
                 return (
                   <button

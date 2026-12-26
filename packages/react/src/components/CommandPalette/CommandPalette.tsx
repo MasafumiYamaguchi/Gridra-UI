@@ -4,9 +4,17 @@ import {
   type CommandPaletteItem,
 } from "@gridra-ui/headless";
 import type { ThemeName } from "../../theme.js";
-import { useMemo, type HTMLAttributes, type ReactNode } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useMemo,
+  type HTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { cx } from "../../internal/classNames.js";
+import { getChildRef } from "../../internal/getChildRef.js";
 import { getPortalTarget } from "../../internal/theme.js";
 import { usePortalTheme } from "../../internal/portalTheme.js";
 
@@ -21,8 +29,10 @@ type CommandPaletteSize = "sm" | "md" | "lg";
 // HTML属性とぶつかるonChange/titleは、検索queryと見出しの意味に合わせて独自propsとして定義する。
 export interface CommandPaletteProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
-  "onChange" | "title"
+  "children" | "onChange" | "title"
 > {
+  /** 押すとパレットを開く要素。テーマと閉じた後のfocusもここから引き継ぐ。 */
+  trigger?: ReactElement<Record<string, unknown>>;
   theme?: ThemeName;
   items: CommandPaletteItem[];
   onAction?: (id: string) => void;
@@ -31,23 +41,25 @@ export interface CommandPaletteProps extends Omit<
   onOpenChange?: (next: boolean, previous: boolean) => void;
   placeholder?: string;
   title?: ReactNode;
-  emptyLabel?: ReactNode;
+  empty?: ReactNode;
   size?: CommandPaletteSize;
   query?: string;
   defaultQuery?: string;
   onQueryChange?: (next: string, previous: string) => void;
-  closeOnAction?: boolean;
+  closeOnSelect?: boolean;
   closeOnEscape?: boolean;
+  closeOnOutsidePress?: boolean;
   showCloseButton?: boolean;
 }
 
 export function CommandPalette({
   className,
-  closeOnAction = true,
   closeOnEscape = true,
+  closeOnOutsidePress = true,
+  closeOnSelect = true,
   defaultOpen = false,
   defaultQuery = "",
-  emptyLabel = "No commands found.",
+  empty = "No commands found.",
   items,
   onAction,
   onOpenChange,
@@ -60,20 +72,23 @@ export function CommandPalette({
   style,
   title = "Command Palette",
   theme,
+  trigger,
   ...props
 }: CommandPaletteProps) {
   const {
-    currentOpen,
+    open: isOpen,
     portalMounted,
+    triggerRef,
     titleId,
     filteredCommands,
     enabledIds,
-    safeActiveIndex,
+    activeIndex,
     close,
     getBackdropProps,
     getInputProps,
     getItemProps,
-    getDialogProps,
+    getContentProps,
+    getTriggerProps,
   } = useCommandPalette({
     items,
     onAction,
@@ -83,13 +98,15 @@ export function CommandPalette({
     query,
     defaultQuery,
     onQueryChange,
-    closeOnAction,
+    closeOnSelect,
     closeOnEscape,
+    closeOnOutsidePress,
+    id: props.id,
   });
   const portalTheme = usePortalTheme(
-    undefined,
+    triggerRef,
     theme,
-    currentOpen && portalMounted,
+    isOpen && portalMounted,
   );
   const dialogClassName = cx(
     "gridra-command-palette",
@@ -120,7 +137,7 @@ export function CommandPalette({
   const hasGrouping = groups.some(([key]) => key !== "");
 
   const renderItem = (item: CommandPaletteCommandItem) => {
-    const isActive = enabledIds[safeActiveIndex] === item.id;
+    const isActive = enabledIds[activeIndex] === item.id;
 
     return (
       <button
@@ -146,7 +163,7 @@ export function CommandPalette({
   // 結果なし、グループ表示、フラット表示の順に判定して一覧の中身を決める。
   const renderList = () => {
     if (filteredCommands.length === 0) {
-      return <div className="gridra-command-palette__empty">{emptyLabel}</div>;
+      return <div className="gridra-command-palette__empty">{empty}</div>;
     }
 
     if (!hasGrouping) {
@@ -166,7 +183,16 @@ export function CommandPalette({
     ));
   };
 
-  return currentOpen && portalMounted && portalTarget
+  const triggerElement = isValidElement(trigger)
+    ? cloneElement(
+        trigger,
+        getTriggerProps<HTMLElement>({
+          ...trigger.props,
+          ref: getChildRef<HTMLElement>(trigger),
+        }),
+      )
+    : null;
+  const palette = isOpen && portalMounted && portalTarget
     ? createPortal(
         <div
           {...getBackdropProps({
@@ -175,7 +201,7 @@ export function CommandPalette({
           })}
         >
           <div
-            {...getDialogProps(props)}
+            {...getContentProps(props)}
             className={dialogClassName}
             style={style}
           >
@@ -206,4 +232,11 @@ export function CommandPalette({
         portalTarget,
       )
     : null;
+
+  return (
+    <>
+      {triggerElement}
+      {palette}
+    </>
+  );
 }

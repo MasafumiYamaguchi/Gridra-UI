@@ -42,7 +42,7 @@ describe("Tooltip", () => {
   it("applies size and maxWidth", () => {
     vi.useFakeTimers();
     render(
-      <Tooltip content="Help" maxWidth={320} size="lg">
+      <Tooltip content="Help" style={{ maxWidth: 320 }} size="lg">
         <button type="button">Anchor</button>
       </Tooltip>,
     );
@@ -84,10 +84,10 @@ describe("Tooltip", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
-  it("respects showDelay", () => {
+  it("respects openDelay", () => {
     vi.useFakeTimers();
     render(
-      <Tooltip content="Help" showDelay={300}>
+      <Tooltip content="Help" openDelay={300}>
         <button type="button">Anchor</button>
       </Tooltip>,
     );
@@ -154,7 +154,7 @@ describe("Tooltip", () => {
   it("flips to opposite placement when out of viewport", () => {
     vi.useFakeTimers();
     render(
-      <Tooltip content="Help" placement="top">
+      <Tooltip content="Help" side="top">
         <button type="button">Anchor</button>
       </Tooltip>,
     );

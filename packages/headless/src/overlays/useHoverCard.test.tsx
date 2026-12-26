@@ -14,12 +14,12 @@ afterEach(() => {
 });
 
 function Example({ disabled = false }) {
-  const c = useHoverCard({ showDelay: 10, hideDelay: 10, disabled });
+  const c = useHoverCard({ openDelay: 10, closeDelay: 10, disabled });
 
   return (
     <>
       <button {...c.getTriggerProps()}>Open</button>
-      {c.currentOpen ? (
+      {c.open ? (
         <div {...c.getContentProps()} aria-label="Custom card">
           <button>Inner</button>
         </div>
@@ -66,7 +66,7 @@ it("cancels pending timers on unmount and does not open when disabled", () => {
   expect(vi.getTimerCount()).toBe(0);
 });
 
-it("applies the shared blur handling to the card and closes after hideDelay", () => {
+it("applies the shared blur handling to the card and closes after closeDelay", () => {
   vi.useFakeTimers();
   render(<Example />);
   const trigger = screen.getByRole("button", { name: "Open" });
@@ -95,3 +95,37 @@ it("applies the shared blur handling to the card and closes after hideDelay", ()
 
   expect(screen.queryByRole("dialog")).toBeNull();
 });
+
+function CloseExample({ openDelay }: { openDelay: number }) {
+  const c = useHoverCard({ openDelay });
+
+  return (
+    <>
+      <button {...c.getTriggerProps()}>Open</button>
+      {c.open ? (
+        <div {...c.getContentProps()}>
+          <button onClick={c.close}>Inner</button>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+it.each([0, 10])(
+  "stays closed after close moves focus to the trigger (openDelay %i)",
+  (openDelay) => {
+    vi.useFakeTimers();
+    render(<CloseExample openDelay={openDelay} />);
+    const trigger = screen.getByRole("button", { name: "Open" });
+
+    fireEvent.mouseEnter(trigger);
+    act(() => vi.advanceTimersByTime(openDelay));
+    const inner = screen.getByRole("button", { name: "Inner" });
+    act(() => inner.focus());
+    fireEvent.click(inner);
+    act(() => vi.runAllTimers());
+
+    expect(document.activeElement).toBe(trigger);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  },
+);

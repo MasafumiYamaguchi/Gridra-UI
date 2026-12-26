@@ -16,9 +16,9 @@ function Example({
   return (
     <>
       <button {...d.getTriggerProps()}>Open</button>
-      {d.currentOpen ? (
+      {d.open ? (
         <div {...d.getBackdropProps()} data-testid="backdrop">
-          <div {...d.getDialogProps()}>
+          <div {...d.getContentProps()}>
             <h2 id={d.titleId}>Title</h2>
             <button {...d.getCloseProps()}>Close</button>
             <button>Last</button>
@@ -73,7 +73,7 @@ function IdExample({ id, dialogId }: { id?: string; dialogId?: string }) {
   return (
     <>
       <button {...d.getTriggerProps()}>Open</button>
-      <div {...d.getDialogProps({ id: dialogId })}>
+      <div {...d.getContentProps({ id: dialogId })}>
         <h2 id={d.titleId}>Title</h2>
       </div>
     </>
@@ -89,7 +89,7 @@ it("uses the id option for both the dialog and the trigger's aria-controls", () 
   ).toBe("custom-dialog");
 });
 
-it("does not overwrite an id passed to getDialogProps", () => {
+it("does not overwrite an id passed to getContentProps", () => {
   render(<IdExample dialogId="direct-id" />);
 
   expect(screen.getByRole("dialog").id).toBe("direct-id");

@@ -10,6 +10,7 @@ import {
   type ReactNode,
   type Ref,
   type PointerEvent as ReactPointerEvent,
+  type MouseEvent as ReactMouseEvent,
 } from "react";
 import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
@@ -45,8 +46,11 @@ export interface UseCommandPaletteOptions {
   query?: string;
   defaultQuery?: string;
   onQueryChange?: (next: string, previous: string) => void;
-  closeOnAction?: boolean;
+  closeOnSelect?: boolean;
   closeOnEscape?: boolean;
+  closeOnOutsidePress?: boolean;
+  /** dialog要素のid。省略時は自動生成し、triggerのaria-controlsも同じidを指す。 */
+  id?: string;
 }
 
 function isCommand(
@@ -93,8 +97,10 @@ export function useCommandPalette({
   query,
   defaultQuery = "",
   onQueryChange,
-  closeOnAction = true,
+  closeOnSelect = true,
   closeOnEscape = true,
+  closeOnOutsidePress = true,
+  id,
 }: UseCommandPaletteOptions) {
   const [currentOpen, setCurrentOpen] = useControllableValue(
     open,
@@ -108,6 +114,7 @@ export function useCommandPalette({
   );
   // controlledなqueryは呼び出し側が値を持つため、閉じる時に空へ戻すかの判断に使う（closeを参照）。
   const isQueryControlled = query !== undefined;
+  const triggerRef = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Map<string, HTMLElement>>(new Map());
@@ -157,7 +164,7 @@ export function useCommandPalette({
     }
 
     onAction?.(id);
-    if (closeOnAction) {
+    if (closeOnSelect) {
       close();
     }
   };
@@ -178,9 +185,14 @@ export function useCommandPalette({
     visible: currentOpen && portalMounted,
     contentRef: dialogRef,
     initialFocusRef: inputRef,
+    triggerRef,
   });
 
   const handleBackdropPointerDown = (event: React.PointerEvent) => {
+    if (!closeOnOutsidePress) {
+      return;
+    }
+
     // dialog内のクリックでは閉じず、backdrop自体を押した時だけ閉じる。
     if (event.target === event.currentTarget) {
       close();
@@ -314,9 +326,38 @@ export function useCommandPalette({
     };
   };
 
-  const getDialogProps = (
+  const generatedDialogId = useId();
+  const dialogId = id ?? generatedDialogId;
+
+  const getTriggerProps = <T extends HTMLElement = HTMLButtonElement>(
+    props: HTMLAttributes<T> & { ref?: Ref<T> } = {},
+  ): MergeProps<HTMLAttributes<T>, {
+    "aria-controls": string | undefined;
+    "aria-expanded": boolean;
+    "aria-haspopup": "dialog";
+    onClick: (event: ReactMouseEvent<T>) => void;
+    ref: MergedRef<T>;
+  }> => ({
+    ...props,
+    "aria-controls": currentOpen ? dialogId : undefined,
+    "aria-expanded": currentOpen,
+    "aria-haspopup": "dialog" as const,
+    onClick: composeHandlers(props.onClick, () => {
+      if (currentOpen) {
+        close();
+      } else {
+        setCurrentOpen(true);
+      }
+    }),
+    ref: mergeRefs(props.ref, (element: T | null) => {
+      triggerRef.current = element;
+    }),
+  });
+
+  const getContentProps = (
     props: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLDivElement> } = {},
   ): MergeProps<HTMLAttributes<HTMLDivElement>, {
+    id: string;
     role: "dialog";
     "aria-modal": true;
     "aria-labelledby": string;
@@ -324,6 +365,7 @@ export function useCommandPalette({
     ref: MergedRef<HTMLDivElement>;
   }> => ({
     ...props,
+    id: props.id ?? dialogId,
     role: "dialog" as const,
     "aria-modal": true as const,
     "aria-labelledby": titleId,
@@ -344,18 +386,20 @@ export function useCommandPalette({
   });
 
   return {
-    currentOpen,
-    currentQuery,
+    open: currentOpen,
+    query: currentQuery,
     portalMounted,
+    triggerRef,
     titleId,
     inputId,
     filteredCommands,
     enabledIds,
-    safeActiveIndex,
+    activeIndex: safeActiveIndex,
     close,
     setOpen: setCurrentOpen,
     activateItem,
-    getDialogProps,
+    getTriggerProps,
+    getContentProps,
     getBackdropProps,
     getItemProps,
     getInputProps,

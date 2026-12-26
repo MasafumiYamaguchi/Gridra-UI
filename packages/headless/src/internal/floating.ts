@@ -1,7 +1,6 @@
 /* アンカーに隣接するポップアップの座標と配置方向を計算するヘルパー。 */
+import type { Side } from "@gridra-ui/core";
 import { clampNumber } from "@gridra-ui/core/internal";
-
-export type Placement = "top" | "right" | "bottom" | "left";
 
 export interface PositionCoords {
   top: number;
@@ -12,11 +11,11 @@ export interface PositionCoords {
 export function computeFloatingPosition(
   anchorRect: DOMRect,
   floatRect: DOMRect,
-  placement: Placement,
+  side: Side,
   offset: number,
   alignment: "center" | "start" = "center",
 ): PositionCoords {
-  if (placement === "top") {
+  if (side === "top") {
     return {
       top: anchorRect.top - floatRect.height - offset,
       left:
@@ -26,7 +25,7 @@ export function computeFloatingPosition(
     };
   }
 
-  if (placement === "right") {
+  if (side === "right") {
     return {
       top:
         alignment === "start"
@@ -36,7 +35,7 @@ export function computeFloatingPosition(
     };
   }
 
-  if (placement === "bottom") {
+  if (side === "bottom") {
     return {
       top: anchorRect.bottom + offset,
       left:
@@ -56,12 +55,12 @@ export function computeFloatingPosition(
 }
 
 /** 画面外へのはみ出し時に試す、現在と反対の配置方向を返す。 */
-function oppositePlacement(placement: Placement): Placement {
-  if (placement === "top") return "bottom";
+function oppositeSide(side: Side): Side {
+  if (side === "top") return "bottom";
 
-  if (placement === "bottom") return "top";
+  if (side === "bottom") return "top";
 
-  if (placement === "left") return "right";
+  if (side === "left") return "right";
 
   return "left";
 }
@@ -88,7 +87,7 @@ function shiftIntoViewport(
 export interface ResolveFloatingPositionInput {
   anchorRect: DOMRect;
   floatRect: DOMRect;
-  placement: Placement;
+  side: Side;
   offset: number;
   alignment: "center" | "start";
   viewport: { width: number; height: number };
@@ -102,22 +101,22 @@ export interface ResolveFloatingPositionInput {
 export function resolveFloatingPosition({
   anchorRect,
   floatRect,
-  placement,
+  side,
   offset,
   alignment,
   viewport,
-}: ResolveFloatingPositionInput): { placement: Placement; coords: PositionCoords } {
-  const isVertical = (value: Placement) => value === "top" || value === "bottom";
-  const measure = (value: Placement) => {
+}: ResolveFloatingPositionInput): { side: Side; coords: PositionCoords } {
+  const isVertical = (value: Side) => value === "top" || value === "bottom";
+  const measure = (value: Side) => {
     const coords = computeFloatingPosition(anchorRect, floatRect, value, offset, alignment);
     const overflow = isVertical(value)
       ? getOverflow(coords.top, floatRect.height, viewport.height)
       : getOverflow(coords.left, floatRect.width, viewport.width);
 
-    return { placement: value, coords, overflow };
+    return { side: value, coords, overflow };
   };
   // はみ出しが同じなら、先に渡した方向を優先する。
-  const pick = (first: Placement, second: Placement) => {
+  const pick = (first: Side, second: Side) => {
     const preferred = measure(first);
     if (preferred.overflow === 0) return preferred;
 
@@ -126,16 +125,16 @@ export function resolveFloatingPosition({
     return alternative.overflow < preferred.overflow ? alternative : preferred;
   };
 
-  let result = pick(placement, oppositePlacement(placement));
-  if (!isVertical(placement) && result.overflow > 0) {
+  let result = pick(side, oppositeSide(side));
+  if (!isVertical(side) && result.overflow > 0) {
     result = pick("bottom", "top");
   }
 
   const { top, left } = result.coords;
 
   return {
-    placement: result.placement,
-    coords: isVertical(result.placement)
+    side: result.side,
+    coords: isVertical(result.side)
       ? {
           top,
           left: shiftIntoViewport(left, floatRect.width, viewport.width, anchorRect.left, anchorRect.right),

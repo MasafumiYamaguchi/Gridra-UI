@@ -1,8 +1,7 @@
-import { useTooltip } from "@gridra-ui/headless";
+import { useTooltip, type Side } from "@gridra-ui/headless";
 import {
   cloneElement,
   isValidElement,
-  type CSSProperties,
   type HTMLAttributes,
   type ReactElement,
   type ReactNode,
@@ -10,10 +9,9 @@ import {
 import { createPortal } from "react-dom";
 import { cx } from "../../internal/classNames.js";
 import { getChildRef } from "../../internal/getChildRef.js";
+import { getLayerStyle } from "../../internal/layerStyle.js";
 import { getPortalTarget } from "../../internal/theme.js";
 import { usePortalTheme } from "../../internal/portalTheme.js";
-
-export type TooltipPlacement = "top" | "right" | "bottom" | "left";
 
 type TooltipSize = "sm" | "md" | "lg";
 
@@ -23,13 +21,12 @@ export interface TooltipProps extends Omit<
 > {
   children: ReactElement<Record<string, unknown>>;
   content: ReactNode;
-  placement?: TooltipPlacement;
+  side?: Side;
   size?: TooltipSize;
-  maxWidth?: number | string;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
-  showDelay?: number;
+  openDelay?: number;
   disabled?: boolean;
 }
 
@@ -41,29 +38,28 @@ export function Tooltip({
   content,
   defaultOpen = false,
   disabled = false,
-  maxWidth,
   onOpenChange,
   open,
-  placement = "top",
-  showDelay,
+  openDelay,
+  side = "top",
   size = "md",
   style,
   ...props
 }: TooltipProps) {
   const {
-    currentOpen,
+    open: isOpen,
     portalMounted,
-    anchorRef,
-    resolvedPlacement,
+    triggerRef,
+    resolvedSide,
     getTriggerProps,
     getContentProps,
   } = useTooltip({
     open,
     defaultOpen,
     onOpenChange,
-    showDelay,
+    openDelay,
     disabled,
-    placement,
+    side,
     offset: TOOLTIP_OFFSET,
   });
   const anchorProps = getTriggerProps<HTMLElement>(
@@ -72,32 +68,28 @@ export function Tooltip({
       : {},
   );
   const portalTheme = usePortalTheme(
-    anchorRef,
+    triggerRef,
     undefined,
-    currentOpen && !disabled && portalMounted,
+    isOpen && !disabled && portalMounted,
   );
   const tooltipClassName = cx(
     "gridra-portal-root",
     portalTheme.className,
     "gridra-tooltip",
-    `gridra-tooltip--${resolvedPlacement}`,
+    `gridra-tooltip--${resolvedSide}`,
     `gridra-tooltip--${size}`,
     className,
   );
-
-  // 数値はpxへ変換し、未指定と文字列指定はそのまま使う。
-  const maxWidthValue =
-    typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth;
 
   // id / role / ref と座標(top / left)・位置指定はgetContentPropsが付与する。
   const contentProps = getContentProps({
     ...props,
     className: tooltipClassName,
-    style: {
-      ...portalTheme.style,
-      ...style,
-      "--gridra-tooltip-max-width": maxWidthValue,
-    } as CSSProperties,
+    style: getLayerStyle(
+      portalTheme.style,
+      style,
+      "--gridra-tooltip-max-width",
+    ),
   });
   const portalTarget = getPortalTarget();
 
@@ -111,7 +103,7 @@ export function Tooltip({
       {/* アンカーは元のDOM位置に残し、説明要素だけをPortal先へ分離する。 */}
       {cloneElement(children, anchorProps)}
       {/* Portal先でもテーマとARIA参照を維持したTooltipだけを開いている間描画する。 */}
-      {currentOpen && !disabled && portalMounted && portalTarget
+      {isOpen && !disabled && portalMounted && portalTarget
         ? createPortal(
             <div {...contentProps}>{content}</div>,
             portalTarget,

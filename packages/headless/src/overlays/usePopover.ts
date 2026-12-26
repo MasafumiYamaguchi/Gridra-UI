@@ -6,13 +6,14 @@ import {
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
 } from "react";
+import type { Side } from "@gridra-ui/core";
 import { useControllableValue } from "../useControllableValue.js";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
+import { useCloseFromContent } from "../internal/useCloseFromContent.js";
 import { useOverlayLayer } from "../internal/useOverlayLayer.js";
 import { usePortalMounted } from "../internal/usePortalMounted.js";
 import { useFloatingPosition } from "../internal/useFloatingPosition.js";
-import type { Placement } from "../internal/floating.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export interface UsePopoverOptions {
@@ -21,8 +22,8 @@ export interface UsePopoverOptions {
   onOpenChange?: (next: boolean, previous: boolean) => void;
   disabled?: boolean;
   closeOnEscape?: boolean;
-  closeOnOutsidePointerDown?: boolean;
-  placement?: Placement;
+  closeOnOutsidePress?: boolean;
+  side?: Side;
   /** アンカー要素とポップオーバーの間隔(px)。既定値は0。 */
   offset?: number;
 }
@@ -34,11 +35,11 @@ export function usePopover({
   onOpenChange,
   disabled = false,
   closeOnEscape = true,
-  closeOnOutsidePointerDown = true,
-  placement = "bottom",
+  closeOnOutsidePress = true,
+  side = "bottom",
   offset = 0,
 }: UsePopoverOptions = {}) {
-  // childrenは表示内容ではなく、クリックで開閉するアンカー要素として扱う。
+  // triggerはクリックで開閉するアンカー要素として扱う。
   const anchorRef = useRef<HTMLElement | null>(null);
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const [currentOpen, setCurrentOpen] = useControllableValue(
@@ -49,23 +50,35 @@ export function usePopover({
   const portalMounted = usePortalMounted();
   const popoverId = useId();
 
+  const visible = currentOpen && !disabled && portalMounted;
+
   // アンカーとPopoverの実寸から、はみ出しを考慮した座標・向きを求める。
-  const { coords, resolvedPlacement } = useFloatingPosition({
+  const { coords, resolvedSide } = useFloatingPosition({
     anchorRef,
     floatingRef: popoverRef,
     offset,
-    open: currentOpen && !disabled && portalMounted,
-    placement,
+    open: visible,
+    side,
+  });
+
+  // Escapeや外側の操作では、今までどおりfocusを動かさずに閉じる。
+  const dismiss = () => setCurrentOpen(false);
+
+  const close = useCloseFromContent({
+    open: currentOpen,
+    visible,
+    triggerRef: anchorRef,
+    dismiss,
   });
 
   useOverlayLayer({
     open: currentOpen,
     disabled,
     closeOnEscape,
-    closeOnOutsidePointerDown,
+    closeOnOutsidePress,
     contentRef: popoverRef,
     triggerRef: anchorRef,
-    close: () => setCurrentOpen(false),
+    close: dismiss,
   });
 
   const toggleOpen = () => {
@@ -120,12 +133,12 @@ export function usePopover({
   });
 
   return {
-    currentOpen,
+    open: currentOpen,
     portalMounted,
-    anchorRef,
-    resolvedPlacement,
+    triggerRef: anchorRef,
+    resolvedSide,
     getTriggerProps,
     getContentProps,
-    close: () => setCurrentOpen(false),
+    close,
   };
 }

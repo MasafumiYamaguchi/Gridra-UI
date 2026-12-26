@@ -10,8 +10,8 @@ afterEach(() => {
 describe("Popover", () => {
   it("renders content on trigger click with default placement and size", () => {
     render(
-      <Popover content="Popover content">
-        <button type="button">Trigger</button>
+      <Popover trigger={<button type="button">Trigger</button>}>
+        Popover content
       </Popover>,
     );
     const trigger = screen.getByRole("button", { name: "Trigger" }) as HTMLElement;
@@ -38,8 +38,8 @@ describe("Popover", () => {
 
   it("closes on Escape key", () => {
     render(
-      <Popover content="Popover content">
-        <button type="button">Trigger</button>
+      <Popover trigger={<button type="button">Trigger</button>}>
+        Popover content
       </Popover>,
     );
     const trigger = screen.getByRole("button", { name: "Trigger" }) as HTMLElement;
@@ -64,8 +64,8 @@ describe("Popover", () => {
 
   it("closes on outside pointerdown", () => {
     render(
-      <Popover content="Popover content">
-        <button type="button">Trigger</button>
+      <Popover trigger={<button type="button">Trigger</button>}>
+        Popover content
       </Popover>,
     );
     const trigger = screen.getByRole("button", { name: "Trigger" }) as HTMLElement;
@@ -97,8 +97,8 @@ describe("Popover", () => {
     const removeSpy = vi.spyOn(document, "removeEventListener");
 
     render(
-      <Popover content="Popover content" defaultOpen>
-        <button type="button">Trigger</button>
+      <Popover defaultOpen trigger={<button type="button">Trigger</button>}>
+        Popover content
       </Popover>,
     );
 
@@ -116,8 +116,8 @@ describe("Popover", () => {
 
   it("does not close on pointerdown inside popover content", () => {
     render(
-      <Popover content={<span>Inside</span>}>
-        <button type="button">Trigger</button>
+      <Popover trigger={<button type="button">Trigger</button>}>
+        <span>Inside</span>
       </Popover>,
     );
     const trigger = screen.getByRole("button", { name: "Trigger" }) as HTMLElement;
@@ -143,11 +143,11 @@ describe("Popover", () => {
     const onOpenChange = vi.fn();
     render(
       <Popover
-        content="Controlled"
         open={false}
         onOpenChange={onOpenChange}
+        trigger={<button type="button">Trigger</button>}
       >
-        <button type="button">Trigger</button>
+        Controlled
       </Popover>,
     );
     const trigger = screen.getByRole("button", { name: "Trigger" }) as HTMLElement;
@@ -170,8 +170,8 @@ describe("Popover", () => {
 
   it("does not open when disabled", () => {
     render(
-      <Popover content="Disabled" disabled>
-        <button type="button">Trigger</button>
+      <Popover disabled trigger={<button type="button">Trigger</button>}>
+        Disabled
       </Popover>,
     );
     const trigger = screen.getByRole("button", { name: "Trigger" });
@@ -182,8 +182,8 @@ describe("Popover", () => {
 
   it("sets aria-expanded and aria-controls on trigger", () => {
     render(
-      <Popover content="Accessible">
-        <button type="button">Trigger</button>
+      <Popover trigger={<button type="button">Trigger</button>}>
+        Accessible
       </Popover>,
     );
     const trigger = screen.getByRole("button", { name: "Trigger" }) as HTMLElement;
@@ -211,10 +211,14 @@ describe("Popover", () => {
   it("composes with existing trigger onClick", () => {
     const existingClick = vi.fn();
     render(
-      <Popover content="Composed">
-        <button type="button" onClick={existingClick as unknown as React.MouseEventHandler}>
-          Trigger
-        </button>
+      <Popover
+        trigger={
+          <button type="button" onClick={existingClick as unknown as React.MouseEventHandler}>
+            Trigger
+          </button>
+        }
+      >
+        Composed
       </Popover>,
     );
     const trigger = screen.getByRole("button", { name: "Trigger" }) as HTMLElement;
@@ -237,8 +241,8 @@ describe("Popover", () => {
 
   it("flips placement when out of viewport", () => {
     render(
-      <Popover content="Flipped" placement="top">
-        <button type="button">Trigger</button>
+      <Popover side="top" trigger={<button type="button">Trigger</button>}>
+        Flipped
       </Popover>,
     );
     const trigger = screen.getByRole("button", { name: "Trigger" }) as HTMLElement;
@@ -276,8 +280,12 @@ describe("Popover", () => {
 
   it("applies size class and maxWidth", () => {
     render(
-      <Popover content="Sized" size="lg" maxWidth={400}>
-        <button type="button">Trigger</button>
+      <Popover
+        size="lg"
+        style={{ maxWidth: 400 }}
+        trigger={<button type="button">Trigger</button>}
+      >
+        Sized
       </Popover>,
     );
     const trigger = screen.getByRole("button", { name: "Trigger" }) as HTMLElement;
@@ -301,13 +309,17 @@ describe("Popover", () => {
 
   it("respects preventDefault on trigger onClick", () => {
     render(
-      <Popover content="Blocked content">
-        <button
-          onClick={(e) => e.preventDefault()}
-          type="button"
-        >
-          Trigger
-        </button>
+      <Popover
+        trigger={
+          <button
+            onClick={(e) => e.preventDefault()}
+            type="button"
+          >
+            Trigger
+          </button>
+        }
+      >
+        Blocked content
       </Popover>
     );
 
@@ -319,8 +331,8 @@ describe("Popover", () => {
   it("inherits a custom theme host theme and updates while open", () => {
     const { rerender } = render(
       <div className="gridra-theme-studio-blue">
-        <Popover content="Themed popover" open>
-          <button type="button">Trigger</button>
+        <Popover open trigger={<button type="button">Trigger</button>}>
+          Themed popover
         </Popover>
       </div>,
     );
@@ -331,8 +343,8 @@ describe("Popover", () => {
 
     rerender(
       <div className="gridra-theme-ember">
-        <Popover content="Themed popover" open>
-          <button type="button">Trigger</button>
+        <Popover open trigger={<button type="button">Trigger</button>}>
+          Themed popover
         </Popover>
       </div>,
     );
@@ -346,13 +358,16 @@ describe("Popover", () => {
     render(
       <>
         <div className="gridra-theme-midnight">
-          <Popover content="Midnight popover" open>
-            <button type="button">Midnight trigger</button>
+          <Popover
+            open
+            trigger={<button type="button">Midnight trigger</button>}
+          >
+            Midnight popover
           </Popover>
         </div>
         <div className="gridra-theme-forest">
-          <Popover content="Forest popover" open>
-            <button type="button">Forest trigger</button>
+          <Popover open trigger={<button type="button">Forest trigger</button>}>
+            Forest popover
           </Popover>
         </div>
       </>,
@@ -370,13 +385,16 @@ describe("Popover", () => {
     render(
       <>
         <div>
-          <Popover content="Default popover" open>
-            <button type="button">Default trigger</button>
+          <Popover
+            open
+            trigger={<button type="button">Default trigger</button>}
+          >
+            Default popover
           </Popover>
         </div>
         <div className="gridra-theme-forest">
-          <Popover content="Themed popover" open>
-            <button type="button">Themed trigger</button>
+          <Popover open trigger={<button type="button">Themed trigger</button>}>
+            Themed popover
           </Popover>
         </div>
       </>,

@@ -6,12 +6,16 @@ import { Popover, Tooltip, HoverCard, DropdownMenu, ContextMenu, Dialog } from "
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const anchor = <button data-testid="anchor" style={{ "--gridra-color-accent": "red" } as CSSProperties}>Anchor</button>;
 const cases: [string, ReactElement, string][] = [
-  ["popover", <Popover defaultOpen content="Content">{anchor}</Popover>, ".gridra-popover"],
+  ["popover", <Popover defaultOpen trigger={anchor}>Content</Popover>, ".gridra-popover"],
   ["tooltip", <Tooltip defaultOpen content="Content">{anchor}</Tooltip>, ".gridra-tooltip"],
-  ["hover card", <HoverCard defaultOpen content="Content">{anchor}</HoverCard>, ".gridra-hover-card"],
-  ["dropdown", <DropdownMenu defaultOpen items={[{ id: "one", label: "One" }]}>{anchor}</DropdownMenu>, ".gridra-dropdown-menu"],
+  ["hover card", <HoverCard defaultOpen trigger={anchor}>Content</HoverCard>, ".gridra-hover-card"],
+  ["dropdown", <DropdownMenu
+    defaultOpen
+    items={[{ id: "one", label: "One" }]}
+    trigger={anchor}
+  />, ".gridra-dropdown-menu"],
   ["context menu", <ContextMenu defaultOpen items={[{ id: "one", label: "One" }]}>{anchor}</ContextMenu>, ".gridra-context-menu"],
-  ["dialog", <Dialog defaultOpen title="Dialog">{anchor}</Dialog>, ".gridra-dialog__backdrop"],
+  ["dialog", <Dialog defaultOpen title="Dialog" trigger={anchor}>Content</Dialog>, ".gridra-dialog__backdrop"],
 ];
 describe("portal components preserve inherited token updates", () => {
   it.each(cases)("updates inline tokens in an open %s", async (_, element, selector) => {
