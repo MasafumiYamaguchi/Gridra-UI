@@ -24,12 +24,7 @@ export const dropdownMenuDoc: ComponentDoc = {
       type: "MenuItem[]",
       required: true,
       description:
-        "Array of command items ({ id, label, disabled?, destructive? }) and separator items ({ type: 'separator' }).",
-    },
-    {
-      name: "onAction",
-      type: "(id: string) => void",
-      description: "Called with the item id when a command is activated.",
+        "Array of command items ({ id, label, disabled?, destructive?, onSelect? }) and separator items ({ type: 'separator' }).",
     },
     {
       name: "side",
@@ -101,7 +96,7 @@ export const dropdownMenuDoc: ComponentDoc = {
     "WAI-ARIA menu semantics: role=menu, role=menuitem, role=separator.",
     "Trigger wired with aria-haspopup=menu, aria-expanded, aria-controls.",
     "Full keyboard navigation with active item tracking.",
-    "Disabled items are rendered, skipped by keyboard, and never fire onAction.",
+    "Disabled items are rendered, skipped by keyboard, and never fire onSelect.",
     "Destructive items receive a visual accent treatment.",
     "Fixed positioning engine shared with Popover.",
     "Viewport collision flip to opposite placement.",
@@ -124,12 +119,11 @@ export const dropdownMenuDoc: ComponentDoc = {
         title: "Basic command menu",
         code: `<DropdownMenu
   items={[
-    { id: "new", label: "New" },
-    { id: "open", label: "Open" },
+    { id: "new", label: "New", onSelect: () => console.log("new") },
+    { id: "open", label: "Open", onSelect: () => console.log("open") },
     { type: "separator" as const },
-    { id: "delete", label: "Delete", destructive: true },
+    { id: "delete", label: "Delete", destructive: true, onSelect: () => console.log("delete") },
   ]}
-  onAction={(id) => console.log(id)}
   trigger={<Button>Actions</Button>}
 />`,
       },

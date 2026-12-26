@@ -27,15 +27,15 @@ export type {
 type CommandPaletteSize = "sm" | "md" | "lg";
 
 // HTML属性とぶつかるonChange/titleは、検索queryと見出しの意味に合わせて独自propsとして定義する。
+// HTML属性のonSelectは文字の選択で呼ばれる。項目のonSelectと取り違えないように外す。
 export interface CommandPaletteProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
-  "children" | "onChange" | "title"
+  "children" | "onChange" | "onSelect" | "title"
 > {
   /** 押すとパレットを開く要素。テーマと閉じた後のfocusもここから引き継ぐ。 */
   trigger?: ReactElement<Record<string, unknown>>;
   theme?: ThemeName;
   items: CommandPaletteItem[];
-  onAction?: (id: string) => void;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
@@ -61,7 +61,6 @@ export function CommandPalette({
   defaultQuery = "",
   empty = "No commands found.",
   items,
-  onAction,
   onOpenChange,
   onQueryChange,
   open,
@@ -91,7 +90,6 @@ export function CommandPalette({
     getTriggerProps,
   } = useCommandPalette({
     items,
-    onAction,
     open,
     defaultOpen,
     onOpenChange,

@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { Breadcrumb, type BreadcrumbItem } from "./Breadcrumb";
 
 afterEach(() => {
@@ -36,6 +36,15 @@ describe("Breadcrumb", () => {
     expect(screen.getByText("Item 0")).toBeTruthy();
     expect(screen.getByText("Item 1")).toBeTruthy();
     expect(screen.getByText("Item 2")).toBeTruthy();
+  });
+
+  it("renders items in the given order", () => {
+    render(<Breadcrumb items={makeItems(3)} />);
+    const listItems = screen.getAllByRole("listitem");
+    expect(listItems).toHaveLength(3);
+    expect(listItems[0].textContent).toContain("Item 0");
+    expect(listItems[1].textContent).toContain("Item 1");
+    expect(listItems[2].textContent).toContain("Item 2");
   });
 
   it("renders links for items with href", () => {
@@ -158,77 +167,5 @@ describe("Breadcrumb", () => {
     render(<Breadcrumb items={items} maxItems={1} />);
     expect(screen.getByText("Item 0")).toBeTruthy();
     expect(screen.getByText("Item 9")).toBeTruthy();
-  });
-
-  it("does not mark invalid hierarchy when no parentId is set", () => {
-    const items = makeItems(3);
-    const onInvalid = vi.fn();
-    render(<Breadcrumb items={items} onHierarchyInvalid={onInvalid} />);
-    expect(onInvalid).not.toHaveBeenCalled();
-  });
-
-  it("does not mark invalid when parentIds form a correct chain", () => {
-    const items: BreadcrumbItem[] = [
-      { id: "a", label: "A", href: "/a" },
-      { id: "b", label: "B", href: "/b", parentId: "a" },
-      { id: "c", label: "C", href: "/c", parentId: "b" },
-    ];
-    const onInvalid = vi.fn();
-    render(<Breadcrumb items={items} onHierarchyInvalid={onInvalid} />);
-    expect(onInvalid).not.toHaveBeenCalled();
-  });
-
-  it("marks invalid when parentId references non-existent id", () => {
-    const items: BreadcrumbItem[] = [
-      { id: "a", label: "A", href: "/a" },
-      { id: "b", label: "B", href: "/b", parentId: "missing" },
-    ];
-    const onInvalid = vi.fn();
-    const { container } = render(<Breadcrumb items={items} onHierarchyInvalid={onInvalid} />);
-    const nav = container.querySelector("nav");
-    expect(nav?.getAttribute("data-gridra-invalid-hierarchy")).toBe("true");
-    expect(onInvalid).toHaveBeenCalledTimes(1);
-    const issues = onInvalid.mock.calls[0][0];
-    expect(issues).toHaveLength(1);
-    expect(issues[0]).toMatchObject({ itemId: "b", index: 1, reason: "missing-parent" });
-  });
-
-  it("marks invalid when parentId does not point to previous item", () => {
-    const items: BreadcrumbItem[] = [
-      { id: "a", label: "A", href: "/a" },
-      { id: "b", label: "B", href: "/b", parentId: "a" },
-      { id: "c", label: "C", href: "/c", parentId: "a" },
-    ];
-    const onInvalid = vi.fn();
-    const { container } = render(<Breadcrumb items={items} onHierarchyInvalid={onInvalid} />);
-    const nav = container.querySelector("nav");
-    expect(nav?.getAttribute("data-gridra-invalid-hierarchy")).toBe("true");
-    expect(onInvalid).toHaveBeenCalledTimes(1);
-    const issues = onInvalid.mock.calls[0][0];
-    expect(issues).toHaveLength(1);
-    expect(issues[0]).toMatchObject({ itemId: "c", index: 2, reason: "broken-chain" });
-  });
-
-  it("renders all items in order even with invalid hierarchy", () => {
-    const items: BreadcrumbItem[] = [
-      { id: "a", label: "A", href: "/a" },
-      { id: "b", label: "B", href: "/b", parentId: "missing" },
-      { id: "c", label: "C", href: "/c" },
-    ];
-    render(<Breadcrumb items={items} />);
-    const listItems = screen.getAllByRole("listitem");
-    expect(listItems).toHaveLength(3);
-    expect(listItems[0].textContent).toContain("A");
-    expect(listItems[1].textContent).toContain("B");
-    expect(listItems[2].textContent).toContain("C");
-  });
-
-  it("skips hierarchy validation when no parentId is set", () => {
-    const items = makeItems(5);
-    const onInvalid = vi.fn();
-    const { container } = render(<Breadcrumb items={items} onHierarchyInvalid={onInvalid} />);
-    const nav = container.querySelector("nav");
-    expect(nav?.hasAttribute("data-gridra-invalid-hierarchy")).toBe(false);
-    expect(onInvalid).not.toHaveBeenCalled();
   });
 });

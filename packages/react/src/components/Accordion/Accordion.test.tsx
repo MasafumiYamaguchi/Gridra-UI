@@ -9,7 +9,7 @@ afterEach(() => {
 function makeItems(count: number): AccordionItem[] {
   return Array.from({ length: count }, (_, i) => ({
     id: `item-${i}`,
-    title: `Title ${i}`,
+    label: `Title ${i}`,
     content: `Content ${i}`,
   }));
 }
@@ -84,7 +84,7 @@ describe("Accordion", () => {
 
   it("allows multiple items open simultaneously in multiple mode", () => {
     const items = makeItems(3);
-    render(<Accordion items={items} type="multiple" defaultValue={[]} />);
+    render(<Accordion items={items} multiple defaultValue={[]} />);
     fireEvent.click(screen.getByRole("button", { name: "Title 0" }));
     fireEvent.click(screen.getByRole("button", { name: "Title 2" }));
     expect(screen.getByText("Content 0")).toBeTruthy();
@@ -94,7 +94,7 @@ describe("Accordion", () => {
 
   it("closes a single item in multiple mode on re-click", () => {
     const items = makeItems(3);
-    render(<Accordion items={items} type="multiple" defaultValue={["item-0"]} />);
+    render(<Accordion items={items} multiple defaultValue={["item-0"]} />);
     fireEvent.click(screen.getByRole("button", { name: "Title 0" }));
     expect(screen.queryByText("Content 0")).toBeNull();
   });
@@ -102,7 +102,7 @@ describe("Accordion", () => {
   it("does not toggle disabled items", () => {
     const items = makeItems(3);
     items[1].disabled = true;
-    render(<Accordion items={items} defaultValue="item-0" />);
+    render(<Accordion items={items} defaultValue={["item-0"]} />);
     fireEvent.click(screen.getByRole("button", { name: "Title 1" }));
     expect(screen.getByText("Content 0")).toBeTruthy();
     expect(screen.queryByText("Content 1")).toBeNull();
@@ -120,51 +120,50 @@ describe("Accordion", () => {
   it("does not open a disabled id from defaultValue (single)", () => {
     const items = makeItems(3);
     items[0].disabled = true;
-    render(<Accordion items={items} defaultValue="item-0" />);
+    render(<Accordion items={items} defaultValue={["item-0"]} />);
     expect(screen.queryByRole("region")).toBeNull();
   });
 
   it("does not open a disabled id from defaultValue (multiple)", () => {
     const items = makeItems(3);
     items[0].disabled = true;
-    render(<Accordion items={items} type="multiple" defaultValue={["item-0", "item-1"]} />);
+    render(<Accordion items={items} multiple defaultValue={["item-0", "item-1"]} />);
     expect(screen.getByText("Content 1")).toBeTruthy();
     expect(screen.queryByText("Content 0")).toBeNull();
   });
 
   it("ignores non-existent id in defaultValue (single)", () => {
     const items = makeItems(3);
-    render(<Accordion items={items} defaultValue="nonexistent" />);
+    render(<Accordion items={items} defaultValue={["nonexistent"]} />);
     expect(screen.getByText("Content 0")).toBeTruthy();
   });
 
   it("ignores non-existent id in defaultValue (multiple)", () => {
     const items = makeItems(3);
-    render(<Accordion items={items} type="multiple" defaultValue={["nonexistent", "item-1"]} />);
+    render(<Accordion items={items} multiple defaultValue={["nonexistent", "item-1"]} />);
     expect(screen.getByText("Content 1")).toBeTruthy();
     expect(screen.queryByText("Content 0")).toBeNull();
   });
 
   it("normalizes array value to first valid id in single mode", () => {
     const items = makeItems(3);
-    render(<Accordion items={items} defaultValue={["item-2", "item-1"] as unknown as string} />);
+    render(<Accordion items={items} defaultValue={["item-2", "item-1"]} />);
     expect(screen.getByText("Content 2")).toBeTruthy();
   });
 
-  it("normalizes string value to array in multiple mode", () => {
+  it("does not read a string passed from JavaScript as a list of ids", () => {
     const items = makeItems(3);
-    render(<Accordion items={items} type="multiple" defaultValue={"item-1" as unknown as string[]} />);
-    expect(screen.getByText("Content 1")).toBeTruthy();
-    expect(screen.queryByText("Content 0")).toBeNull();
+    render(<Accordion items={items} multiple value={"item-1" as unknown as string[]} />);
+    expect(screen.queryByRole("region")).toBeNull();
   });
 
   it("does not crash with duplicate item ids", () => {
     const items: AccordionItem[] = [
-      { id: "a", title: "First A", content: "First Content" },
-      { id: "a", title: "Second A", content: "Second Content" },
-      { id: "b", title: "B", content: "B Content" },
+      { id: "a", label: "First A", content: "First Content" },
+      { id: "a", label: "Second A", content: "Second Content" },
+      { id: "b", label: "B", content: "B Content" },
     ];
-    render(<Accordion items={items} defaultValue="a" />);
+    render(<Accordion items={items} defaultValue={["a"]} />);
     expect(screen.getByText("First Content")).toBeTruthy();
   });
 
@@ -172,19 +171,19 @@ describe("Accordion", () => {
     const items = makeItems(3);
     const onValueChange = vi.fn();
     const { rerender } = render(
-      <Accordion items={items} value="item-0" onValueChange={onValueChange} />
+      <Accordion items={items} value={["item-0"]} onValueChange={onValueChange} />
     );
     fireEvent.click(screen.getByRole("button", { name: "Title 1" }));
-    expect(onValueChange).toHaveBeenCalledWith("item-1", "item-0");
+    expect(onValueChange).toHaveBeenCalledWith(["item-1"], ["item-0"]);
     expect(screen.getByText("Content 0")).toBeTruthy();
   });
 
   it("supports uncontrolled state changes", () => {
     const items = makeItems(3);
     const onValueChange = vi.fn();
-    render(<Accordion items={items} defaultValue="item-0" onValueChange={onValueChange} />);
+    render(<Accordion items={items} defaultValue={["item-0"]} onValueChange={onValueChange} />);
     fireEvent.click(screen.getByRole("button", { name: "Title 2" }));
-    expect(onValueChange).toHaveBeenCalled();
+    expect(onValueChange).toHaveBeenCalledWith(["item-2"], ["item-0"]);
     expect(screen.getByText("Content 2")).toBeTruthy();
     expect(screen.queryByText("Content 0")).toBeNull();
   });
@@ -251,7 +250,7 @@ describe("Accordion", () => {
 
   it("unmounts closed panels", () => {
     const items = makeItems(3);
-    render(<Accordion items={items} defaultValue="item-0" />);
+    render(<Accordion items={items} defaultValue={["item-0"]} />);
     expect(screen.getByText("Content 0")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Title 2" }));
     expect(screen.queryByText("Content 0")).toBeNull();
@@ -262,5 +261,19 @@ describe("Accordion", () => {
     const items = makeItems(3);
     render(<Accordion items={items} />);
     expect(screen.getByRole("region")).toBeTruthy();
+  });
+
+  it("accepts an empty array and reports arrays in single mode", () => {
+    const onValueChange = vi.fn();
+    render(
+      <Accordion items={makeItems(3)} collapsible defaultValue={[]} onValueChange={onValueChange} />,
+    );
+    expect(screen.queryByRole("region")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Title 1" }));
+    expect(onValueChange).toHaveBeenLastCalledWith(["item-1"], []);
+
+    fireEvent.click(screen.getByRole("button", { name: "Title 1" }));
+    expect(onValueChange).toHaveBeenLastCalledWith([], ["item-1"]);
   });
 });

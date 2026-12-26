@@ -27,7 +27,7 @@ export function StepperExample({ variant }: { variant: NonNullable<StepperProps[
   const nextSetupId = nextEnabledStep(setupSteps, setupId);
   return <div style={{ display: "grid", gap: 44, width: "100%", minWidth: 0, padding: 8 }}>
     <Stepper aria-label={`${variant} checkout steps`} variant={variant} items={checkoutSteps}
-      currentId={checkoutId} onStepChange={setCheckoutId} />
+      value={checkoutId} onValueChange={setCheckoutId} />
     <section aria-label="Checkout panel" style={{ border: "1px solid var(--gridra-color-border)", padding: 12 }}>
       <h4 style={{ margin: "0 0 12px" }}>{checkoutSteps.find((step) => step.id === checkoutId)?.label}</h4>
       {checkoutId === "cart" && <Input label="Quantity" type="number" min={1} defaultValue={2} />}
@@ -36,7 +36,7 @@ export function StepperExample({ variant }: { variant: NonNullable<StepperProps[
       {checkoutId === "confirm" && <p>Order ready for confirmation.</p>}
     </section>
     <Stepper aria-label={`${variant} setup steps`} variant={variant} items={setupSteps}
-      orientation="vertical" currentId={setupId} onStepChange={setSetupId}
+      orientation="vertical" value={setupId} onValueChange={setSetupId}
       style={{ width: "min(100%, 400px)" }} />
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 8 }}>
       <Button size="sm" disabled={!nextCheckoutId}

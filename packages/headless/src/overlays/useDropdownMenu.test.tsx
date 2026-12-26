@@ -5,21 +5,25 @@ import { useDropdownMenu } from "./useDropdownMenu";
 afterEach(cleanup);
 
 function Menu({
-  onAction = () => {},
+  onSelect = () => {},
   cancel = false,
   disabled = false,
 }: {
-  onAction?: (id: string) => void;
+  onSelect?: (id: string) => void;
   cancel?: boolean;
   disabled?: boolean;
 }) {
   const m = useDropdownMenu({
     items: [
-      { id: "a", label: "A" },
-      { id: "off", label: "Off", disabled: true },
-      { id: "b", label: "B" },
+      { id: "a", label: "A", onSelect: () => onSelect("a") },
+      {
+        id: "off",
+        label: "Off",
+        disabled: true,
+        onSelect: () => onSelect("off"),
+      },
+      { id: "b", label: "B", onSelect: () => onSelect("b") },
     ],
-    onAction,
     disabled,
   });
 
@@ -47,7 +51,7 @@ function Menu({
 
 it("navigates inline items, skips disabled commands and restores focus", () => {
   const action = vi.fn();
-  render(<Menu onAction={action} />);
+  render(<Menu onSelect={action} />);
   const trigger = screen.getByText("Open");
 
   fireEvent.click(trigger);

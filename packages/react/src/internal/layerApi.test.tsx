@@ -87,8 +87,9 @@ describe.each([
         <Outer trigger={<button type="button">Outer</button>}>
           {({ close }) => (
             <DropdownMenu
-              items={items}
-              onAction={close}
+              items={items.map((item) =>
+                "type" in item ? item : { ...item, onSelect: close },
+              )}
               trigger={<button type="button">Inner</button>}
             />
           )}

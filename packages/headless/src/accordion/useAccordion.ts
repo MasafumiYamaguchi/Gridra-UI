@@ -12,10 +12,6 @@ import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
 import { uniqueById } from "../internal/uniqueById.js";
 
-export type AccordionType = "single" | "multiple";
-
-export type AccordionValue = string | string[];
-
 export interface AccordionItemState {
   id: string;
   disabled?: boolean;
@@ -25,13 +21,12 @@ export interface UseAccordionOptions<
   TItem extends AccordionItemState = AccordionItemState,
 > {
   items: readonly TItem[];
-  type?: AccordionType;
-  value?: AccordionValue;
-  defaultValue?: AccordionValue;
-  onValueChange?: (
-    next: AccordionValue,
-    previous: AccordionValue,
-  ) => void;
+  /** trueなら複数の項目を同時に開ける。 */
+  multiple?: boolean;
+  /** 開いている項目のid。単一モードでは先頭の1件だけを使う。 */
+  value?: string[];
+  defaultValue?: string[];
+  onValueChange?: (next: string[], previous: string[]) => void;
   collapsible?: boolean;
 }
 
@@ -42,7 +37,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 /** 開閉規則とキーボード操作を提供し、見出し・内容の描画は利用側が決める。 */
 export function useAccordion<TItem extends AccordionItemState>({
   items: inputItems,
-  type = "single",
+  multiple = false,
   value,
   defaultValue,
   onValueChange,
@@ -56,41 +51,32 @@ export function useAccordion<TItem extends AccordionItemState>({
     .filter((item) => !item.disabled)
     .map((item) => item.id);
 
-  // 外部APIはsingle/multipleのどちらの形でも値を受け取れるため、string[]へ寄せ、現在有効なidだけに絞る。
-  const normalize = (raw: AccordionValue): string[] => {
-    let ids: string[] = [];
-    if (typeof raw === "string") {
-      ids = raw ? [raw] : [];
-    } else if (Array.isArray(raw)) {
-      ids = raw;
-    }
+  // 型を通らないJavaScriptの呼び出しで文字列が渡っても、1文字ずつのid列として扱わない。
+  const toIds = (raw: string[]) => (Array.isArray(raw) ? raw : []);
 
-    return [...new Set(type === "single" ? ids.slice(0, 1) : ids)].filter(
-      (id) => enabledIds.includes(id),
+  // 現在有効なidだけに絞る。単一モードでは先頭の1件だけを使う。
+  const normalize = (raw: string[]): string[] => {
+    const ids = toIds(raw);
+
+    return [...new Set(multiple ? ids : ids.slice(0, 1))].filter((id) =>
+      enabledIds.includes(id),
     );
   };
 
-  // defaultValueはitems/type変更で無効になり得るため、初期状態として安全なidに正規化する。
-  // useControllableValueは使わない: 値がstring/string[]の両形式で、描画のたびに有効idへの正規化も要るため。
-  const [internalValue, setInternalValue] = useState<AccordionValue>(
-    () => {
-      if (type === "multiple") return defaultValue ?? [];
+  // defaultValueはitems/multiple変更で無効になり得るため、初期状態として安全なidに正規化する。
+  // useControllableValueは使わない: 配列は毎回別の参照になり、描画のたびに有効idへの正規化も要るため。
+  const [internalValue, setInternalValue] = useState<string[]>(() => {
+    if (multiple) return defaultValue ?? [];
 
-      if (defaultValue === undefined) return enabledIds[0] ?? "";
+    if (defaultValue === undefined) return enabledIds.slice(0, 1);
 
-      // string はそのまま、配列は先頭だけを single の初期値として使う。
-      let first = "";
-      if (typeof defaultValue === "string") {
-        first = defaultValue;
-      } else if (Array.isArray(defaultValue)) {
-        first = defaultValue[0] ?? "";
-      }
+    const first = toIds(defaultValue)[0];
+    if (!first) return [];
 
-      return first && !items.some((item) => item.id === first)
-        ? (enabledIds[0] ?? "")
-        : first;
-    },
-  );
+    return items.some((item) => item.id === first)
+      ? [first]
+      : enabledIds.slice(0, 1);
+  });
   const expandedIds = normalize(value === undefined ? internalValue : value);
   const headers = useRef(new Map<string, HTMLButtonElement>());
 
@@ -100,7 +86,7 @@ export function useAccordion<TItem extends AccordionItemState>({
     if (!enabledIds.includes(id)) return;
 
     let nextIds: string[];
-    if (type === "single") {
+    if (!multiple) {
       if (isExpanded(id) && !collapsible) return;
 
       nextIds = isExpanded(id) ? [] : [id];
@@ -110,11 +96,9 @@ export function useAccordion<TItem extends AccordionItemState>({
         : [...expandedIds, id];
     }
 
-    const previous = type === "single" ? (expandedIds[0] ?? "") : expandedIds;
-    const next = type === "single" ? (nextIds[0] ?? "") : nextIds;
-    if (value === undefined) setInternalValue(next);
+    if (value === undefined) setInternalValue(nextIds);
 
-    onValueChange?.(next, previous);
+    onValueChange?.(nextIds, expandedIds);
   };
 
   const onKeyDown = (id: string, event: KeyboardEvent<HTMLButtonElement>) => {
@@ -186,7 +170,7 @@ export function useAccordion<TItem extends AccordionItemState>({
 
   return {
     items,
-    expandedIds,
+    value: expandedIds,
     isExpanded,
     toggle,
     getTriggerProps,

@@ -53,19 +53,19 @@ export const stepperDoc: ComponentDoc = {
       description: "Marker, spacing, and text size.",
     },
     {
-      name: "currentId",
+      name: "value",
       type: "string",
       description:
         "Controlled current step id. Clicks request changes; the parent decides whether to update this value.",
     },
     {
-      name: "defaultCurrentId",
+      name: "defaultValue",
       type: "string",
       description: "Initial step when uncontrolled.",
     },
     {
-      name: "onStepChange",
-      type: "(nextId, previousId) => void",
+      name: "onValueChange",
+      type: "(next, previous) => void",
       description:
         "Called when selecting a different enabled step, forward or backward.",
     },
@@ -98,7 +98,7 @@ export const stepperDoc: ComponentDoc = {
     "variants: cards | ruler | line | boxes",
     "horizontal and vertical",
     "sizes: sm | md | lg",
-    "controlled or uncontrolled currentId",
+    "controlled or uncontrolled value",
     "per-step locked state",
     "global disabled",
   ],
@@ -110,22 +110,22 @@ export const stepperDoc: ComponentDoc = {
     "Invalid or disabled current ids fall back to the first enabled step.",
   ],
   usage:
-    "Use cards for steps with summary details, ruler for position along a measured workflow, line for a compact progress overview, and boxes for a classic numbered sequence. Enabled steps can be clicked to move forward or back. For validated workflows, control currentId and accept or reject the destination in onStepChange. The examples switch a checkout panel using currentId. Use labels to translate status text and ruler formats.",
+    "Use cards for steps with summary details, ruler for position along a measured workflow, line for a compact progress overview, and boxes for a classic numbered sequence. Enabled steps can be clicked to move forward or back. For validated workflows, control value and accept or reject the destination in onValueChange. The examples switch a checkout panel using value. Use labels to translate status text and ruler formats.",
   avoid:
     "Explicitly disabled steps do not support direct navigation. Pending steps are selectable; their position does not imply validation has passed. Keep step content and validation outside the stepper. Ruler percentage describes position along the sequence rather than the amount of work completed.",
   compositions: [
     "Stepper + Stack: arrange step-specific content.",
-    "Stepper + Button: advance currentId after completing a step.",
+    "Stepper + Button: advance value after completing a step.",
   ],
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useStepper } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const stepper = useStepper({ items: [{ id: "first", label: "First" }, { id: "last", label: "Last" }], defaultCurrentId: "last" });\n  return <nav aria-label="Custom steps">{stepper.steps.map(step => <button key={step.item.id} {...stepper.getStepProps(step.item.id)}>{step.item.label}</button>)}</nav>;\n}',
+      code: 'import { useStepper } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const stepper = useStepper({ items: [{ id: "first", label: "First" }, { id: "last", label: "Last" }], defaultValue: "last" });\n  return <nav aria-label="Custom steps">{stepper.steps.map(step => <button key={step.item.id} {...stepper.getStepProps(step.item.id)}>{step.item.label}</button>)}</nav>;\n}',
     },
     ...variants.map((variant) => ({
       title: variant[0].toUpperCase() + variant.slice(1),
       description:
-        "Horizontal checkout with an editable panel controlled by currentId, plus vertical setup. Click any enabled step to go forward or back, use Next to advance one step, or Reset steps to restore the illustrated state.",
+        "Horizontal checkout with an editable panel controlled by value, plus vertical setup. Click any enabled step to go forward or back, use Next to advance one step, or Reset steps to restore the illustrated state.",
       code: exampleCode(variant),
       preview: <StepperExample variant={variant} />,
     })),

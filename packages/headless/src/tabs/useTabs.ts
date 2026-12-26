@@ -26,9 +26,9 @@ export interface UseTabsOptions<
   TItem extends TabsItemState = TabsItemState,
 > {
   items: readonly TItem[];
-  selectedId?: string;
-  defaultSelectedId?: string;
-  onSelectionChange?: (nextId: string, previousId: string | null) => void;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (next: string, previous: string | null) => void;
   orientation?: Orientation;
   activationMode?: TabsActivationMode;
 }
@@ -40,9 +40,9 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 /** 選択・フォーカス・ARIAを提供し、DOMと装飾は利用側が組み立てる。 */
 export function useTabs<TItem extends TabsItemState>({
   items: inputItems,
-  selectedId,
-  defaultSelectedId,
-  onSelectionChange,
+  value,
+  defaultValue,
+  onValueChange,
   orientation = "horizontal",
   activationMode = "automatic",
 }: UseTabsOptions<TItem>) {
@@ -59,31 +59,31 @@ export function useTabs<TItem extends TabsItemState>({
 
   const resolve = (id: string) => (enabledIds.includes(id) ? id : fallbackId);
 
-  const [rawSelectedId, setRawSelectedId] = useControllableValue(
-    selectedId === undefined ? undefined : resolve(selectedId),
-    resolve(defaultSelectedId ?? fallbackId),
+  const [rawValue, setRawValue] = useControllableValue(
+    value === undefined ? undefined : resolve(value),
+    resolve(defaultValue ?? fallbackId),
     // itemsの変更後もpreviousは現在公開している選択値にそろえる。
-    (next, previous) => onSelectionChange?.(next, resolve(previous)),
+    (next, previous) => onValueChange?.(next, resolve(previous)),
   );
 
-  const currentId = resolve(rawSelectedId);
+  const currentId = resolve(rawValue);
   // 選択が外から変わった時も、Tabキーで入る位置を選択中のタブにそろえる。
   const [focusedId, setFocusedId] = useStateWithReset(currentId, currentId);
   const tabRefs = useRef(new Map<string, HTMLButtonElement>());
 
   const currentFocusId = enabledIds.includes(focusedId) ? focusedId : currentId;
 
-  // selectは表示するパネルを選ぶ処理。選択状態とtabIndexの基準を更新するが、DOMのfocus()は呼ばない。
-  const select = (id: string) => {
+  // setValueは表示するパネルを選ぶ処理。選択状態とtabIndexの基準を更新するが、DOMのfocus()は呼ばない。
+  const setValue = (id: string) => {
     if (!enabledIds.includes(id)) return;
 
-    if (id !== currentId) setRawSelectedId(id);
+    if (id !== currentId) setRawValue(id);
 
     setFocusedId(id);
   };
 
   // focusはキーボード操作の行き先を移す処理。DOMのfocus()を呼び、manualでは表示パネルを変えない。
-  // automaticでは移動先をselectしてパネルも切り替える。manualではEnter／Spaceで選択を確定する。
+  // automaticでは移動先をsetValueしてパネルも切り替える。manualではEnter／Spaceで選択を確定する。
   const focus = (index: number) => {
     if (!enabledIds.length) return;
 
@@ -92,7 +92,7 @@ export function useTabs<TItem extends TabsItemState>({
     setFocusedId(id);
     tabRefs.current.get(id)?.focus();
 
-    if (activationMode === "automatic") select(id);
+    if (activationMode === "automatic") setValue(id);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -124,7 +124,7 @@ export function useTabs<TItem extends TabsItemState>({
       case "Enter":
       case " ":
         if (activationMode !== "manual") return;
-        select(currentFocusId);
+        setValue(currentFocusId);
         break;
 
       default:
@@ -163,7 +163,7 @@ export function useTabs<TItem extends TabsItemState>({
       "aria-selected": !disabled && id === currentId,
       "aria-disabled": disabled || undefined,
       tabIndex: !disabled && id === currentFocusId ? 0 : -1,
-      onClick: composeHandlers(props.onClick, () => select(id)),
+      onClick: composeHandlers(props.onClick, () => setValue(id)),
       onFocus: composeHandlers(props.onFocus, () => {
         if (!disabled) setFocusedId(id);
       }),
@@ -187,9 +187,9 @@ export function useTabs<TItem extends TabsItemState>({
 
   return {
     items,
-    selectedId: currentId,
+    value: currentId,
     selectedItem: items.find((item) => item.id === currentId),
-    select,
+    setValue,
     getTabListProps,
     getTabProps,
     getPanelProps,

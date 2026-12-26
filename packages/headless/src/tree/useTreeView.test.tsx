@@ -76,3 +76,59 @@ it("rejects missing, disabled and leaf expansion and leaves controlled state to 
   expect(onExpandedIdsChange).toHaveBeenCalledWith(["p"], []);
   expect(result.current.isExpanded("p")).toBe(false);
 });
+
+it("sets the value through setValue, ignoring unknown and disabled ids", () => {
+  const onValueChange = vi.fn();
+  const { result } = renderHook(() => useTreeView({ items, onValueChange }));
+
+  expect(result.current.value).toBeNull();
+
+  act(() => result.current.setValue("missing"));
+  act(() => result.current.setValue("d"));
+
+  expect(onValueChange).not.toHaveBeenCalled();
+
+  // 折りたたまれた枝の中の項目も選べる。
+  act(() => result.current.setValue("c"));
+
+  expect(result.current.value).toBe("c");
+  expect(onValueChange).toHaveBeenLastCalledWith("c", null);
+
+  act(() => result.current.setValue("c"));
+
+  expect(onValueChange).toHaveBeenCalledOnce();
+
+  act(() => result.current.setValue(null));
+
+  expect(result.current.value).toBeNull();
+  expect(onValueChange).toHaveBeenLastCalledWith(null, "c");
+});
+
+it("resolves invalid controlled and default ids to null", () => {
+  const onValueChange = vi.fn();
+  const controlled = renderHook(() =>
+    useTreeView({ items, value: "d", onValueChange }),
+  );
+
+  expect(controlled.result.current.value).toBeNull();
+
+  act(() => controlled.result.current.setValue("p"));
+
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith("p", null);
+  expect(controlled.result.current.value).toBeNull();
+
+  const uncontrolled = renderHook(() =>
+    useTreeView({ items, defaultValue: "missing" }),
+  );
+
+  expect(uncontrolled.result.current.value).toBeNull();
+});
+
+it("gives the tree role to caller-owned roots", () => {
+  const { result } = renderHook(() => useTreeView({ items }));
+
+  expect(result.current.getRootProps({ id: "tree" })).toEqual({
+    id: "tree",
+    role: "tree",
+  });
+});

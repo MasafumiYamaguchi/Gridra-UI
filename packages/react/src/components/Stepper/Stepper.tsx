@@ -43,11 +43,14 @@ const defaultLabels: StepperLabels = {
     `${percentage}% · ${position.toUpperCase()}`,
 };
 
-export interface StepperProps extends HTMLAttributes<HTMLElement> {
+export interface StepperProps extends Omit<
+  HTMLAttributes<HTMLElement>,
+  "defaultValue"
+> {
   items: StepperItem[];
-  currentId?: string;
-  defaultCurrentId?: string;
-  onStepChange?: (nextId: string, previousId: string) => void;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (next: string, previous: string) => void;
   orientation?: StepperOrientation;
   size?: StepperSize;
   variant?: StepperVariant;
@@ -93,15 +96,15 @@ export function Stepper({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   className,
-  currentId: currentIdProp,
-  defaultCurrentId,
+  defaultValue,
   disabled = false,
   items,
   labels,
-  onStepChange,
+  onValueChange,
   orientation = "horizontal",
   size = "md",
   style,
+  value,
   variant = "boxes",
   ...props
 }: StepperProps) {
@@ -111,10 +114,10 @@ export function Stepper({
   const { currentIndex, progress, steps, positionOf, getStepProps } =
     useStepper({
       items,
-      currentId: currentIdProp,
-      defaultCurrentId,
+      value,
+      defaultValue,
       disabled,
-      onStepChange,
+      onValueChange,
     });
   const positionText =
     currentIndex < 0

@@ -19,7 +19,7 @@ const items = [
 
 it("activates caller-owned items and moves focus past disabled items", () => {
   function Example() {
-    const menu = useNavMenu({ items, defaultActiveId: "a" });
+    const menu = useNavMenu({ items, defaultValue: "a" });
 
     return (
       <nav {...menu.getRootProps()}>
@@ -49,17 +49,40 @@ it("activates caller-owned items and moves focus past disabled items", () => {
 });
 
 it("sanitizes invalid controlled ids and ignores disabled actions", () => {
-  const onAction = vi.fn();
-  const onActiveIdChange = vi.fn();
+  const onSelect = vi.fn();
+  const onValueChange = vi.fn();
   const { result } = renderHook(() =>
-    useNavMenu({ items, activeId: "missing", onAction, onActiveIdChange }),
+    useNavMenu({
+      items: items.map((item) => ({ ...item, onSelect })),
+      value: "missing",
+      onValueChange,
+    }),
   );
-  act(() => result.current.handleActivate("disabled"));
+  act(() => result.current.activate("disabled"));
 
-  expect(onAction).not.toHaveBeenCalled();
+  expect(onSelect).not.toHaveBeenCalled();
 
-  act(() => result.current.handleActivate("a"));
+  act(() => result.current.activate("a"));
 
-  expect(onActiveIdChange).toHaveBeenCalledWith("a", undefined);
-  expect(result.current.safeActiveId).toBeUndefined();
+  expect(onValueChange).toHaveBeenCalledWith("a", undefined);
+  expect(result.current.value).toBeUndefined();
+});
+
+it("leaves href items to the link without calling onSelect", () => {
+  const onSelect = vi.fn();
+  const onValueChange = vi.fn();
+  function Example() {
+    const menu = useNavMenu({
+      items: [{ id: "docs", label: "Docs", href: "#docs", onSelect }],
+      onValueChange,
+    });
+
+    return <a href="#docs" {...menu.getItemProps<HTMLAnchorElement>("docs")}>Docs</a>;
+  }
+  render(<Example />);
+
+  fireEvent.click(screen.getByRole("link"));
+
+  expect(onSelect).not.toHaveBeenCalled();
+  expect(onValueChange).not.toHaveBeenCalled();
 });

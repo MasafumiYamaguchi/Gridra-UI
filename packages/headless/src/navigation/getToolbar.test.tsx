@@ -6,38 +6,36 @@ import { afterEach } from "vitest";
 afterEach(cleanup);
 
 it("dispatches enabled actions through native buttons", () => {
-  const onAction = vi.fn();
+  const onSelect = vi.fn();
   const toolbar = getToolbar({
-    actions: [{ id: "save", label: "Save", pressed: true }],
-    onAction,
+    items: [{ id: "save", label: "Save", pressed: true, onSelect }],
   });
   render(
     <div {...toolbar.rootProps}>
-      <button {...toolbar.getActionProps("save")}>Save</button>
+      <button {...toolbar.getItemProps("save")}>Save</button>
     </div>,
   );
 
   fireEvent.click(screen.getByRole("button"));
 
-  expect(onAction).toHaveBeenCalledWith("save");
+  expect(onSelect).toHaveBeenCalledOnce();
   expect(screen.getByRole("button").getAttribute("aria-pressed")).toBe("true");
 });
 
 it("blocks unknown, disabled and cancelled actions", () => {
-  const onAction = vi.fn();
+  const onSelect = vi.fn();
   const toolbar = getToolbar({
-    actions: [
-      { id: "off", label: "Off", disabled: true },
-      { id: "on", label: "On" },
+    items: [
+      { id: "off", label: "Off", disabled: true, onSelect },
+      { id: "on", label: "On", onSelect },
     ],
-    onAction,
   });
   render(
     <>
-      <button {...toolbar.getActionProps("off")}>Off</button>
-      <button {...toolbar.getActionProps("missing")}>Missing</button>
+      <button {...toolbar.getItemProps("off")}>Off</button>
+      <button {...toolbar.getItemProps("missing")}>Missing</button>
       <button
-        {...toolbar.getActionProps("on", { onClick: (e) => e.preventDefault() })}
+        {...toolbar.getItemProps("on", { onClick: (e) => e.preventDefault() })}
       >
         On
       </button>
@@ -45,5 +43,5 @@ it("blocks unknown, disabled and cancelled actions", () => {
   );
   for (const button of screen.getAllByRole("button")) fireEvent.click(button);
 
-  expect(onAction).not.toHaveBeenCalled();
+  expect(onSelect).not.toHaveBeenCalled();
 });

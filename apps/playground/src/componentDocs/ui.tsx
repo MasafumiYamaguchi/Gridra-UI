@@ -164,7 +164,11 @@ export function ComponentDocsPage({ onThemeChange, theme }: {
   </div>;
 
   const navigation = <nav id="docs-component-nav" aria-label="Component documentation" onClick={(event) => {
-      if ((event.target as HTMLElement).closest("a[href]")) setMobileNavOpen(false);
+      const target = event.target as HTMLElement;
+      if (target.closest("a[href]")) setMobileNavOpen(false);
+      // 表示中の項目はTreeViewが通知しないため、ここで選び直してドロワーを閉じる。
+      const row = target.closest(".gridra-tree-view__row");
+      if (row?.querySelector('[aria-current="page"]')) selectDoc(activeDoc.name);
     }}
     className="docs-sidebar__nav">
     <div className="docs-sidebar__intro">
@@ -183,11 +187,11 @@ export function ComponentDocsPage({ onThemeChange, theme }: {
         }}>{allExpanded ? "−" : "+"}</button>
     </div>
     {filteredDocs.length === 0 ? <p className="docs-sidebar__empty">No matches</p> :
-      <TreeView items={treeItems} expandedIds={expandedIds}
+      <TreeView items={treeItems} expandedIds={expandedIds} value={activeDoc.name}
         onExpandedIdsChange={(next) => {
           if (normalizedQuery) setSearchExpandedCategories(next);
           else setExpandedCategories(next);
-        }} onItemClick={selectDoc} onKeyDown={(event) => {
+        }} onValueChange={(next) => { if (next) selectDoc(next); }} onKeyDown={(event) => {
           if (event.key !== "Enter" && event.key !== " ") return;
           const row = (event.target as HTMLElement).closest<HTMLElement>(".gridra-tree-view__row");
           if (row) { event.preventDefault(); row.click(); }

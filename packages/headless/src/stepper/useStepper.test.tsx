@@ -19,7 +19,7 @@ const items = [
 
 it("moves forward and backward through caller-owned buttons", () => {
   function Example() {
-    const stepper = useStepper({ items, defaultCurrentId: "b" });
+    const stepper = useStepper({ items, defaultValue: "b" });
 
     return (
       <>
@@ -47,68 +47,78 @@ it("moves forward and backward through caller-owned buttons", () => {
 });
 
 it("preserves controlled state, ignores missing ids and disabled navigation", () => {
-  const onStepChange = vi.fn();
+  const onValueChange = vi.fn();
   const { result, rerender } = renderHook(
     ({ disabled }) =>
-      useStepper({ items, currentId: "b", onStepChange, disabled }),
+      useStepper({ items, value: "b", onValueChange, disabled }),
     { initialProps: { disabled: false } },
   );
-  act(() => result.current.handleStepClick("missing"));
+  act(() => result.current.setValue("missing"));
 
-  expect(onStepChange).not.toHaveBeenCalled();
+  expect(onValueChange).not.toHaveBeenCalled();
 
-  act(() => result.current.handleStepClick("a"));
+  act(() => result.current.setValue("a"));
 
-  expect(onStepChange).toHaveBeenCalledWith("a", "b");
-  expect(result.current.currentId).toBe("b");
+  expect(onValueChange).toHaveBeenCalledWith("a", "b");
+  expect(result.current.value).toBe("b");
 
-  act(() => result.current.handleStepClick("c"));
+  act(() => result.current.setValue("c"));
 
-  expect(onStepChange).toHaveBeenLastCalledWith("c", "b");
-  expect(result.current.currentId).toBe("b");
+  expect(onValueChange).toHaveBeenLastCalledWith("c", "b");
+  expect(result.current.value).toBe("b");
 
   rerender({ disabled: true });
 
-  act(() => result.current.handleStepClick("a"));
+  act(() => result.current.setValue("a"));
 
-  expect(onStepChange).toHaveBeenCalledTimes(2);
+  expect(onValueChange).toHaveBeenCalledTimes(2);
 });
 
 it("ignores current and locked steps while allowing navigation past a locked step", () => {
-  const onStepChange = vi.fn();
+  const onValueChange = vi.fn();
   const { result } = renderHook(() =>
     useStepper({
       items: [items[0], { ...items[1], disabled: true }, items[2]],
-      onStepChange,
+      onValueChange,
     }),
   );
 
-  act(() => result.current.handleStepClick("a"));
-  act(() => result.current.handleStepClick("b"));
+  act(() => result.current.setValue("a"));
+  act(() => result.current.setValue("b"));
 
-  expect(onStepChange).not.toHaveBeenCalled();
+  expect(onValueChange).not.toHaveBeenCalled();
   expect(result.current.getStepProps("b")["aria-disabled"]).toBe(true);
   expect(result.current.getStepProps("c")["aria-disabled"]).toBeUndefined();
 
-  act(() => result.current.handleStepClick("c"));
+  act(() => result.current.setValue("c"));
 
-  expect(result.current.currentId).toBe("c");
+  expect(result.current.value).toBe("c");
   expect(result.current.progress).toBe(100);
-  expect(onStepChange).toHaveBeenCalledExactlyOnceWith("c", "a");
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith("c", "a");
 });
 
 it("uses the resolved current step as previous when a supplied id is invalid", () => {
-  const onStepChange = vi.fn();
+  const onValueChange = vi.fn();
   const { result } = renderHook(() =>
     useStepper({
       items,
-      currentId: "missing",
-      onStepChange,
+      value: "missing",
+      onValueChange,
     }),
   );
 
-  act(() => result.current.handleStepClick("c"));
+  act(() => result.current.setValue("c"));
 
-  expect(onStepChange).toHaveBeenCalledExactlyOnceWith("c", "a");
-  expect(result.current.currentId).toBe("a");
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith("c", "a");
+  expect(result.current.value).toBe("a");
+});
+
+it("moves an uncontrolled value through setValue", () => {
+  const onValueChange = vi.fn();
+  const { result } = renderHook(() => useStepper({ items, onValueChange }));
+
+  act(() => result.current.setValue("b"));
+
+  expect(result.current.value).toBe("b");
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith("b", "a");
 });

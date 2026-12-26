@@ -23,7 +23,7 @@ import { usePopover } from "@gridra-ui/headless";
 import { useSplitPane } from "@gridra-ui/headless";
 import { useSidebar } from "@gridra-ui/headless";
 import { useTreeView } from "@gridra-ui/headless";
-import { useNavMenu } from "@gridra-ui/headless";
+import { isCommand, useNavMenu } from "@gridra-ui/headless";
 import { useStepper } from "@gridra-ui/headless";
 import { usePagination } from "@gridra-ui/headless";
 import { useSelectableGrid } from "@gridra-ui/headless";
@@ -113,9 +113,9 @@ export const ExampleThemeContext =
 const avatarImageUrl = "https://i.pravatar.cc/96?img=12";
 
 const accordionItems = [
-  { id: "general", title: "General", content: "General settings content." },
-  { id: "account", title: "Account", content: "Account settings content." },
-  { id: "security", title: "Security", content: "Security settings content." },
+  { id: "general", label: "General", content: "General settings content." },
+  { id: "account", label: "Account", content: "Account settings content." },
+  { id: "security", label: "Security", content: "Security settings content." },
 ];
 
 const menuItems = [
@@ -212,17 +212,17 @@ function ExampleAccordion1() {
         items={[
           {
             id: "general",
-            title: "General",
+            label: "General",
             content: "General settings content.",
           },
           {
             id: "account",
-            title: "Account",
+            label: "Account",
             content: "Account settings content.",
           },
           {
             id: "security",
-            title: "Security",
+            label: "Security",
             content: "Security settings content.",
           },
         ]}
@@ -238,9 +238,9 @@ function ExampleAccordion2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-accordion">
       <Accordion
-        type="multiple"
+        multiple
         value={value}
-        onValueChange={(next) => setValue(Array.isArray(next) ? next : [])}
+        onValueChange={setValue}
         items={items}
       />
     </div>
@@ -440,17 +440,14 @@ function ExampleBreadcrumb3() {
             id: "projects",
             label: "Projects",
             href: "/projects",
-            parentId: "home",
           },
           {
             id: "detail",
             label: "Detail",
             href: "/projects/1",
             current: true,
-            parentId: "projects",
           },
         ]}
-        onHierarchyInvalid={(issues) => console.warn(issues)}
       />
     </div>
   );
@@ -571,14 +568,35 @@ function ExampleCommandPalette1() {
             label: "New File",
             description: "Create",
             group: "File",
+            onSelect: () => setAction("new"),
           },
-          { id: "open", label: "Open", description: "Browse", group: "File" },
-          { id: "save", label: "Save", group: "File" },
-          { type: "separator" as const },
-          { id: "undo", label: "Undo", group: "Edit" },
-          { id: "redo", label: "Redo", group: "Edit" },
+          {
+            id: "open",
+            label: "Open",
+            description: "Browse",
+            group: "File",
+            onSelect: () => setAction("open"),
+          },
+          {
+            id: "save",
+            label: "Save",
+            group: "File",
+            onSelect: () => setAction("save"),
+          },
+          { type: "separator" },
+          {
+            id: "undo",
+            label: "Undo",
+            group: "Edit",
+            onSelect: () => setAction("undo"),
+          },
+          {
+            id: "redo",
+            label: "Redo",
+            group: "Edit",
+            onSelect: () => setAction("redo"),
+          },
         ]}
-        onAction={setAction}
       />
       <output aria-live="polite">{action ? "Selected: " + action : ""}</output>
     </div>
@@ -597,13 +615,11 @@ function ExampleCommandPalette2() {
         <Button onClick={() => setOpen(true)}>Cmd Palette</Button>
         <CommandPalette
           theme={theme}
-          items={items}
+          items={items.map((item) =>
+            "type" in item ? item : { ...item, onSelect: () => handle(item.id) },
+          )}
           open={open}
           onOpenChange={(next) => setOpen(next)}
-          onAction={(id) => {
-            handle(id);
-            setOpen(false);
-          }}
         />
       </>
       <output aria-live="polite">{action ? "Selected: " + action : ""}</output>
@@ -641,12 +657,16 @@ function ExampleContextMenu1() {
     <div className="docs-example-content docs-example-content--gridra-context-menu">
       <ContextMenu
         items={[
-          { id: "new", label: "New" },
-          { id: "open", label: "Open" },
+          { id: "new", label: "New", onSelect: () => console.log("new") },
+          { id: "open", label: "Open", onSelect: () => console.log("open") },
           { type: "separator" as const },
-          { id: "delete", label: "Delete", destructive: true },
+          {
+            id: "delete",
+            label: "Delete",
+            destructive: true,
+            onSelect: () => console.log("delete"),
+          },
         ]}
-        onAction={(id) => console.log(id)}
       >
         <Box border="default" padding="md" surface="input">
           <Label>Right-click here</Label>
@@ -791,12 +811,16 @@ function ExampleDropdownMenu1() {
     <div className="docs-example-content docs-example-content--gridra-dropdown-menu">
       <DropdownMenu
         items={[
-          { id: "new", label: "New" },
-          { id: "open", label: "Open" },
+          { id: "new", label: "New", onSelect: () => console.log("new") },
+          { id: "open", label: "Open", onSelect: () => console.log("open") },
           { type: "separator" as const },
-          { id: "delete", label: "Delete", destructive: true },
+          {
+            id: "delete",
+            label: "Delete",
+            destructive: true,
+            onSelect: () => console.log("delete"),
+          },
         ]}
-        onAction={(id) => console.log(id)}
         trigger={<Button>Actions</Button>}
       />
     </div>
@@ -1115,7 +1139,7 @@ function ExampleMenu1() {
         style={{ width: 200 }}
       >
         <NavMenu
-          defaultActiveId="nodes"
+          defaultValue="nodes"
           items={[
             { id: "nodes", label: "Nodes" },
             { id: "connections", label: "Connections" },
@@ -1165,8 +1189,8 @@ function ExampleMenu3() {
     <div className="docs-example-content docs-example-content--gridra-menu">
       <NavMenu
         items={items}
-        activeId={active}
-        onActiveIdChange={(next) => setActive(next)}
+        value={active}
+        onValueChange={(next) => setActive(next)}
       />
     </div>
   );
@@ -1481,7 +1505,7 @@ function ExampleSelect1() {
 }
 
 function ExampleSelectableGrid1() {
-  const [selectedId, setSelectedId] = useState<string | null>("a");
+  const [value, setValue] = useState<string | null>("a");
 
   return (
     <div className="docs-example-content docs-example-content--gridra-selectable-grid">
@@ -1491,8 +1515,8 @@ function ExampleSelectableGrid1() {
           { id: "a", label: "Input" },
           { id: "b", label: "Output" },
         ]}
-        selectedId={selectedId}
-        onSelectionChange={setSelectedId}
+        value={value}
+        onValueChange={setValue}
       />
     </div>
   );
@@ -1857,8 +1881,8 @@ function ExampleTabs2() {
     <div className="docs-example-content docs-example-content--gridra-tabs">
       <Tabs
         items={items}
-        selectedId={tab}
-        onSelectionChange={(next) => setTab(next)}
+        value={tab}
+        onValueChange={(next) => setTab(next)}
       />
     </div>
   );
@@ -1936,7 +1960,7 @@ function ExampleToolbar1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-toolbar">
       <Toolbar
-        actions={[
+        items={[
           { id: "select", label: "Select", pressed: true },
           { id: "pan", label: "Pan" },
         ]}
@@ -2119,8 +2143,8 @@ function ExampleHeadlessAccordion() {
   const accordion = useAccordion({
     collapsible: true,
     items: [
-      { id: "general", title: "General", content: "Custom general content" },
-      { id: "account", title: "Account", content: "Custom account content" },
+      { id: "general", label: "General", content: "Custom general content" },
+      { id: "account", label: "Account", content: "Custom account content" },
     ],
   });
 
@@ -2130,7 +2154,7 @@ function ExampleHeadlessAccordion() {
         <section key={item.id}>
           <h3>
             <button {...accordion.getTriggerProps(item.id)}>
-              {item.title}
+              {item.label}
             </button>
           </h3>
           <div {...accordion.getPanelProps(item.id)}>{item.content}</div>
@@ -2162,10 +2186,10 @@ function ExampleHeadlessPagination() {
 
   return (
     <nav aria-label="Custom pages">
-      <output>Page {pagination.currentPage}</output>
+      <output>Page {pagination.page}</output>
       <button
         disabled={pagination.isLastPage}
-        onClick={() => pagination.goToPage(pagination.currentPage + 1)}
+        onClick={() => pagination.setPage(pagination.page + 1)}
       >
         Next
       </button>
@@ -2179,7 +2203,7 @@ function ExampleHeadlessStepper() {
       { id: "first", label: "First" },
       { id: "last", label: "Last" },
     ],
-    defaultCurrentId: "last",
+    defaultValue: "last",
   });
 
   return (
@@ -2203,7 +2227,7 @@ function ExampleHeadlessMenu() {
 
   return (
     <nav {...menu.getRootProps()} aria-label="Custom navigation">
-      {menu.items.filter(menu.isCommand).map((item) => (
+      {menu.items.filter(isCommand).map((item) => (
         <button key={item.id} {...menu.getItemProps(item.id)}>
           {item.label}
         </button>
@@ -2224,11 +2248,12 @@ function ExampleHeadlessTreeView() {
   });
 
   return (
-    <div role="tree">
+    <div {...tree.getRootProps()}>
       {tree.flatItems.map((row) => (
         <div
           key={row.key}
           role="treeitem"
+          aria-selected={tree.value === row.item.id}
           aria-expanded={
             row.hasChildren ? tree.isExpanded(row.item.id) : undefined
           }
@@ -2489,7 +2514,7 @@ function ExampleHeadlessBreadcrumb() {
   const path = useBreadcrumb({
     items: [
       { id: "home", label: "Home", href: "#home" },
-      { id: "page", label: "Current page", current: true, parentId: "home" },
+      { id: "page", label: "Current page", current: true },
     ],
   });
 
@@ -2639,14 +2664,13 @@ function ExampleHeadlessInput() {
 function ExampleHeadlessToolbar() {
   const [last, setLast] = useState("None");
   const toolbar = getToolbar({
-    actions: [{ id: "save", label: "Save" }],
-    onAction: setLast,
+    items: [{ id: "save", label: "Save", onSelect: () => setLast("save") }],
   });
 
   return (
     <section>
       <div {...toolbar.rootProps}>
-        <button {...toolbar.getActionProps("save")}>Custom save</button>
+        <button {...toolbar.getItemProps("save")}>Custom save</button>
       </div>
       <output>{last}</output>
     </section>
@@ -2677,7 +2701,7 @@ export const examplePreviews: Record<string, Record<string, ReactNode>> = {
   "Breadcrumb": {
     "Basic breadcrumb": <ExampleBreadcrumb1 />,
     "With maxItems collapse": <ExampleBreadcrumb2 />,
-    "Validated parentId chain": <ExampleBreadcrumb3 />,
+    "Three-level trail": <ExampleBreadcrumb3 />,
   },
   "Button": {
     "Sizes": <ExampleButton1 />,

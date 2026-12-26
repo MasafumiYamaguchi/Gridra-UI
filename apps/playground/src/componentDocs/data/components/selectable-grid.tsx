@@ -24,19 +24,19 @@ export const selectableGridDoc: ComponentDoc = {
       description: "Number of columns or CSS grid-template-columns value.",
     },
     {
-      name: "selectedId",
+      name: "value",
       type: "string | null",
       description: "Controlled selected item id.",
     },
     {
-      name: "defaultSelectedId",
+      name: "defaultValue",
       type: "string | null",
       default: "null",
       description: "Uncontrolled selected item id.",
     },
     {
-      name: "onSelectionChange",
-      type: "(selectedId, prev) => void",
+      name: "onValueChange",
+      type: "(next, previous) => void",
       description: "Selection change callback.",
     },
     {
@@ -45,7 +45,7 @@ export const selectableGridDoc: ComponentDoc = {
       description: "Custom item renderer. Receives selected state.",
     },
     {
-      name: "emptyState",
+      name: "empty",
       type: "ReactNode",
       default: '"No items"',
       description: "Content shown when items is empty.",
@@ -59,10 +59,10 @@ export const selectableGridDoc: ComponentDoc = {
   options: [
     "items",
     "columns",
-    "selectedId",
-    "onSelectionChange",
-    "emptyLabel",
-    "HTML div attributes",
+    "value",
+    "onValueChange",
+    "empty",
+    "className",
   ],
   features: [
     "Renders items as selectable buttons.",
@@ -82,7 +82,7 @@ export const selectableGridDoc: ComponentDoc = {
     { id: "a", label: "Input" },
     { id: "b", label: "Output" }
   ]}
-  selectedId="a"
+  value="a"
 />`,
     },
   ],
@@ -101,7 +101,7 @@ export const selectableGridDoc: ComponentDoc = {
           { id: "a", label: "Input" },
           { id: "b", label: "Output" },
         ]}
-        selectedId="a"
+        value="a"
       />
       <SelectableGrid
         columns={3}
@@ -110,7 +110,7 @@ export const selectableGridDoc: ComponentDoc = {
           { id: "y", label: "B" },
           { id: "z", label: "C" },
         ]}
-        selectedId="y"
+        value="y"
       />
     </Stack>
   ),

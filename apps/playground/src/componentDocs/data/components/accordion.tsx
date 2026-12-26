@@ -17,29 +17,29 @@ export const accordionDoc: ComponentDoc = {
       name: "items",
       type: "AccordionItem[]",
       required: true,
-      description: "Array of { id, title, content, disabled? }.",
+      description: "Array of { id, label, content, disabled? }.",
     },
     {
-      name: "type",
-      type: '"single" | "multiple"',
-      default: '"single"',
+      name: "multiple",
+      type: "boolean",
+      default: "false",
       description: "Whether only one or multiple panels can be open at a time.",
     },
     {
       name: "value",
-      type: "AccordionValue",
+      type: "string[]",
       description:
-        "Controlled open item(s). string for single, string[] for multiple.",
+        "Controlled open item ids. Single mode uses only the first id; [] closes all.",
     },
     {
       name: "defaultValue",
-      type: "AccordionValue",
+      type: "string[]",
       description:
-        "Initial open item(s) when uncontrolled. Single defaults to first enabled item.",
+        "Initial open item ids when uncontrolled. Single defaults to first enabled item.",
     },
     {
       name: "onValueChange",
-      type: "(nextValue, previousValue) => void",
+      type: "(next: string[], previous: string[]) => void",
       description: "Callback when open state changes.",
     },
     {
@@ -62,7 +62,7 @@ export const accordionDoc: ComponentDoc = {
     },
   ],
   options: [
-    "type: single (one open) | multiple (many open)",
+    "multiple: many panels open at once (default: one)",
     "collapsible: allow closing all panels in single mode",
     "controlled (value + onValueChange) or uncontrolled (defaultValue)",
     "disabled items",
@@ -91,14 +91,14 @@ export const accordionDoc: ComponentDoc = {
 
 export default function Example() {
   const accordion = useAccordion({ collapsible: true, items: [
-    { id: "general", title: "General", content: "Custom general content" },
-    { id: "account", title: "Account", content: "Custom account content" },
+    { id: "general", label: "General", content: "Custom general content" },
+    { id: "account", label: "Account", content: "Custom account content" },
   ] });
 
   return (<article>
     {accordion.items.map(item => (
       <section key={item.id}>
-        <h3><button {...accordion.getTriggerProps(item.id)}>{item.title}</button></h3>
+        <h3><button {...accordion.getTriggerProps(item.id)}>{item.label}</button></h3>
         <div {...accordion.getPanelProps(item.id)}>{item.content}</div>
       </section>
     ))}
@@ -109,9 +109,9 @@ export default function Example() {
       title: "Default single accordion",
       code: `<Accordion
   items={[
-    { id: "general", title: "General", content: "General settings content." },
-    { id: "account", title: "Account", content: "Account settings content." },
-    { id: "security", title: "Security", content: "Security settings content." },
+    { id: "general", label: "General", content: "General settings content." },
+    { id: "account", label: "Account", content: "Account settings content." },
+    { id: "security", label: "Security", content: "Security settings content." },
   ]}
 />`,
     },
@@ -120,7 +120,7 @@ export default function Example() {
       code: `const [value, setValue] = useState<string[]>(["general"]);
 
 <Accordion
-  type="multiple"
+  multiple
   value={value}
   onValueChange={setValue}
   items={items}
@@ -140,7 +140,7 @@ export default function Example() {
         items={[
           {
             id: "general",
-            title: "General",
+            label: "General",
             content: (
               <Box padding="sm">
                 <Label>General settings</Label>
@@ -149,7 +149,7 @@ export default function Example() {
           },
           {
             id: "account",
-            title: "Account",
+            label: "Account",
             content: (
               <Box padding="sm">
                 <Label>Account settings</Label>
@@ -158,7 +158,7 @@ export default function Example() {
           },
           {
             id: "security",
-            title: "Security",
+            label: "Security",
             content: (
               <Box padding="sm">
                 <Label>Security settings</Label>

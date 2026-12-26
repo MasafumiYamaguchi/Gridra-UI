@@ -139,7 +139,7 @@ export const paginationDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { usePagination } from "@gridra-ui/headless";\n\nfunction Example() {\n  const pagination = usePagination({ totalItems: 100, defaultPageSize: 10 });\n  return <nav aria-label="Custom pages"><output>Page {pagination.currentPage}</output><button disabled={pagination.isLastPage} onClick={() => pagination.goToPage(pagination.currentPage + 1)}>Next</button></nav>;\n}',
+      code: 'import { usePagination } from "@gridra-ui/headless";\n\nfunction Example() {\n  const pagination = usePagination({ totalItems: 100, defaultPageSize: 10 });\n  return <nav aria-label="Custom pages"><output>Page {pagination.page}</output><button disabled={pagination.isLastPage} onClick={() => pagination.setPage(pagination.page + 1)}>Next</button></nav>;\n}',
     },
     {
       title: "Basic uncontrolled pagination",

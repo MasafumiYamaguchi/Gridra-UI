@@ -23,13 +23,13 @@ export type { MenuItem } from "@gridra-ui/headless";
 type ContextMenuSize = NonNullable<DropdownMenuProps["size"]>;
 
 // HTML属性とぶつかるonChange/childrenは、menu状態とtrigger要素の意味に合わせて独自propsとして定義する。
+// HTML属性のonSelectは文字の選択で呼ばれる。項目のonSelectと取り違えないように外す。
 export interface ContextMenuProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
-  "children" | "onChange"
+  "children" | "onChange" | "onSelect"
 > {
   children: ReactElement<Record<string, unknown>>;
   items: MenuItem[];
-  onAction?: (id: string) => void;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
@@ -49,7 +49,6 @@ export function ContextMenu({
   defaultOpen = false,
   disabled = false,
   items,
-  onAction,
   onOpenChange,
   open,
   size = "md",
@@ -67,7 +66,6 @@ export function ContextMenu({
     getItemProps,
   } = useContextMenu({
     items,
-    onAction,
     open,
     defaultOpen,
     onOpenChange,

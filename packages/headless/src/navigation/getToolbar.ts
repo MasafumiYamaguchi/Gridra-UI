@@ -7,34 +7,35 @@ export interface ToolbarItem {
   label: ReactNode;
   pressed?: boolean;
   disabled?: boolean;
+  /** 項目を実行した時の処理。 */
+  onSelect?: () => void;
 }
 
 /**
  * 操作のメタデータを独自buttonに接続する。フォーカス移動はnativeのTab順序を使う。
- * `getActionProps` は、actionsに存在しないidと `disabled` なactionをdisabledとして扱い、onActionも呼ばない。
+ * `getItemProps` は、itemsに存在しないidと `disabled` な項目をdisabledとして扱い、onSelectも呼ばない。
  */
 export function getToolbar({
-  actions = [],
-  onAction,
-}: { actions?: ToolbarItem[]; onAction?: (id: string) => void } = {}) {
-  const getActionProps = (
+  items = [],
+}: { items?: ToolbarItem[] } = {}) {
+  const getItemProps = (
     id: string,
     props: ButtonHTMLAttributes<HTMLButtonElement> = {},
   ) => {
-    const action = actions.find((action) => action.id === id);
+    const item = items.find((item) => item.id === id);
 
     return getButtonProps({
-      pressed: action?.pressed,
+      pressed: item?.pressed,
       ...props,
-      disabled: !action || action.disabled || props.disabled,
+      disabled: !item || item.disabled || props.disabled,
       onClick: composeHandlers(props.onClick, () => {
-        if (action && !action.disabled && !props.disabled) onAction?.(id);
+        if (item && !item.disabled && !props.disabled) item.onSelect?.();
       }),
     });
   };
 
   return {
     rootProps: { role: "toolbar" } satisfies HTMLAttributes<HTMLElement>,
-    getActionProps,
+    getItemProps,
   };
 }

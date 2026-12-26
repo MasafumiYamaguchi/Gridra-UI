@@ -1,6 +1,5 @@
 import {
   useBreadcrumb,
-  type BreadcrumbHierarchyIssue,
   type BreadcrumbItem,
 } from "@gridra-ui/headless";
 import type { HTMLAttributes, ReactNode } from "react";
@@ -9,7 +8,6 @@ import { cx } from "../../internal/classNames.js";
 type BreadcrumbSize = "sm" | "md" | "lg";
 
 export type {
-  BreadcrumbHierarchyIssue,
   BreadcrumbItem,
 } from "@gridra-ui/headless";
 
@@ -18,7 +16,6 @@ export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
   size?: BreadcrumbSize;
   separator?: ReactNode;
   maxItems?: number;
-  onHierarchyInvalid?: (issues: BreadcrumbHierarchyIssue[]) => void;
 }
 
 export function Breadcrumb({
@@ -26,13 +23,11 @@ export function Breadcrumb({
   className,
   items,
   maxItems,
-  onHierarchyInvalid,
   separator = "/",
   size = "md",
   ...props
 }: BreadcrumbProps) {
-  const { visibleItems, hasInvalidHierarchy, getItemState } =
-    useBreadcrumb({ items, maxItems, onHierarchyInvalid });
+  const { visibleItems, getItemState } = useBreadcrumb({ items, maxItems });
 
   const rootClassName = cx(
     "gridra-breadcrumb",
@@ -45,9 +40,6 @@ export function Breadcrumb({
       {...props}
       aria-label={ariaLabel}
       className={rootClassName}
-      {...(hasInvalidHierarchy
-        ? { "data-gridra-invalid-hierarchy": "true" }
-        : {})}
     >
       <ol className="gridra-breadcrumb__list">
         {visibleItems.map((entry, visibleIndex) => {

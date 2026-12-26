@@ -13,11 +13,20 @@ function Palette({
 }) {
   const p = useCommandPalette({
     items: [
-      { id: "a", label: "Alpha" },
-      { id: "off", label: "Offline", disabled: true },
-      { id: "b", label: "Beta", keywords: ["second"] },
+      { id: "a", label: "Alpha", onSelect: () => action("a") },
+      {
+        id: "off",
+        label: "Offline",
+        disabled: true,
+        onSelect: () => action("off"),
+      },
+      {
+        id: "b",
+        label: "Beta",
+        keywords: ["second"],
+        onSelect: () => action("b"),
+      },
     ],
-    onAction: action,
     ...(controlled ? { query: "Alpha" } : {}),
   });
 

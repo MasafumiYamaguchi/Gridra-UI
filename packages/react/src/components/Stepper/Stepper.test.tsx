@@ -35,13 +35,13 @@ describe("Stepper", () => {
   });
 
   it("marks current step with aria-current", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="b" />);
+    render(<Stepper items={basicItems} defaultValue="b" />);
     const button = screen.getByRole("button", { name: /Step B/ });
     expect(button.getAttribute("aria-current")).toBe("step");
   });
 
   it("does not mark other steps with aria-current", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="b" />);
+    render(<Stepper items={basicItems} defaultValue="b" />);
     const btnA = screen.getByRole("button", { name: /Step A/ });
     expect(btnA.hasAttribute("aria-current")).toBe(false);
     const btnC = screen.getByRole("button", { name: /Step C/ });
@@ -49,51 +49,51 @@ describe("Stepper", () => {
   });
 
   it("applies completed class to steps before current", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="b" />);
+    render(<Stepper items={basicItems} defaultValue="b" />);
     const itemA = screen.getByRole("button", { name: /Step A/ }).closest("li")!;
     expect(itemA.className).toContain("gridra-stepper__item--completed");
   });
 
   it("applies current class to the current step", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="b" />);
+    render(<Stepper items={basicItems} defaultValue="b" />);
     const itemB = screen.getByRole("button", { name: /Step B/ }).closest("li")!;
     expect(itemB.className).toContain("gridra-stepper__item--current");
   });
 
   it("applies pending class to steps after current", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="b" />);
+    render(<Stepper items={basicItems} defaultValue="b" />);
     const itemC = screen.getByRole("button", { name: /Step C/ }).closest("li")!;
     expect(itemC.className).toContain("gridra-stepper__item--pending");
   });
 
-  it("fires onStepChange when completed step clicked", () => {
-    const onStepChange = vi.fn();
+  it("fires onValueChange when completed step clicked", () => {
+    const onValueChange = vi.fn();
     render(
       <Stepper
         items={basicItems}
-        defaultCurrentId="c"
-        onStepChange={onStepChange}
+        defaultValue="c"
+        onValueChange={onValueChange}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Step A/ }));
-    expect(onStepChange).toHaveBeenCalledWith("a", "c");
+    expect(onValueChange).toHaveBeenCalledWith("a", "c");
   });
 
-  it("does not fire onStepChange when current step clicked", () => {
-    const onStepChange = vi.fn();
+  it("does not fire onValueChange when current step clicked", () => {
+    const onValueChange = vi.fn();
     render(
       <Stepper
         items={basicItems}
-        defaultCurrentId="b"
-        onStepChange={onStepChange}
+        defaultValue="b"
+        onValueChange={onValueChange}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Step B/ }));
-    expect(onStepChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("pending steps remain available for forward navigation", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="a" />);
+    render(<Stepper items={basicItems} defaultValue="a" />);
     const btnC = screen.getByRole("button", {
       name: /Step C/,
     }) as HTMLButtonElement;
@@ -101,17 +101,17 @@ describe("Stepper", () => {
   });
 
   it("clicking a pending step advances uncontrolled state and notifies", () => {
-    const onStepChange = vi.fn();
+    const onValueChange = vi.fn();
     render(
       <Stepper
         items={basicItems}
-        defaultCurrentId="a"
-        onStepChange={onStepChange}
+        defaultValue="a"
+        onValueChange={onValueChange}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Step B/ }));
 
-    expect(onStepChange).toHaveBeenCalledWith("b", "a");
+    expect(onValueChange).toHaveBeenCalledWith("b", "a");
     expect(
       screen
         .getByRole("button", { name: /Step B/ })
@@ -119,13 +119,13 @@ describe("Stepper", () => {
     ).toBe("step");
   });
 
-  it("supports controlled currentId", () => {
-    const onStepChange = vi.fn();
+  it("supports controlled value", () => {
+    const onValueChange = vi.fn();
     render(
       <Stepper
         items={basicItems}
-        currentId="b"
-        onStepChange={onStepChange}
+        value="b"
+        onValueChange={onValueChange}
       />,
     );
     expect(
@@ -134,11 +134,11 @@ describe("Stepper", () => {
         .getAttribute("aria-current"),
     ).toBe("step");
     fireEvent.click(screen.getByRole("button", { name: /Step A/ }));
-    expect(onStepChange).toHaveBeenCalledWith("a", "b");
+    expect(onValueChange).toHaveBeenCalledWith("a", "b");
   });
 
   it("falls back to first enabled step for unknown id", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="nonexistent" />);
+    render(<Stepper items={basicItems} defaultValue="nonexistent" />);
     expect(
       screen
         .getByRole("button", { name: /Step A/ })
@@ -146,13 +146,13 @@ describe("Stepper", () => {
     ).toBe("step");
   });
 
-  it("falls back to first enabled step when defaultCurrentId points at a disabled step", () => {
+  it("falls back to first enabled step when defaultValue points at a disabled step", () => {
     const items = [
       { id: "a", label: "Step A", disabled: true },
       { id: "b", label: "Step B" },
       { id: "c", label: "Step C" },
     ];
-    render(<Stepper items={items} defaultCurrentId="a" />);
+    render(<Stepper items={items} defaultValue="a" />);
 
     expect(
       screen
@@ -166,13 +166,13 @@ describe("Stepper", () => {
     ).toBe("true");
   });
 
-  it("falls back to first enabled step when controlled currentId points at a disabled step", () => {
+  it("falls back to first enabled step when controlled value points at a disabled step", () => {
     const items = [
       { id: "a", label: "Step A", disabled: true },
       { id: "b", label: "Step B" },
       { id: "c", label: "Step C" },
     ];
-    render(<Stepper items={items} currentId="a" />);
+    render(<Stepper items={items} value="a" />);
 
     expect(
       screen
@@ -181,8 +181,8 @@ describe("Stepper", () => {
     ).toBe("step");
   });
 
-  it("falls back to first enabled step for empty currentId", () => {
-    render(<Stepper items={basicItems} currentId="" />);
+  it("falls back to first enabled step for empty value", () => {
+    render(<Stepper items={basicItems} value="" />);
     expect(
       screen
         .getByRole("button", { name: /Step A/ })
@@ -195,7 +195,7 @@ describe("Stepper", () => {
       { id: "a", label: "A", disabled: true },
       { id: "b", label: "B", disabled: true },
     ];
-    render(<Stepper items={items} defaultCurrentId="a" />);
+    render(<Stepper items={items} defaultValue="a" />);
 
     expect(screen.queryByRole("button", { current: "step" })).toBeNull();
     for (const button of screen.getAllByRole("button")) {
@@ -212,7 +212,7 @@ describe("Stepper", () => {
   });
 
   it("updates current in uncontrolled mode on click", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="c" />);
+    render(<Stepper items={basicItems} defaultValue="c" />);
     fireEvent.click(screen.getByRole("button", { name: /Step A/ }));
     expect(
       screen
@@ -222,18 +222,18 @@ describe("Stepper", () => {
   });
 
   it("does not update controlled current after click", () => {
-    const onStepChange = vi.fn();
+    const onValueChange = vi.fn();
     render(
       <Stepper
         items={basicItems}
-        currentId="c"
-        onStepChange={onStepChange}
+        value="c"
+        onValueChange={onValueChange}
       />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Step A/ }));
 
-    expect(onStepChange).toHaveBeenCalledWith("a", "c");
+    expect(onValueChange).toHaveBeenCalledWith("a", "c");
     expect(
       screen
         .getByRole("button", { name: /Step C/ })
@@ -241,19 +241,19 @@ describe("Stepper", () => {
     ).toBe("step");
   });
 
-  it("uses fallback currentId as previousId for unknown controlled currentId", () => {
-    const onStepChange = vi.fn();
+  it("uses the fallback value as previous for an unknown controlled value", () => {
+    const onValueChange = vi.fn();
     render(
       <Stepper
         items={basicItems}
-        currentId="missing"
-        onStepChange={onStepChange}
+        value="missing"
+        onValueChange={onValueChange}
       />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Step A/ }));
 
-    expect(onStepChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("renders orientation class", () => {
@@ -276,7 +276,7 @@ describe("Stepper", () => {
 
   it("renders major slot classes", () => {
     const { container } = render(
-      <Stepper items={basicItems} defaultCurrentId="b" />,
+      <Stepper items={basicItems} defaultValue="b" />,
     );
 
     expect(container.querySelector(".gridra-stepper__list")).toBeTruthy();
@@ -289,7 +289,7 @@ describe("Stepper", () => {
   });
 
   it("disables all steps when root disabled", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="b" disabled />);
+    render(<Stepper items={basicItems} defaultValue="b" disabled />);
     const buttons = screen.getAllByRole("button");
     for (const button of buttons) {
       expect((button as HTMLButtonElement).getAttribute("aria-disabled")).toBe(
@@ -299,25 +299,25 @@ describe("Stepper", () => {
   });
 
   it("disables all steps when root disabled even current", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="a" disabled />);
+    render(<Stepper items={basicItems} defaultValue="a" disabled />);
     const btnA = screen.getByRole("button", {
       name: /Step A/,
     }) as HTMLButtonElement;
     expect(btnA.getAttribute("aria-disabled")).toBe("true");
   });
 
-  it("does not fire onStepChange when root disabled", () => {
-    const onStepChange = vi.fn();
+  it("does not fire onValueChange when root disabled", () => {
+    const onValueChange = vi.fn();
     render(
       <Stepper
         items={basicItems}
-        defaultCurrentId="c"
+        defaultValue="c"
         disabled
-        onStepChange={onStepChange}
+        onValueChange={onValueChange}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Step A/ }));
-    expect(onStepChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("explicit disabled step is not interactive", () => {
@@ -326,15 +326,15 @@ describe("Stepper", () => {
       { id: "b", label: "Step B" },
       { id: "c", label: "Step C" },
     ];
-    render(<Stepper items={items} defaultCurrentId="b" />);
+    render(<Stepper items={items} defaultValue="b" />);
     const btnA = screen.getByRole("button", {
       name: /Step A/,
     }) as HTMLButtonElement;
     expect(btnA.getAttribute("aria-disabled")).toBe("true");
   });
 
-  it("explicit disabled step does not fire onStepChange", () => {
-    const onStepChange = vi.fn();
+  it("explicit disabled step does not fire onValueChange", () => {
+    const onValueChange = vi.fn();
     const items = [
       { id: "a", label: "Step A", disabled: true },
       { id: "b", label: "Step B" },
@@ -343,12 +343,12 @@ describe("Stepper", () => {
     render(
       <Stepper
         items={items}
-        defaultCurrentId="c"
-        onStepChange={onStepChange}
+        defaultValue="c"
+        onValueChange={onValueChange}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Step A/ }));
-    expect(onStepChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("renders connectors between steps", () => {
@@ -379,25 +379,25 @@ describe("Stepper", () => {
   });
 
   it("applies button completed class to completed steps", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="c" />);
+    render(<Stepper items={basicItems} defaultValue="c" />);
     const btnA = screen.getByRole("button", { name: /Step A/ });
     expect(btnA.className).toContain("gridra-stepper__button--completed");
   });
 
   it("applies button pending class to pending steps", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="a" />);
+    render(<Stepper items={basicItems} defaultValue="a" />);
     const btnB = screen.getByRole("button", { name: /Step B/ });
     expect(btnB.className).toContain("gridra-stepper__button--pending");
   });
 
   it("applies button current class to current step", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="b" />);
+    render(<Stepper items={basicItems} defaultValue="b" />);
     const btnB = screen.getByRole("button", { name: /Step B/ });
     expect(btnB.className).toContain("gridra-stepper__button--current");
   });
 
   it("connector gets completed class when step is before current", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="b" />);
+    render(<Stepper items={basicItems} defaultValue="b" />);
     const connectors = document.querySelectorAll(".gridra-stepper__connector");
     expect(connectors[0].className).toContain(
       "gridra-stepper__connector--completed",
@@ -405,7 +405,7 @@ describe("Stepper", () => {
   });
 
   it("connector gets current class when step is current", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="b" />);
+    render(<Stepper items={basicItems} defaultValue="b" />);
     const connectors = document.querySelectorAll(".gridra-stepper__connector");
     expect(connectors[1].className).toContain(
       "gridra-stepper__connector--current",
@@ -413,7 +413,7 @@ describe("Stepper", () => {
   });
 
   it("connector gets pending class when step is after current", () => {
-    render(<Stepper items={basicItems} defaultCurrentId="a" />);
+    render(<Stepper items={basicItems} defaultValue="a" />);
     const connectors = document.querySelectorAll(".gridra-stepper__connector");
     expect(connectors[1].className).toContain(
       "gridra-stepper__connector--pending",
@@ -433,7 +433,7 @@ describe("Stepper variants", () => {
   it.each(variants)(
     "keeps unavailable %s steps focusable without permitting activation",
     (variant) => {
-      const onStepChange = vi.fn();
+      const onValueChange = vi.fn();
       const states = [
         items[0],
         { ...items[1], disabled: true },
@@ -443,8 +443,8 @@ describe("Stepper variants", () => {
         <Stepper
           variant={variant}
           items={states}
-          currentId="payment"
-          onStepChange={onStepChange}
+          value="payment"
+          onValueChange={onValueChange}
         />,
       );
       for (const name of ["Locked: 2 Shipping Tokyo, Japan"]) {
@@ -458,26 +458,26 @@ describe("Stepper variants", () => {
         expect(document.activeElement).toBe(button);
         button.click();
       }
-      expect(onStepChange).not.toHaveBeenCalled();
+      expect(onValueChange).not.toHaveBeenCalled();
       const completed = screen.getByRole("button", {
         name: "Completed: 1 Cart 2 items",
       });
       completed.click();
-      expect(onStepChange).toHaveBeenCalledWith("cart", "payment");
-      onStepChange.mockClear();
+      expect(onValueChange).toHaveBeenCalledWith("cart", "payment");
+      onValueChange.mockClear();
       rerender(
         <Stepper
           variant={variant}
           items={states}
-          currentId="payment"
+          value="payment"
           disabled
-          onStepChange={onStepChange}
+          onValueChange={onValueChange}
         />,
       );
       completed.focus();
       expect(document.activeElement).toBe(completed);
       completed.click();
-      expect(onStepChange).not.toHaveBeenCalled();
+      expect(onValueChange).not.toHaveBeenCalled();
     },
   );
 
@@ -508,7 +508,7 @@ describe("Stepper variants", () => {
         variant="cards"
         labels={labels}
         items={states}
-        currentId="payment"
+        value="payment"
       />,
     );
     expect(
@@ -525,7 +525,7 @@ describe("Stepper variants", () => {
         variant="ruler"
         labels={labels}
         items={states}
-        currentId="payment"
+        value="payment"
       />,
     );
     expect(
@@ -541,7 +541,7 @@ describe("Stepper variants", () => {
         variant="line"
         labels={labels}
         items={states}
-        currentId="payment"
+        value="payment"
       />,
     );
     expect(screen.getByText("今")).toBeTruthy();
@@ -562,7 +562,7 @@ describe("Stepper variants", () => {
   it("gives future locked connectors a locked state rather than a pending state", () => {
     const { container } = render(
       <Stepper
-        currentId="cart"
+        value="cart"
         items={[items[0], { ...items[1], disabled: true }, ...items.slice(2)]}
       />,
     );
@@ -581,13 +581,13 @@ describe("Stepper variants", () => {
   it.each(variants)(
     "requests forward and backward navigation with %s in either orientation",
     (variant) => {
-      const onStepChange = vi.fn();
+      const onValueChange = vi.fn();
       const { rerender } = render(
         <Stepper
           variant={variant}
           items={items}
-          currentId="payment"
-          onStepChange={onStepChange}
+          value="payment"
+          onValueChange={onValueChange}
         />,
       );
       expect(
@@ -604,15 +604,15 @@ describe("Stepper variants", () => {
           .hasAttribute("aria-disabled"),
       ).toBe(false);
       fireEvent.click(screen.getByRole("button", { name: /Cart/ }));
-      expect(onStepChange).toHaveBeenCalledWith("cart", "payment");
-      onStepChange.mockClear();
+      expect(onValueChange).toHaveBeenCalledWith("cart", "payment");
+      onValueChange.mockClear();
       rerender(
         <Stepper
           variant={variant}
           orientation="vertical"
           items={items}
-          currentId="shipping"
-          onStepChange={onStepChange}
+          value="shipping"
+          onValueChange={onValueChange}
         />,
       );
       expect(
@@ -622,7 +622,7 @@ describe("Stepper variants", () => {
       ).toBe("step");
       fireEvent.click(screen.getByRole("button", { name: /Payment/ }));
 
-      expect(onStepChange).toHaveBeenCalledWith("payment", "shipping");
+      expect(onValueChange).toHaveBeenCalledWith("payment", "shipping");
       expect(
         screen
           .getByRole("button", { name: /Shipping/ })
@@ -634,13 +634,13 @@ describe("Stepper variants", () => {
   it.each(variants)(
     "keeps explicitly locked steps distinct from completed steps in %s",
     (variant) => {
-      const onStepChange = vi.fn();
+      const onValueChange = vi.fn();
       render(
         <Stepper
           variant={variant}
           items={[{ ...items[0], disabled: true }, ...items.slice(1)]}
-          currentId="payment"
-          onStepChange={onStepChange}
+          value="payment"
+          onValueChange={onValueChange}
         />,
       );
       const locked = screen.getByRole("button", {
@@ -652,12 +652,12 @@ describe("Stepper variants", () => {
         true,
       );
       fireEvent.click(locked);
-      expect(onStepChange).not.toHaveBeenCalled();
+      expect(onValueChange).not.toHaveBeenCalled();
     },
   );
 
   it("uses square boxes by default instead of the old rounded markers", () => {
-    render(<Stepper items={items} currentId="payment" />);
+    render(<Stepper items={items} value="payment" />);
     expect(
       screen
         .getByRole("navigation")
@@ -668,7 +668,7 @@ describe("Stepper variants", () => {
 
   it("announces ruler progress and updates it when the controlled step advances", () => {
     const { rerender } = render(
-      <Stepper variant="ruler" items={items} currentId="payment" />,
+      <Stepper variant="ruler" items={items} value="payment" />,
     );
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
       "67",
@@ -682,7 +682,7 @@ describe("Stepper variants", () => {
         variant="ruler"
         orientation="vertical"
         items={items}
-        currentId="confirm"
+        value="confirm"
       />,
     );
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
@@ -765,14 +765,14 @@ describe("Stepper variants", () => {
         ...items.slice(2),
       ];
       const { rerender } = render(
-        <Stepper variant={variant} items={states} currentId="payment" />,
+        <Stepper variant={variant} items={states} value="payment" />,
       );
       for (const orientation of ["horizontal", "vertical"] as const) {
         rerender(
           <Stepper
             variant={variant}
             items={states}
-            currentId="payment"
+            value="payment"
             orientation={orientation}
           />,
         );
@@ -846,7 +846,7 @@ describe("Stepper variants", () => {
           variant="ruler"
           orientation={orientation}
           items={[items[0], { ...items[1], disabled: true }, ...items.slice(2)]}
-          currentId="payment"
+          value="payment"
         />,
       );
       const ticks = container.querySelectorAll(".gridra-stepper__ruler-tick");
@@ -880,7 +880,7 @@ describe("Stepper variants", () => {
           <Stepper
             variant="ruler"
             items={items}
-            currentId={item.id}
+            value={item.id}
             orientation={orientation}
           />,
         );
@@ -903,7 +903,7 @@ describe("Stepper variants", () => {
       const { container } = render(
         <Stepper
           variant={variant}
-          currentId="payment"
+          value="payment"
           items={[items[0], { ...items[1], disabled: true }, ...items.slice(2)]}
         />,
       );
@@ -938,7 +938,7 @@ describe("Stepper variants", () => {
         <Stepper
           variant="line"
           orientation={orientation}
-          currentId="payment"
+          value="payment"
           items={[items[0], { ...items[1], disabled: true }, ...items.slice(2)]}
         />,
       );

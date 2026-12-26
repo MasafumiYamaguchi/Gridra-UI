@@ -7,6 +7,8 @@ export type MenuCommandItem = {
   label: ReactNode;
   disabled?: boolean;
   destructive?: boolean;
+  /** 項目を実行した時の処理。 */
+  onSelect?: () => void;
 };
 
 // separatorは操作対象ではないため、idなしでも描画できる。

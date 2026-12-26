@@ -2,6 +2,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DropdownMenu } from "./DropdownMenu";
 
+const withSelect = (items: MenuItem[], onSelect: (id: string) => void): MenuItem[] =>
+  items.map((item) =>
+    "type" in item ? item : { ...item, onSelect: () => onSelect(item.id) },
+  );
+
 afterEach(() => {
   cleanup();
 });
@@ -94,53 +99,50 @@ describe("DropdownMenu", () => {
     expect(screen.getByRole("separator")).toBeDefined();
   });
 
-  it("calls onAction with item id on click and closes", () => {
-    const onAction = vi.fn();
+  it("calls onSelect with item id on click and closes", () => {
+    const onSelect = vi.fn();
     render(
       <DropdownMenu
-        items={basicItems}
-        onAction={onAction}
+        items={withSelect(basicItems, onSelect)}
         defaultOpen
         trigger={<button type="button">Menu</button>}
       />,
     );
     fireEvent.click(screen.getByRole("menuitem", { name: "New" }));
-    expect(onAction).toHaveBeenCalledWith("new");
+    expect(onSelect).toHaveBeenCalledWith("new");
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("does not call onAction for disabled items", () => {
-    const onAction = vi.fn();
+  it("does not call onSelect for disabled items", () => {
+    const onSelect = vi.fn();
     const disabledItems = [
       { id: "a", label: "A" },
       { id: "b", label: "B", disabled: true },
     ];
     render(
       <DropdownMenu
-        items={disabledItems}
-        onAction={onAction}
+        items={withSelect(disabledItems, onSelect)}
         defaultOpen
         trigger={<button type="button">Menu</button>}
       />,
     );
     fireEvent.click(screen.getByRole("menuitem", { name: "B" }));
-    expect(onAction).not.toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
     expect(screen.getByRole("menu")).toBeDefined();
   });
 
   it("does not close on action when closeOnSelect is false", () => {
-    const onAction = vi.fn();
+    const onSelect = vi.fn();
     render(
       <DropdownMenu
         closeOnSelect={false}
-        items={basicItems}
-        onAction={onAction}
+        items={withSelect(basicItems, onSelect)}
         defaultOpen
         trigger={<button type="button">Menu</button>}
       />,
     );
     fireEvent.click(screen.getByRole("menuitem", { name: "New" }));
-    expect(onAction).toHaveBeenCalledWith("new");
+    expect(onSelect).toHaveBeenCalledWith("new");
     expect(screen.getByRole("menu")).toBeDefined();
   });
 
@@ -242,11 +244,10 @@ describe("DropdownMenu", () => {
   });
 
   it("activates item with Enter", () => {
-    const onAction = vi.fn();
+    const onSelect = vi.fn();
     render(
       <DropdownMenu
-        items={basicItems}
-        onAction={onAction}
+        items={withSelect(basicItems, onSelect)}
         defaultOpen
         trigger={<button type="button">Menu</button>}
       />,
@@ -254,22 +255,21 @@ describe("DropdownMenu", () => {
     const menu = screen.getByRole("menu");
     fireEvent.keyDown(menu, { key: "ArrowDown" });
     fireEvent.keyDown(menu, { key: "Enter" });
-    expect(onAction).toHaveBeenCalledWith("open");
+    expect(onSelect).toHaveBeenCalledWith("open");
   });
 
   it("activates item with Space", () => {
-    const onAction = vi.fn();
+    const onSelect = vi.fn();
     render(
       <DropdownMenu
-        items={basicItems}
-        onAction={onAction}
+        items={withSelect(basicItems, onSelect)}
         defaultOpen
         trigger={<button type="button">Menu</button>}
       />,
     );
     const menu = screen.getByRole("menu");
     fireEvent.keyDown(menu, { key: " " });
-    expect(onAction).toHaveBeenCalledWith("new");
+    expect(onSelect).toHaveBeenCalledWith("new");
   });
 
   it("Home and End jump to first and last enabled item", () => {
@@ -343,5 +343,25 @@ describe("DropdownMenu", () => {
     );
     const deleteItem = screen.getByRole("menuitem", { name: "Delete" });
     expect(deleteItem.className).toContain("gridra-dropdown-menu__item--destructive");
+  });
+
+  it("calls the latest onSelect once, before closing", () => {
+    const first = vi.fn();
+    const calls: string[] = [];
+    const element = (onSelect: () => void) => (
+      <DropdownMenu
+        items={[{ id: "a", label: "Run", onSelect }]}
+        defaultOpen
+        onOpenChange={() => calls.push("close")}
+        trigger={<button type="button">Menu</button>}
+      />
+    );
+    const { rerender } = render(element(first));
+    rerender(element(() => calls.push("select")));
+
+    fireEvent.click(screen.getByRole("menuitem", { name: /Run/ }));
+
+    expect(first).not.toHaveBeenCalled();
+    expect(calls).toEqual(["select", "close"]);
   });
 });
