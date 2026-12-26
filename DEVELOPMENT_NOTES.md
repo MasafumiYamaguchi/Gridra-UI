@@ -14,6 +14,9 @@ READMEは参照先へのリンクとし、バージョン番号を直接記載�
 削除するAPIと移行先は、PRの説明と該当ドキュメントに明記する。
 追加するコードの説明コメントは日本語で記述する。
 
+0.4.0以降のAPI名と説明は[用語集](./GLOSSARY.md)に、役割・キー操作・フォーカスなどは
+[アクセシビリティ方針](./ACCESSIBILITY.md)に従う。
+
 ## Testing Workflow
 
 Codex should add or update tests together with implementation changes when the behavior is meaningful enough to verify.
