@@ -88,4 +88,6 @@ it.each([stepperDoc, timelineDoc, headlessExamples])(
 
     expect(diagnostics).toEqual([]);
   },
+  // 型検査を丸ごと動かすため、遅い環境では既定の5秒を超える。
+  30_000,
 );

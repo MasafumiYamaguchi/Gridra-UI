@@ -22,6 +22,7 @@
         "packages/headless/src/index.ts"
       ]
     },
+    "types": [],
     "strict": true,
     "declaration": true,
     "declarationMap": true,
