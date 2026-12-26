@@ -6,14 +6,14 @@ export function hitTestNodes<TNode extends CanvasNodeData>(
   nodes: TNode[], selectionRect: Rect, metrics: GridMetrics,
 ): string[] {
   if (selectionRect.width === 0 && selectionRect.height === 0) return [];
-  return nodes.filter((node) => rectsIntersect(selectionRect, getNodeRect(node.placement, metrics))).map((node) => node.id);
+  return nodes.filter((node) => rectsIntersect(selectionRect, getNodeRect(node.cell, metrics))).map((node) => node.id);
 }
 
 export function hitTestConnections<TNode extends CanvasNodeData>(
   connections: CanvasConnection[], nodes: TNode[], selectionRect: Rect, metrics: GridMetrics,
 ): CanvasConnection[] {
   if (selectionRect.width === 0 && selectionRect.height === 0) return [];
-  const rects = new Map(nodes.map((node) => [node.id, getNodeRect(node.placement, metrics)]));
+  const rects = new Map(nodes.map((node) => [node.id, getNodeRect(node.cell, metrics)]));
   return connections.filter((connection) => {
     const source = rects.get(connection.sourceId);
     const target = rects.get(connection.targetId);

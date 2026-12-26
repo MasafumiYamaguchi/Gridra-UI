@@ -21,12 +21,12 @@ export function CanvasPreview() {
       {
         id: "source",
         label: "Source",
-        placement: { column: 1, row: 1, columnSpan: 2 },
+        cell: { column: 1, row: 1, columnSpan: 2 },
       },
       {
         id: "target",
         label: "Target",
-        placement: { column: 4, row: 2, columnSpan: 2 },
+        cell: { column: 4, row: 2, columnSpan: 2 },
       },
     ],
     connections: [],
@@ -97,7 +97,7 @@ export const canvasHookDoc: ComponentDoc = {
       type: "CanvasData<TNode>",
       required: true,
       description:
-        "Nodes with placement, connections, selectedIds, selectedConnections.",
+        "Nodes with cell, connections, selectedIds, selectedConnections.",
     },
     {
       name: "onStateChange",
@@ -142,8 +142,8 @@ import { CanvasOverlay } from "@gridra-ui/react";
 export default function Example() {
   const [state, setState] = useState<CanvasData<CanvasNodeData & { label: string }>>({
     nodes: [
-      { id: "source", label: "Source", placement: { column: 1, row: 1, columnSpan: 2 } },
-      { id: "target", label: "Target", placement: { column: 4, row: 2, columnSpan: 2 } },
+      { id: "source", label: "Source", cell: { column: 1, row: 1, columnSpan: 2 } },
+      { id: "target", label: "Target", cell: { column: 4, row: 2, columnSpan: 2 } },
     ], connections: [], selectedIds: ["source"], selectedConnections: [],
   });
   const canvas = useCanvas({ state, onStateChange: setState });

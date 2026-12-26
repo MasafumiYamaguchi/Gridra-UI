@@ -69,9 +69,9 @@ Do not copy props or derived values into state with an effect; it renders the st
 ## Canvas state contract
 
 `useCanvas` is controlled-only: `state` and `onStateChange(next, previous)`.
-The caller owns nodes with placement, connections and both selection arrays.
+The caller owns nodes with `cell`, connections and both selection arrays.
 The hook owns only transient pointer operations and preview geometry.
-Do not introduce a required canvas/root component or parallel placement/selection sources.
+Do not introduce a required canvas/root component or parallel cell/selection sources.
 Visual nodes take ordinary button props and `aria-pressed`; getters supply the interaction bindings.
 
 ## Controlled State Contracts

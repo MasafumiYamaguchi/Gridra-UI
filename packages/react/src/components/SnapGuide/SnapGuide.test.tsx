@@ -32,9 +32,9 @@ describe("SnapGuide", () => {
     expect(guide?.getAttribute("style")).toContain("width: 80px");
   });
 
-  it("maps vertical placement to grid line and row span styles", () => {
+  it("maps a vertical cell to grid line and row span styles", () => {
     const { container } = render(
-      <SnapGuide placement={{ column: 4, row: 2, rowSpan: 3 }} />
+      <SnapGuide cell={{ column: 4, row: 2, rowSpan: 3 }} />
     );
     const guide = container.querySelector(".gridra-snap-guide");
 
@@ -43,11 +43,11 @@ describe("SnapGuide", () => {
     expect(guide?.getAttribute("style")).toContain("grid-row: 2 / span 3");
   });
 
-  it("maps horizontal placement to grid row and column span styles", () => {
+  it("maps a horizontal cell to grid row and column span styles", () => {
     const { container } = render(
       <SnapGuide
         orientation="horizontal"
-        placement={{ column: 2, row: 5, columnSpan: 6 }}
+        cell={{ column: 2, row: 5, columnSpan: 6 }}
       />
     );
     const guide = container.querySelector(".gridra-snap-guide");
@@ -56,24 +56,34 @@ describe("SnapGuide", () => {
     expect(guide?.getAttribute("style")).toContain("grid-row: 5 / span 1");
   });
 
-  it("does not render when inactive, hidden, or missing guide data", () => {
-    const inactive = render(<SnapGuide active={false} position={12} />);
-    expect(inactive.container.querySelector(".gridra-snap-guide")).toBeNull();
-    inactive.unmount();
+  it("places a vertical guide from column only", () => {
+    const { container } = render(<SnapGuide cell={{ column: 3 }} />);
+    const guide = container.querySelector(".gridra-snap-guide");
 
-    const hidden = render(<SnapGuide position={12} visible={false} />);
-    expect(hidden.container.querySelector(".gridra-snap-guide")).toBeNull();
-    hidden.unmount();
+    expect(guide?.getAttribute("style")).toContain("grid-column: 3 / span 1");
+    expect(guide?.getAttribute("style")).toContain("grid-row: 1 / span 1");
+  });
 
+  it("places a horizontal guide from row only", () => {
+    const { container } = render(
+      <SnapGuide orientation="horizontal" cell={{ row: 4 }} />
+    );
+    const guide = container.querySelector(".gridra-snap-guide");
+
+    expect(guide?.getAttribute("style")).toContain("grid-column: 1 / span 1");
+    expect(guide?.getAttribute("style")).toContain("grid-row: 4 / span 1");
+  });
+
+  it("does not render without guide data", () => {
     const missing = render(<SnapGuide />);
     expect(missing.container.querySelector(".gridra-snap-guide")).toBeNull();
   });
 
-  it("normalizes invalid placement and dimensions", () => {
+  it("normalizes invalid cell and dimensions", () => {
     const { container } = render(
       <SnapGuide
         end={-10}
-        placement={{ column: Number.NaN, row: 0, rowSpan: Number.POSITIVE_INFINITY }}
+        cell={{ column: Number.NaN, row: 0, rowSpan: Number.POSITIVE_INFINITY }}
         position={Number.NaN}
         start={10}
       />

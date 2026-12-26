@@ -2,28 +2,28 @@ import { renderHook } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { useInspectorPanel } from "./useInspectorPanel";
 
-const node = { id: "one", placement: { x: 1, y: 1, w: 2, h: 2 } };
+const node = { id: "one", cell: { column: 1, row: 1, columnSpan: 2, rowSpan: 2 } };
 
 it("emits finite patches and commits without mutating the source", () => {
   const change = vi.fn();
   const commit = vi.fn();
   const { result } = renderHook(() =>
     useInspectorPanel({
-      selectedNode: node,
-      onChange: change,
+      node,
+      onPatch: change,
       onCommit: commit,
     }),
   );
 
-  result.current.handlePlacementChange("x", "3");
-  result.current.handleLabelChange("New");
+  result.current.changeCell("column", "3");
+  result.current.changeLabel("New");
   result.current.commit();
 
   expect(change.mock.calls).toEqual([
-    [{ placement: { x: 3 } }],
+    [{ cell: { column: 3 } }],
     [{ label: "New" }],
   ]);
-  expect(node.placement.x).toBe(1);
+  expect(node.cell.column).toBe(1);
   expect(commit).toHaveBeenCalledOnce();
 });
 
@@ -31,28 +31,28 @@ it("ignores invalid numbers, disabled state and missing selection", () => {
   const change = vi.fn();
   const commit = vi.fn();
   const { result, rerender } = renderHook(
-    ({ disabled, selectedNode }) =>
+    ({ disabled, selected }) =>
       useInspectorPanel({
-        selectedNode,
+        node: selected,
         disabled,
-        onChange: change,
+        onPatch: change,
         onCommit: commit,
       }),
     {
       initialProps: {
         disabled: false,
-        selectedNode: node as typeof node | null,
+        selected: node as typeof node | null,
       },
     },
   );
   for (const value of ["", "Infinity", "no"])
-    result.current.handlePlacementChange("x", value);
+    result.current.changeCell("column", value);
 
-  rerender({ disabled: true, selectedNode: node });
-  result.current.handleLabelChange("No");
+  rerender({ disabled: true, selected: node });
+  result.current.changeLabel("No");
   result.current.commit();
-  rerender({ disabled: false, selectedNode: null });
-  result.current.handlePlacementChange("x", "3");
+  rerender({ disabled: false, selected: null });
+  result.current.changeCell("column", "3");
 
   expect(change).not.toHaveBeenCalled();
   expect(commit).not.toHaveBeenCalled();

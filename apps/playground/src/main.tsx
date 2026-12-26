@@ -1,4 +1,4 @@
-import { StrictMode, useMemo, useState } from "react";
+import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BUILT_IN_THEME_NAMES,
@@ -12,6 +12,7 @@ import {
   ResizeHandle,
   useCanvas,
   type CanvasData,
+  type Cell,
   Checkbox,
   Stack,
   Divider,
@@ -78,19 +79,22 @@ const baseNodes = [
     id: "node-input",
     type: "input" as PlaygroundNodeType,
     label: "Input",
-    placement: { column: 2, row: 2, columnSpan: 4, rowSpan: 2 }
+    cell: { column: 2, row: 2, columnSpan: 4, rowSpan: 2 },
+    properties: { sourceName: "Source A", enabled: true }
   },
   {
     id: "node-transform",
     type: "transform" as PlaygroundNodeType,
     label: "Transform",
-    placement: { column: 8, row: 5, columnSpan: 5, rowSpan: 2 }
+    cell: { column: 8, row: 5, columnSpan: 5, rowSpan: 2 },
+    properties: { mode: "merge", intensity: 50 }
   },
   {
     id: "node-output",
     type: "output" as PlaygroundNodeType,
     label: "Output",
-    placement: { column: 8, row: 1, columnSpan: 4, rowSpan: 2 }
+    cell: { column: 8, row: 1, columnSpan: 4, rowSpan: 2 },
+    properties: { targetName: "Target A", compress: false }
   }
 ] as const;
 
@@ -105,9 +109,9 @@ function Playground({
   const [viewMode, setViewMode] = useState<"canvas" | "components">("canvas");
   const [canvasState, setCanvasState] = useState<CanvasData<{
     id: string; type: PlaygroundNodeType; label: string;
-    placement: { column: number; row: number; columnSpan?: number; rowSpan?: number };
+    cell: Cell; properties: PropertiesValue;
   }>>({
-    nodes: baseNodes.map((node) => ({ ...node, placement: { ...node.placement } })),
+    nodes: baseNodes.map((node) => ({ ...node, cell: { ...node.cell }, properties: { ...node.properties } })),
     connections: [
       { sourceId: "node-input", targetId: "node-transform" },
       { sourceId: "node-transform", targetId: "node-output" },
@@ -134,11 +138,6 @@ function Playground({
   const [controlPreviewEnabled, setControlPreviewEnabled] = useState(true);
   const [controlSnapEnabled, setControlSnapEnabled] = useState(true);
   const [iconPreviewPressed, setIconPreviewPressed] = useState(false);
-  const [nodePropertiesById, setNodePropertiesById] = useState<Record<string, PropertiesValue>>({
-    "node-input": { sourceName: "Source A", enabled: true },
-    "node-transform": { mode: "merge", intensity: 50 },
-    "node-output": { targetName: "Target A", compress: false }
-  });
   const [gridColumns, setGridColumns] = useState(12);
   const [gridRows, setGridRows] = useState(6);
   const canvas = useCanvas({
@@ -149,43 +148,15 @@ function Playground({
   });
   const nodes = canvas.nodes;
   const items = nodes.map((node) => ({ id: node.id, label: node.label }));
-  const selectedNode = useMemo(() => {
-    if (!selectedId) {
-      return null;
-    }
-    const node = nodes.find((candidate) => candidate.id === selectedId);
-    if (!node) {
-      return null;
-    }
-    return {
-      id: node.id,
-      label: node.label,
-      placement: {
-        x: node.placement.column,
-        y: node.placement.row,
-        w: node.placement.columnSpan ?? 1,
-        h: node.placement.rowSpan ?? 1
-      }
-    };
-  }, [nodes, selectedId]);
-  const selectedNodeType = useMemo(() => {
-    if (!selectedId) {
-      return null;
-    }
-    return nodes.find((candidate) => candidate.id === selectedId)?.type ?? null;
-  }, [nodes, selectedId]);
+  // InspectorPanelとPropertiesPanelは、Canvasのノードをそのまま受け取る。
+  const selectedNode = nodes.find((candidate) => candidate.id === selectedId) ?? null;
 
-  const clampPlacement = (nextPlacement: {
-    column: number;
-    row: number;
-    columnSpan: number;
-    rowSpan: number;
-  }) => {
-    const clampedColumnSpan = Math.min(Math.max(1, nextPlacement.columnSpan), gridColumns);
-    const clampedRowSpan = Math.min(Math.max(1, nextPlacement.rowSpan), gridRows);
+  const clampCell = (nextCell: Cell) => {
+    const clampedColumnSpan = Math.min(Math.max(1, nextCell.columnSpan ?? 1), gridColumns);
+    const clampedRowSpan = Math.min(Math.max(1, nextCell.rowSpan ?? 1), gridRows);
     return {
-      column: Math.min(Math.max(1, nextPlacement.column), gridColumns - clampedColumnSpan + 1),
-      row: Math.min(Math.max(1, nextPlacement.row), gridRows - clampedRowSpan + 1),
+      column: Math.min(Math.max(1, nextCell.column), gridColumns - clampedColumnSpan + 1),
+      row: Math.min(Math.max(1, nextCell.row), gridRows - clampedRowSpan + 1),
       columnSpan: clampedColumnSpan,
       rowSpan: clampedRowSpan
     };
@@ -252,8 +223,8 @@ function Playground({
                 </Field>
                 <Field label="Minimap">
                   <Minimap
-                    gridColumns={gridColumns}
-                    gridRows={gridRows}
+                    columns={gridColumns}
+                    rows={gridRows}
                     nodes={nodes}
                     selectedIds={selectedIds}
                     viewport={{
@@ -276,7 +247,8 @@ function Playground({
               />
               <Divider />
               <InspectorPanel
-                onChange={(patch) => {
+                node={selectedNode}
+                onPatch={(patch) => {
                   if (!selectedId) {
                     return;
                   }
@@ -284,44 +256,24 @@ function Playground({
                   if (typeof nextLabel === "string") {
                     setCanvasState((current) => ({ ...current, nodes: current.nodes.map((node) => node.id === selectedId ? { ...node, label: nextLabel } : node) }));
                   }
-                  if (patch.placement) {
-                    const currentPlacement =
-                      canvasState.nodes.find((node) => node.id === selectedId)?.placement;
-                    if (!currentPlacement) {
+                  if (patch.cell) {
+                    const currentCell =
+                      canvasState.nodes.find((node) => node.id === selectedId)?.cell;
+                    if (!currentCell) {
                       return;
                     }
-                    const nextPlacement = clampPlacement({
-                      column: patch.placement.x ?? currentPlacement.column,
-                      row: patch.placement.y ?? currentPlacement.row,
-                      columnSpan: patch.placement.w ?? currentPlacement.columnSpan ?? 1,
-                      rowSpan: patch.placement.h ?? currentPlacement.rowSpan ?? 1
-                    });
-                    setCanvasState((current) => ({ ...current, nodes: current.nodes.map((node) => node.id === selectedId ? { ...node, placement: nextPlacement } : node) }));
+                    const nextCell = clampCell({ ...currentCell, ...patch.cell });
+                    setCanvasState((current) => ({ ...current, nodes: current.nodes.map((node) => node.id === selectedId ? { ...node, cell: nextCell } : node) }));
                   }
                 }}
-                selectedNode={selectedNode}
               />
               <Divider />
               <PropertiesPanel
-                onChange={(patch) => {
-                  if (!selectedId) {
-                    return;
-                  }
-                  const sanitizedPatch = Object.fromEntries(
-                    Object.entries(patch).filter((entry) => entry[1] !== undefined)
-                  ) as PropertiesValue;
-                  setNodePropertiesById((current) => ({
-                    ...current,
-                    [selectedId]: {
-                      ...(current[selectedId] ?? {}),
-                      ...sanitizedPatch
-                    }
-                  }));
+                node={selectedNode}
+                onPatch={(patch) => {
+                  setCanvasState((current) => ({ ...current, nodes: current.nodes.map((node) => node.id === selectedId ? { ...node, properties: { ...node.properties, ...patch.properties } } : node) }));
                 }}
                 schema={propertiesSchema}
-                selectedNodeId={selectedId}
-                selectedNodeType={selectedNodeType}
-                value={selectedId ? nodePropertiesById[selectedId] : undefined}
               />
             </Stack>
           </Box>
@@ -738,12 +690,11 @@ function Playground({
       ) : (
         <section {...canvas.getContainerProps({ className: "playground-canvas" })}>
           {nodes.map((node) => {
-            const values = nodePropertiesById[node.id];
             // 詳細欄に出すプロパティ名はノード種別ごとに決まる。
             let detailKey = "targetName";
             if (node.type === "transform") detailKey = "mode";
             else if (node.type === "input") detailKey = "sourceName";
-            const detail = String(values?.[detailKey] ?? "");
+            const detail = String(node.properties[detailKey] ?? "");
             const selected = selectedIds.includes(node.id);
             return (
               <CanvasNode key={node.id} {...canvas.getNodeProps(node.id)}

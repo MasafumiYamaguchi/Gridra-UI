@@ -98,7 +98,7 @@ export default function App() {
 テーマclassは任意のDOMに付けられ、ページの寸法とレイアウトは利用側が指定します。
 
 空間編集には`useCanvas({ state, onStateChange, grid, interactions })`を使います。
-利用側が持つ状態は、配置を含む`nodes`、`connections`、`selectedIds`、`selectedConnections`です。
+利用側が持つ状態は、場所を表す`cell`を含む`nodes`、`connections`、`selectedIds`、`selectedConnections`です。
 Hookのgettersを自前のコンテナ、button、ハンドルに取り付け、同じコンテナ内に`overlayProps`を渡した`CanvasOverlay`を配置します。
 コンテナに寸法を指定し、ノードを均等なCSS Gridの直接の子要素に置きます。
 Hookは要素を描画せず、入力状態も直接変更しません。

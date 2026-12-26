@@ -64,5 +64,5 @@ To avoid confusion between the three grid-related surfaces:
   - `GridraGrid` was the previous name and has been removed; use `SelectableGrid`
 - `useCanvas`
   - Controlled spatial editing hook
-  - Handles node placement, range selection, drag, resize, and connections
+  - Handles node cells, range selection, drag, resize, and connections
   - Attaches DOM props to a caller-owned equal-cell grid

@@ -8,21 +8,21 @@ import {
   getGridMetrics,
   normalizeGridCount,
   normalizeGridLine,
-  normalizeGridPlacement,
+  normalizeCell,
   normalizeGridSpan,
-  placementsEqual,
+  cellsEqual,
   rectsIntersect,
 } from "./geometry";
 
 describe("canvas geometry helpers", () => {
-  it("normalizes grid counts, lines, spans, and placements", () => {
+  it("normalizes grid counts, lines, spans, and cells", () => {
     expect(normalizeGridCount(4.8)).toBe(4);
     expect(normalizeGridCount(Number.NaN)).toBe(1);
     expect(normalizeGridLine(8, 5)).toBe(5);
     expect(normalizeGridLine(-2)).toBe(1);
     expect(normalizeGridSpan(4, 5, 3)).toBe(3);
     expect(normalizeGridSpan(Number.POSITIVE_INFINITY)).toBe(1);
-    expect(normalizeGridPlacement({ column: 4.7, row: -2, columnSpan: 10, rowSpan: 0 }, 5, 3)).toEqual({
+    expect(normalizeCell({ column: 4.7, row: -2, columnSpan: 10, rowSpan: 0 }, 5, 3)).toEqual({
       column: 4,
       row: 1,
       columnSpan: 2,
@@ -71,8 +71,8 @@ describe("canvas geometry helpers", () => {
   it("treats touching rectangles as intersecting and compares normalized spans", () => {
     expect(rectsIntersect({ x: 0, y: 0, width: 10, height: 10 }, { x: 10, y: 10, width: 5, height: 5 })).toBe(true);
     expect(rectsIntersect({ x: 0, y: 0, width: 10, height: 10 }, { x: 11, y: 0, width: 5, height: 5 })).toBe(false);
-    expect(placementsEqual({ column: 1, row: 1 }, { column: 1, row: 1, columnSpan: 1, rowSpan: 1 })).toBe(true);
-    expect(placementsEqual({ column: 1, row: 1, columnSpan: 2 }, { column: 1, row: 1, columnSpan: 1 })).toBe(false);
+    expect(cellsEqual({ column: 1, row: 1 }, { column: 1, row: 1, columnSpan: 1, rowSpan: 1 })).toBe(true);
+    expect(cellsEqual({ column: 1, row: 1, columnSpan: 2 }, { column: 1, row: 1, columnSpan: 1 })).toBe(false);
   });
 
 

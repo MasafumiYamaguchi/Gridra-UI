@@ -9,25 +9,15 @@ export const propertiesPanelDoc: ComponentDoc = {
   summary:
     "Schema-driven properties panel for node-type-specific custom attributes.",
   description:
-    "PropertiesPanel is a controlled, canvas-agnostic panel for editing node-type-specific custom properties. The consumer provides a schema that declares fields per node type, the current value object, and receives partial patches via onChange. In v1 it supports text, number, select, and toggle fields. Unknown field kinds are skipped for forward compatibility.",
+    "PropertiesPanel is a controlled, canvas-agnostic panel for editing node-type-specific custom properties. The consumer provides a schema that declares fields per node type, the selected node with its id, type and properties, and receives partial patches via onPatch. In v1 it supports text, number, select, and toggle fields. Unknown field kinds are skipped for forward compatibility.",
   importExample: 'import { PropertiesPanel } from "@gridra-ui/react";',
   props: [
     {
-      name: "selectedNodeId",
-      type: "string | null",
+      name: "node",
+      type: "PropertiesNode | null",
       default: "null",
-      description: "Id of the currently selected node.",
-    },
-    {
-      name: "selectedNodeType",
-      type: "string | null",
-      default: "null",
-      description: "Type key used to look up the schema.",
-    },
-    {
-      name: "value",
-      type: "PropertiesValue",
-      description: "Current property values for the selected node.",
+      description:
+        "Selected node { id, type, properties }. type is the schema key. Without type or properties, the empty state is shown.",
     },
     {
       name: "schema",
@@ -35,7 +25,7 @@ export const propertiesPanelDoc: ComponentDoc = {
       description: "Schema map of node type -> field definitions.",
     },
     {
-      name: "onChange",
+      name: "onPatch",
       type: "(patch: PropertiesPatch) => void",
       description: "Called with a partial update when any property changes.",
     },
@@ -43,7 +33,7 @@ export const propertiesPanelDoc: ComponentDoc = {
       name: "disabled",
       type: "boolean",
       default: "false",
-      description: "Disables all controls and suppresses onChange.",
+      description: "Disables all controls and suppresses onPatch.",
     },
     {
       name: "className",
@@ -52,11 +42,9 @@ export const propertiesPanelDoc: ComponentDoc = {
     },
   ],
   options: [
-    "selectedNodeId",
-    "selectedNodeType",
-    "value",
+    "node",
     "schema",
-    "onChange",
+    "onPatch",
     "disabled",
     "HTML aside attributes",
   ],
@@ -68,7 +56,7 @@ export const propertiesPanelDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { usePropertiesPanel } from "@gridra-ui/headless";\nimport { useState } from "react";\n\nexport default function Example() {\n  const [value,setValue]=useState({count:1});\n  const properties=usePropertiesPanel({selectedNodeId:"one",selectedNodeType:"custom",value,schema:{custom:[{id:"count",label:"Count",kind:"number"}]},onChange:patch=>setValue(previous=>({...previous,count:typeof patch.count==="number"?patch.count:previous.count}))});\n  return <label>Custom count<input type="number" value={value.count} onChange={event=>properties.changeNumber("count",event.target.value)}/></label>;\n}',
+      code: 'import { usePropertiesPanel } from "@gridra-ui/headless";\nimport { useState } from "react";\n\nexport default function Example() {\n  const [node,setNode]=useState({id:"one",type:"custom",properties:{count:1}});\n  const properties=usePropertiesPanel({node,schema:{custom:[{id:"count",label:"Count",kind:"number"}]},onPatch:patch=>setNode(previous=>({...previous,properties:{count:typeof patch.properties.count==="number"?patch.properties.count:previous.properties.count}}))});\n  return <label>Custom count<input type="number" value={node.properties.count} onChange={event=>properties.changeNumber("count",event.target.value)}/></label>;\n}',
     },
     ...([
       {
@@ -88,11 +76,11 @@ export const propertiesPanelDoc: ComponentDoc = {
 };
 
 <PropertiesPanel
-  selectedNodeId="node-1"
-  selectedNodeType="transform"
-  value={{ mode: "merge", intensity: 50 }}
+  node={{ id: "node-1", type: "transform", properties: { mode: "merge", intensity: 50 } }}
   schema={schema}
-  onChange={(patch) => setProperties((prev) => ({ ...prev, ...patch }))}
+  onPatch={(patch) =>
+    setNode((prev) => ({ ...prev, properties: { ...prev.properties, ...patch.properties } }))
+  }
 />`,
       },
     ] satisfies ComponentDoc["examples"]),
@@ -122,9 +110,11 @@ export const propertiesPanelDoc: ComponentDoc = {
             },
           ],
         }}
-        selectedNodeId="preview-node"
-        selectedNodeType="transform"
-        value={{ mode: "merge", intensity: 50 }}
+        node={{
+          id: "preview-node",
+          type: "transform",
+          properties: { mode: "merge", intensity: 50 },
+        }}
       />
     </Stack>
   ),

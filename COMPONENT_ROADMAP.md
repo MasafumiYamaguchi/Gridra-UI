@@ -347,8 +347,8 @@ maintaining aliases and wrappers. Document breaking changes and migration paths.
   separate; the old `GridraGrid` name and its types have been removed.
 - Form composition: consolidate label, hint/error association, and field state
   through `Field` while preserving custom-control escape hatches.
-- Editor panels: share field rendering and numeric parsing; align Inspector
-  placement with the Node placement model before removing caller-side adapters.
+- Editor panels: share field rendering and numeric parsing. Inspector and
+  Properties already accept the canvas node (`cell`, `properties`) as is.
 - Surfaces: make Panel a content surface, Sidebar the app-shell region, and Card
   the media/description/footer surface. Simplify contracts and document migrations
   rather than preserving a redundant sidebar role on Panel.

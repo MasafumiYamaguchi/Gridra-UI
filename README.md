@@ -98,7 +98,7 @@ Importing `base.css` gives components default tokens without wrapping the app.
 Theme classes work on any DOM element. Layout and page sizing belong to your app.
 
 Use `useCanvas({ state, onStateChange, grid, interactions })` for spatial editing.
-The controlled state contains `nodes` (including placement), `connections`, `selectedIds`,
+The controlled state contains `nodes` (each with a `cell`), `connections`, `selectedIds`,
 and `selectedConnections`. Spread its getters onto your own container, buttons and handles;
 render `CanvasOverlay` with `overlayProps` inside the same container.
 Give the container a definite size and place nodes directly in its equal-cell grid.

@@ -7,7 +7,7 @@ const metrics: GridMetrics = { width: 400, height: 200, columns: 4, rows: 2,
   cellWidth: 82.5, cellHeight: 80, columnStep: 92.5, rowStep: 100,
   columnGap: 10, rowGap: 20, paddingLeft: 20, paddingTop: 10 };
 const state: CanvasData = { nodes: [
-  { id: "a", placement: { column: 1, row: 1 } }, { id: "b", placement: { column: 3, row: 2 } },
+  { id: "a", cell: { column: 1, row: 1 } }, { id: "b", cell: { column: 3, row: 2 } },
 ], connections: [{ sourceId: "a", targetId: "b" }, { sourceId: "a", targetId: "missing" }],
   selectedIds: [], selectedConnections: [{ sourceId: "a", targetId: "b" }] };
 
@@ -28,7 +28,7 @@ describe("overlay geometry without DOM access", () => {
     expect(overlay.previewPath).toBe(overlay.segments[0].path);
   });
   it.each(["drag", "resize"] as const)("anchors %s guides to the correct rectangle edge", (type) => {
-    const overlay = computeOverlay(state, { type, id: "a", placement: { column: 1, row: 1 }, pointerId: 1,
+    const overlay = computeOverlay(state, { type, id: "a", cell: { column: 1, row: 1 }, pointerId: 1,
       origin: { x: 0, y: 0 }, point: { x: 1, y: 1 } }, metrics);
     expect(overlay.snapGuides[0].position).toBe(type === "drag" ? 20 : 102.5);
     expect(overlay.snapGuides[1].position).toBe(type === "drag" ? 10 : 90);
@@ -42,7 +42,7 @@ describe("overlay geometry without DOM access", () => {
     expect(horizontal.every((line) => line.start === 20 && line.end === 380)).toBe(true);
   });
   it("does not duplicate shared cell boundaries without gaps", () => {
-    const overlay = computeOverlay(state, { type: "drag", id: "a", placement: { column: 1, row: 1 }, pointerId: 1,
+    const overlay = computeOverlay(state, { type: "drag", id: "a", cell: { column: 1, row: 1 }, pointerId: 1,
       origin: { x: 0, y: 0 }, point: { x: 1, y: 1 } }, { ...metrics,
       columnGap: 0, rowGap: 0, cellWidth: 90, columnStep: 90, cellHeight: 90, rowStep: 90 });
     expect(overlay.gridLines!.filter((line) => line.orientation === "vertical").map((line) => line.position))
@@ -55,7 +55,7 @@ describe("overlay geometry without DOM access", () => {
     const range = { type: "range" as const, pointerId: 1, origin: { x: 0, y: 0 }, point: { x: 1, y: 1 } };
     expect(computeOverlay(state, range, metrics).gridLines).toEqual([]);
     expect(computeOverlay(state, { ...range, type: "connect", id: "a", kind: "output" }, metrics).gridLines).toEqual([]);
-    expect(computeOverlay(state, { ...range, type: "drag", id: "missing", placement: { column: 1, row: 1 } }, metrics).gridLines).toEqual([]);
+    expect(computeOverlay(state, { ...range, type: "drag", id: "missing", cell: { column: 1, row: 1 } }, metrics).gridLines).toEqual([]);
   });
   it("omits geometry before the container is measured", () => {
     expect(computeOverlay(state, null, null)).toEqual({ width: 0, height: 0, segments: [], snapGuides: [], gridLines: [] });

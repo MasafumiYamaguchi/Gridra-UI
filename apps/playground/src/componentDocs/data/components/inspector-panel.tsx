@@ -7,19 +7,19 @@ export const inspectorPanelDoc: ComponentDoc = {
   category: "Core",
   name: "InspectorPanel",
   summary:
-    "Controlled inspector for editing selected node label and placement.",
+    "Controlled inspector for editing selected node label and grid cell.",
   description:
-    "InspectorPanel is a generic, canvas-agnostic side panel for editing a selected node's basic properties. In v1 it supports label and placement (x, y, w, h). It is fully controlled: the consumer provides the selectedNode value and receives partial patches via onChange. Empty state is built in when nothing is selected.",
+    "InspectorPanel is a generic, canvas-agnostic side panel for editing a selected node's basic properties. In v1 it supports label and grid cell (column, row, columnSpan, rowSpan). It is fully controlled: the consumer provides the node value and receives partial patches via onPatch. Empty state is built in when nothing is selected.",
   importExample: 'import { InspectorPanel } from "@gridra-ui/react";',
   props: [
     {
-      name: "selectedNode",
+      name: "node",
       type: "InspectorNode | null",
       default: "null",
       description: "The currently selected node value to inspect and edit.",
     },
     {
-      name: "onChange",
+      name: "onPatch",
       type: "(patch: InspectorPatch) => void",
       description: "Called with a partial update when any field changes.",
     },
@@ -33,7 +33,7 @@ export const inspectorPanelDoc: ComponentDoc = {
       name: "disabled",
       type: "boolean",
       default: "false",
-      description: "Disables all inputs and suppresses onChange.",
+      description: "Disables all inputs and suppresses onPatch.",
     },
     {
       name: "className",
@@ -42,8 +42,8 @@ export const inspectorPanelDoc: ComponentDoc = {
     },
   ],
   options: [
-    "selectedNode",
-    "onChange",
+    "node",
+    "onPatch",
     "onCommit",
     "disabled",
     "HTML aside attributes",
@@ -51,12 +51,12 @@ export const inspectorPanelDoc: ComponentDoc = {
   features: [
     "Fully controlled and canvas-agnostic.",
     "Emits partial patches so the parent normalizes and persists.",
-    "Shows a built-in empty state when selectedNode is null.",
+    "Shows a built-in empty state when node is null.",
   ],
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useInspectorPanel } from "@gridra-ui/headless";\nimport { useState } from "react";\n\nexport default function Example() {\n  const [node,setNode]=useState({id:"one",label:"Node",placement:{x:1,y:1,w:2,h:2}});\n  const inspector=useInspectorPanel({selectedNode:node,onChange:patch=>setNode(previous=>({...previous,...patch,label:String(patch.label??previous.label),placement:{...previous.placement,...patch.placement}}))});\n  return <label>Custom node label<input value={node.label} onChange={event=>inspector.handleLabelChange(event.target.value)}/></label>;\n}',
+      code: 'import { useInspectorPanel } from "@gridra-ui/headless";\nimport { useState } from "react";\n\nexport default function Example() {\n  const [node,setNode]=useState({id:"one",label:"Node",cell:{column:1,row:1,columnSpan:2,rowSpan:2}});\n  const inspector=useInspectorPanel({node,onPatch:patch=>setNode(previous=>({...previous,...patch,label:String(patch.label??previous.label),cell:{...previous.cell,...patch.cell}}))});\n  return <label>Custom node label<input value={node.label} onChange={event=>inspector.changeLabel(event.target.value)}/></label>;\n}',
     },
     ...([
       {
@@ -66,12 +66,14 @@ export const inspectorPanelDoc: ComponentDoc = {
       {
         title: "Editing a selected node",
         code: `<InspectorPanel
-  selectedNode={{
+  node={{
     id: "a",
     label: "Node A",
-    placement: { x: 1, y: 2, w: 3, h: 4 }
+    cell: { column: 1, row: 2, columnSpan: 3, rowSpan: 4 }
   }}
-  onChange={(patch) => setNode((prev) => ({ ...prev, ...patch }))}
+  onPatch={(patch) =>
+    setNode((prev) => ({ ...prev, ...patch, cell: { ...prev.cell, ...patch.cell } }))
+  }
 />`,
       },
     ] satisfies ComponentDoc["examples"]),
@@ -80,10 +82,10 @@ export const inspectorPanelDoc: ComponentDoc = {
     <Stack gap="sm">
       <InspectorPanel />
       <InspectorPanel
-        selectedNode={{
+        node={{
           id: "preview-node",
           label: "Preview Node",
-          placement: { x: 2, y: 3, w: 4, h: 5 },
+          cell: { column: 2, row: 3, columnSpan: 4, rowSpan: 5 },
         }}
       />
     </Stack>

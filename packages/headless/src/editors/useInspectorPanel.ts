@@ -1,56 +1,48 @@
+import type { Cell } from "@gridra-ui/core";
 import { useId, type ReactNode } from "react";
 import { isNumericString } from "../internal/number.js";
-
-export interface InspectorPlacement {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
 
 export interface InspectorNode {
   id: string;
   label?: ReactNode;
-  placement: InspectorPlacement;
+  cell: Cell;
 }
 
+// labelは入力欄から届くため、必ず文字列になる。
 export type InspectorPatch = Partial<{
-  label: ReactNode;
-  placement: Partial<InspectorPlacement>;
+  label: string;
+  cell: Partial<Cell>;
 }>;
 
 export interface UseInspectorPanelOptions {
-  selectedNode?: InspectorNode | null;
+  node?: InspectorNode | null;
   disabled?: boolean;
-  onChange?: (patch: InspectorPatch) => void;
+  onPatch?: (patch: InspectorPatch) => void;
   onCommit?: () => void;
 }
 
 /** 選択ノードの編集を検証し、controlledなpatchだけを通知する。 */
 export function useInspectorPanel({
-  selectedNode,
+  node: selected,
   disabled = false,
-  onChange,
+  onPatch,
   onCommit,
 }: UseInspectorPanelOptions = {}) {
   const fieldId = useId();
   // 未選択はnullに統一し、利用側が型ガードとして使えるよう絞り込んだ値を返す。
-  const node = selectedNode ?? null;
+  const node = selected ?? null;
   const hasSelection = node != null;
 
-  // 設定がdisabledまたは選択されていない場合は、onChangeを呼び出さない
-  const handleLabelChange = (value: string) => {
+  // 設定がdisabledまたは選択されていない場合は、onPatchを呼び出さない
+  const changeLabel = (value: string) => {
     if (disabled || !hasSelection) {
       return;
     }
 
-    onChange?.({ label: value });
+    onPatch?.({ label: value });
   };
 
-  const handlePlacementChange = (
-    key: keyof InspectorPlacement,
-    value: string,
-  ) => {
+  const changeCell = (key: keyof Cell, value: string) => {
     if (disabled || !hasSelection) {
       return;
     }
@@ -59,7 +51,7 @@ export function useInspectorPanel({
       return;
     }
 
-    onChange?.({ placement: { [key]: Number(value) } });
+    onPatch?.({ cell: { [key]: Number(value) } });
   };
 
   const commit = () => {
@@ -69,9 +61,9 @@ export function useInspectorPanel({
   return {
     fieldId,
     hasSelection,
-    selectedNode: node,
-    handleLabelChange,
-    handlePlacementChange,
+    node,
+    changeLabel,
+    changeCell,
     commit,
   };
 }

@@ -5,7 +5,7 @@ import { useCanvas, type CanvasData } from "../index";
 
 afterEach(cleanup);
 const initial: CanvasData = {
-  nodes: [{ id: "a", placement: { column: 1, row: 1 } }],
+  nodes: [{ id: "a", cell: { column: 1, row: 1 } }],
   connections: [], selectedIds: [], selectedConnections: [],
 };
 function Fixture({ onChange, cancel = false, controlled = false }: {

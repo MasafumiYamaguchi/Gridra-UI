@@ -9,7 +9,7 @@ describe("controlled canvas state comparisons", () => {
       selectedConnections: [{ sourceId: "a", targetId: "b" }] })).toBe(true);
   });
   it.each(["nodes", "selectedIds", "connections", "selectedConnections"] as const)("detects a change to %s", (key) => {
-    const changes: CanvasData = { nodes: [{ id: "a", placement: { column: 1, row: 1 } }],
+    const changes: CanvasData = { nodes: [{ id: "a", cell: { column: 1, row: 1 } }],
       selectedIds: [], connections: [{ sourceId: "b", targetId: "a" }], selectedConnections: [] };
     expect(canvasStatesEqual(state, { ...state, [key]: changes[key] })).toBe(false);
   });

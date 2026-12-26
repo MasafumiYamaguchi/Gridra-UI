@@ -22,7 +22,18 @@ export type PropertiesValue = Record<
   string | number | boolean
 >;
 
-export type PropertiesPatch = Partial<PropertiesValue>;
+// Canvasのノードをそのまま渡せるように、編集に使う項目だけを定義する。
+export interface PropertiesNode {
+  id: string;
+  type?: string | null;
+  // interfaceで定義した値もそのまま渡せるように、objectで受け取る。
+  properties?: object;
+}
+
+// 変わった値だけを、nodeと同じ形で返す。
+export interface PropertiesPatch {
+  properties: PropertiesValue;
+}
 
 function formatNumberValue(value: unknown): number | "" {
   // 不正な値はinputへNaNを渡さず、未入力として表示する。
@@ -30,36 +41,34 @@ function formatNumberValue(value: unknown): number | "" {
 }
 
 export interface UsePropertiesPanelOptions {
-  selectedNodeId?: string | null;
-  selectedNodeType?: string | null;
-  value?: PropertiesValue;
+  node?: PropertiesNode | null;
   schema?: PropertiesSchema;
-  onChange?: (patch: PropertiesPatch) => void;
+  onPatch?: (patch: PropertiesPatch) => void;
   disabled?: boolean;
 }
 
 /** schemaと選択情報から編集可能なプロパティとpatch操作を返す。 */
 export function usePropertiesPanel({
-  selectedNodeId,
-  selectedNodeType,
-  value,
+  node,
   schema,
-  onChange,
+  onPatch,
   disabled = false,
 }: UsePropertiesPanelOptions = {}) {
   const fieldId = useId();
   // 選択対象・型・schema・現在値が揃った場合だけ編集可能な状態とみなす。
+  const type = node?.type;
+  const properties = node?.properties as Record<string, unknown> | undefined;
   const hasSelection =
-    selectedNodeId != null &&
-    selectedNodeType != null &&
+    node?.id != null &&
+    type != null &&
     schema != null &&
-    value != null;
+    properties != null;
 
   // 選択がない・種別に対応するschemaがない場合は空配列にして、呼び出し側で非nullを保証する。
-  const fields = hasSelection ? (schema[selectedNodeType] ?? []) : [];
+  const fields = hasSelection ? (schema[type] ?? []) : [];
   const hasFields = fields.length > 0;
 
-  const handleChange = (
+  const changeValue = (
     id: string,
     nextValue: string | number | boolean,
   ) => {
@@ -68,7 +77,7 @@ export function usePropertiesPanel({
       return;
     }
 
-    onChange?.({ [id]: nextValue });
+    onPatch?.({ properties: { [id]: nextValue } });
   };
 
   const changeNumber = (id: string, raw: string) => {
@@ -77,14 +86,14 @@ export function usePropertiesPanel({
     // 空文字はNumber("")が0になるため、数値として扱わず除外する。
     if (raw.trim() === "" || !isFiniteNumber(parsed)) return;
 
-    handleChange(id, parsed);
+    changeValue(id, parsed);
   };
 
   const getNumberFieldValue = (field: PropertyField) =>
-    formatNumberValue(value?.[field.id]);
+    formatNumberValue(properties?.[field.id]);
 
   const getFieldValue = (field: PropertyField) => {
-    const current = value?.[field.id];
+    const current = properties?.[field.id];
 
     if (field.kind === "number") return getNumberFieldValue(field);
     if (field.kind === "toggle") return Boolean(current);
@@ -97,7 +106,7 @@ export function usePropertiesPanel({
     hasSelection,
     fields,
     hasFields,
-    handleChange,
+    changeValue,
     changeNumber,
     getFieldValue,
     getNumberFieldValue,

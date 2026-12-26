@@ -665,7 +665,7 @@ describe("interactive example scenes", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("edits Inspector placement without dropping other coordinates", () => {
+  it("edits Inspector cell without dropping other coordinates", () => {
     const preview = renderExample(
       "InspectorPanel",
       "Editing a selected node",

@@ -1,36 +1,36 @@
-import type { NodePlacement } from "./types.js";
+import type { Cell } from "./types.js";
 import type { Point } from "@gridra-ui/core";
-import { normalizeGridPlacement, normalizeGridPlacementForDrag, normalizeGridSpan, type GridMetrics } from "./geometry.js";
+import { normalizeCell, normalizeCellForDrag, normalizeGridSpan, type GridMetrics } from "./geometry.js";
 
-export interface PlacementInput {
+export interface CellInput {
   metrics: GridMetrics;
   currentPoint: Point;
   origin: Point;
-  startPlacement: NodePlacement;
+  startCell: Cell;
 }
 
-function getCellDelta({ metrics, currentPoint, origin }: PlacementInput) {
+function getCellDelta({ metrics, currentPoint, origin }: CellInput) {
   return {
     x: Math.round((currentPoint.x - origin.x) / metrics.columnStep),
     y: Math.round((currentPoint.y - origin.y) / metrics.rowStep),
   };
 }
 
-export function computeDragPlacement(input: PlacementInput): NodePlacement {
-  const { metrics, startPlacement } = input;
+export function computeDragCell(input: CellInput): Cell {
+  const { metrics, startCell } = input;
   const delta = getCellDelta(input);
   // 移動はspanを維持し、配置の終端がグリッド内に収まるように補正する。
-  return normalizeGridPlacementForDrag({ ...startPlacement,
-    column: startPlacement.column + delta.x, row: startPlacement.row + delta.y,
+  return normalizeCellForDrag({ ...startCell,
+    column: startCell.column + delta.x, row: startCell.row + delta.y,
   }, metrics.columns, metrics.rows);
 }
 
-export function computeResizePlacement(input: PlacementInput): NodePlacement {
-  const { metrics, startPlacement } = input;
+export function computeResizeCell(input: CellInput): Cell {
+  const { metrics, startCell } = input;
   const delta = getCellDelta(input);
   // リサイズは配置の始点を維持し、残りのセル数でspanを制限する。
-  return normalizeGridPlacement({ ...startPlacement,
-    columnSpan: normalizeGridSpan(startPlacement.columnSpan) + delta.x,
-    rowSpan: normalizeGridSpan(startPlacement.rowSpan) + delta.y,
+  return normalizeCell({ ...startCell,
+    columnSpan: normalizeGridSpan(startCell.columnSpan) + delta.x,
+    rowSpan: normalizeGridSpan(startCell.rowSpan) + delta.y,
   }, metrics.columns, metrics.rows);
 }
