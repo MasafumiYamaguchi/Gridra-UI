@@ -1,41 +1,41 @@
 import { clampInt, clampNumber } from "./numeric.js";
 
-export interface GridraMinimapPlacement {
+export interface MinimapPlacement {
   column: number;
   row: number;
   columnSpan?: number;
   rowSpan?: number;
 }
 
-export interface GridraMinimapNode {
+export interface MinimapNode {
   id: string;
-  placement: GridraMinimapPlacement;
+  placement: MinimapPlacement;
 }
 
 // viewportはミニマップ上の表示領域を、グリッド座標系で表す。
-export interface GridraMinimapViewport {
+export interface MinimapViewport {
   x: number;
   y: number;
   width: number;
   height: number;
 }
 
-export interface GridraMinimapOptions {
+export interface MinimapOptions {
   gridColumns?: number;
   gridRows?: number;
-  nodes?: GridraMinimapNode[];
+  nodes?: MinimapNode[];
   selectedIds?: string[];
-  viewport?: GridraMinimapViewport;
+  viewport?: MinimapViewport;
 }
 
 /** 独自SVG等にも使えるよう、ミニマップの座標を0〜100の割合で返す。 */
-export function getGridraMinimap({
+export function getMinimap({
   gridColumns = 12,
   gridRows = 6,
   nodes = [],
   selectedIds = [],
   viewport,
-}: GridraMinimapOptions = {}) {
+}: MinimapOptions = {}) {
   const safeColumns = Number.isFinite(gridColumns)
     ? Math.max(1, Math.floor(gridColumns))
     : 12;
@@ -89,11 +89,11 @@ function toPercent(value: number, total: number): number {
 }
 
 function normalizePlacement(
-  placement: GridraMinimapPlacement,
+  placement: MinimapPlacement,
   maxColumns: number,
   maxRows: number,
 ): Required<
-  Pick<GridraMinimapPlacement, "column" | "row" | "columnSpan" | "rowSpan">
+  Pick<MinimapPlacement, "column" | "row" | "columnSpan" | "rowSpan">
 > {
   // 位置を先に確定し、残りのセル数をスパンの上限として使う。
   const column = clampInt(placement.column, 1, maxColumns);

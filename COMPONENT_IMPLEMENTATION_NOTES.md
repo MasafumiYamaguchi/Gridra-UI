@@ -4,7 +4,7 @@ Detailed implementation notes split out from [COMPONENT_ROADMAP.md](./COMPONENT_
 
 ## Component Notes
 
-### GridraSelectionBox
+### SelectionBox
 
 Current status: implemented.
 
@@ -14,10 +14,10 @@ Implemented:
 - Supports pixel-based `rect` placement.
 - Supports grid-based `placement`.
 - Supports `visible` for display toggling.
-- `GridraCanvasOverlay` renders the rectangle supplied by the hook during pointer drag.
-- `useGridraCanvas` calculates the drag rectangle from pointer start/current positions.
-- `useGridraCanvas` hit tests nodes inside the selection rectangle.
-- `useGridraCanvas` uses controlled `state.selectedIds` and `onStateChange(next, previous)`.
+- `CanvasOverlay` renders the rectangle supplied by the hook during pointer drag.
+- `useCanvas` calculates the drag rectangle from pointer start/current positions.
+- `useCanvas` hit tests nodes inside the selection rectangle.
+- `useCanvas` uses controlled `state.selectedIds` and `onStateChange(next, previous)`.
 - The playground demonstrates range selection by dragging on the canvas background.
 
 Not implemented yet:
@@ -30,7 +30,7 @@ Current data flow:
 
 ```text
 external rect or grid placement, or canvas hook operation state
-  -> GridraSelectionBox
+  -> SelectionBox
   -> visual selection frame
 ```
 
@@ -43,10 +43,10 @@ pointer down
   -> derive selection rect
   -> hit test canvas items
   -> update selected ids
-  -> render GridraSelectionBox
+  -> render SelectionBox
 ```
 
-### GridraDragHandle
+### DragHandle
 
 Current status: implemented.
 
@@ -55,10 +55,10 @@ Implemented:
 - Decorative grip component exported from `@gridra-ui/react`.
 - Supports corner and inline position classes.
 - Forwards span attributes and pointer handlers so consumers can attach drag behavior.
-- `GridraNode` exposes a `dragHandle` slot.
-- `useGridraCanvas` enables moving through `interactions.dragging` and `getDragHandleProps`.
+- `CanvasNode` exposes a `dragHandle` slot.
+- `useCanvas` enables moving through `interactions.dragging` and `getDragHandleProps`.
 - Placement belongs to each node in controlled `state.nodes`.
-- `useGridraCanvas` emits updated nodes through `onStateChange(next, previous)`.
+- `useCanvas` emits updated nodes through `onStateChange(next, previous)`.
 - The playground can toggle node dragging from the toolbar.
 
 Not implemented yet:
@@ -78,7 +78,7 @@ handle pointer down
   -> render moved node
 ```
 
-### GridraResizeHandle
+### ResizeHandle
 
 Current status: implemented.
 
@@ -86,8 +86,8 @@ Implemented:
 
 - Resize handle component exported from `@gridra-ui/react`.
 - Supports right, bottom, bottom-right, and inline position classes.
-- `GridraNode` exposes a `resizeHandle` slot.
-- `useGridraCanvas` enables resizing through `interactions.resizing` and `getResizeHandleProps`.
+- `CanvasNode` exposes a `resizeHandle` slot.
+- `useCanvas` enables resizing through `interactions.resizing` and `getResizeHandleProps`.
 - Resizing updates `columnSpan` and `rowSpan` in each node placement.
 - Resizing emits `onStateChange(next, previous)`.
 - The playground can toggle node resizing from the toolbar.
@@ -111,7 +111,7 @@ resize handle pointer down
   -> render resized node
 ```
 
-### GridraConnectionHandle
+### ConnectionHandle
 
 Current status: implemented.
 
@@ -121,11 +121,11 @@ Implemented:
 - Supports top, right, bottom, left, and inline position classes.
 - Supports input and output handle variants.
 - Supports active visual state.
-- `GridraNode` exposes a `connectionHandles` slot.
+- `CanvasNode` exposes a `connectionHandles` slot.
 - The caller attaches `getConnectionHandleProps` to handles and enables `interactions.connecting`.
 - Connections belong to controlled `state.connections`.
 - Accepted connection changes emit `onStateChange(next, previous)`; previews remain transient.
-- `GridraCanvasOverlay` renders hook-provided connection paths.
+- `CanvasOverlay` renders hook-provided connection paths.
 - `--gridra-connection-line-width` configures connection stroke width.
 - Connection lines can be clicked to highlight them.
 - Range selection can highlight multiple connection lines.
@@ -150,7 +150,7 @@ output handle pointer down
   -> emit next controlled state
 ```
 
-### GridraSnapGuide
+### SnapGuide
 
 Current status: implemented.
 
@@ -161,8 +161,8 @@ Implemented:
 - Supports pixel-based `position`, `start`, and `end` placement for absolute overlays.
 - Supports grid-based `placement` for guide rendering inside grid containers.
 - Supports `active` and `visible` for display toggling.
-- `GridraCanvasOverlay` renders hook-provided drag guides.
-- `GridraCanvasOverlay` renders hook-provided resize guides.
+- `CanvasOverlay` renders hook-provided drag guides.
+- `CanvasOverlay` renders hook-provided resize guides.
 
 Not implemented yet:
 
@@ -174,11 +174,11 @@ Current data flow:
 ```text
 snap candidate from interaction logic
   -> orientation plus pixel position or grid placement
-  -> GridraSnapGuide
+  -> SnapGuide
   -> visual alignment line
 ```
 
-### GridraInspectorPanel
+### InspectorPanel
 
 Current status: implemented.
 
@@ -202,14 +202,14 @@ Current data flow:
 ```text
 canvas selection change
   -> parent resolves selected node
-  -> GridraInspectorPanel receives selectedNode
+  -> InspectorPanel receives selectedNode
   -> user edits fields
   -> onChange emits patch
   -> parent normalizes and updates node label/placement state
   -> caller re-renders updated node
 ```
 
-### GridraPropertiesPanel
+### PropertiesPanel
 
 Current status: implemented.
 
@@ -219,7 +219,7 @@ Implemented:
 - Schema-driven rendering by node type with field kinds: `text`, `number`, `select`, and `toggle`.
 - Emits partial updates through `onChange` so parent state owns normalization and persistence.
 - Shows a built-in empty state when selection, schema, or value is missing.
-- Playground side panel integrates `GridraPropertiesPanel` below `GridraInspectorPanel`.
+- Playground side panel integrates `PropertiesPanel` below `InspectorPanel`.
 - Playground keeps per-node property state and switches field sets by selected node type.
 - Canvas node labels reflect key property values so edits are visible in the main surface.
 
@@ -234,14 +234,14 @@ Current data flow:
 ```text
 canvas selection change
   -> parent resolves selected node id and type
-  -> GridraPropertiesPanel receives selectedNodeId, selectedNodeType, schema, and value
+  -> PropertiesPanel receives selectedNodeId, selectedNodeType, schema, and value
   -> user edits a property field
   -> onChange emits partial property patch
   -> parent merges patch into nodePropertiesById[selectedNodeId]
   -> caller re-renders node with updated visible property detail
 ```
 
-### GridraSplitPane
+### SplitPane
 
 Current status: implemented.
 
@@ -276,7 +276,7 @@ pointer drag or keyboard input on separator
   -> pane layout reflows
 ```
 
-### GridraSidebar
+### Sidebar
 
 Current status: implemented.
 
@@ -299,11 +299,11 @@ Not implemented yet:
 
 Decision note:
 
-- Do not add `GridraDrawer` as a near-term component just because `GridraSidebar` exists.
-- `GridraSidebar` remains the app-shell layout primitive: persistent side regions, layout reflow, optional resize.
-- A future `GridraDrawer` should only be added when there is a concrete temporary overlay or mobile use case.
-- If added, `GridraDrawer` should follow `GridraDialog` overlay responsibilities: portal, backdrop, Escape dismissal, focus trap, and focus restore.
-- Drawer resizing should stay out of scope; persistent/resizable side panels remain `GridraSidebar` responsibility.
+- Do not add `Drawer` as a near-term component just because `Sidebar` exists.
+- `Sidebar` remains the app-shell layout primitive: persistent side regions, layout reflow, optional resize.
+- A future `Drawer` should only be added when there is a concrete temporary overlay or mobile use case.
+- If added, `Drawer` should follow `Dialog` overlay responsibilities: portal, backdrop, Escape dismissal, focus trap, and focus restore.
+- Drawer resizing should stay out of scope; persistent/resizable side panels remain `Sidebar` responsibility.
 
 Current data flow:
 
@@ -316,7 +316,7 @@ open/defaultOpen and width props
   -> shell layout reflows
 ```
 
-### GridraTooltip
+### Tooltip
 
 Current status: implemented.
 
@@ -348,7 +348,7 @@ anchor hover/focus
    -> render tooltip with fixed coordinates
 ```
 
-### GridraPopover
+### Popover
 
 Current status: implemented.
 
@@ -386,7 +386,7 @@ trigger click
   -> close
 ```
 
-### GridraDialog
+### Dialog
 
 Current status: implemented.
 
@@ -425,7 +425,7 @@ trigger click / open prop
    -> focus restored to trigger
 ```
 
-### GridraDropdownMenu
+### DropdownMenu
 
 Current status: implemented.
 
@@ -438,7 +438,7 @@ Implemented:
 - Trigger receives `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls`.
 - Menu root uses `role="menu"`; items use `role="menuitem"`; separators use `role="separator"`.
 - Supports controlled/uncontrolled open state (`open` / `defaultOpen` / `onOpenChange`).
-- Fixed positioning engine shared with `GridraPopover` with viewport collision flip.
+- Fixed positioning engine shared with `Popover` with viewport collision flip.
 - Full keyboard navigation: `ArrowDown`/`ArrowUp` cycle enabled items, `Home`/`End` jump to first/last, `Enter`/`Space` activate, `Escape` closes, `Tab` closes.
 - Trigger keyboard: `ArrowDown`/`Enter`/`Space` open menu, `ArrowUp` opens and focuses last item.
 - Disabled items are rendered, skipped by keyboard, and never invoke `onAction`.
@@ -465,7 +465,7 @@ trigger click / ArrowDown
   -> close (or stay open if closeOnAction=false)
 ```
 
-### GridraContextMenu
+### ContextMenu
 
 Current status: implemented.
 
@@ -473,12 +473,12 @@ Implemented:
 
 - Right-click / keyboard context menu component exported from `@gridra-ui/react`.
 - Wraps a target element and composes with existing `onContextMenu`, `onKeyDown`, and `ref`.
-- Reuses `GridraDropdownMenuItem` type — same command/separator item model.
+- Reuses `MenuItem` type — same command/separator item model.
 - Opens on native `contextmenu` event with `preventDefault()` to suppress browser menu.
 - Opens on `ContextMenu` key or `Shift+F10` keyboard triggers.
 - Fixed positioning at pointer coordinates for mouse, near target bottom-left for keyboard.
 - Viewport clamping keeps the menu fully inside the screen.
-- Reuses `GridraDropdownMenu` CSS classes for visual consistency.
+- Reuses `DropdownMenu` CSS classes for visual consistency.
 - Full keyboard navigation: `ArrowDown`/`ArrowUp`, `Home`/`End`, `Enter`/`Space`, `Escape`, `Tab`.
 - WAI-ARIA: `role="menu"`, `role="menuitem"`, `role="separator"`, `aria-haspopup="menu"`, `aria-expanded`.
 - Supports controlled/uncontrolled open state, `disabled`, `closeOnAction`, `closeOnEscape`, `closeOnOutsidePointerDown`.
@@ -503,14 +503,14 @@ pointer contextmenu / ContextMenu key / Shift+F10
   -> close (or stay open if closeOnAction=false)
 ```
 
-### GridraCommandPalette
+### CommandPalette
 
 Current status: implemented.
 
 Implemented:
 
 - Modal command palette component exported from `@gridra-ui/react`.
-- Portal-based rendering with backdrop — same overlay strategy as `GridraDialog`.
+- Portal-based rendering with backdrop — same overlay strategy as `Dialog`.
 - Search input focused on open; filters commands by case-insensitive substring across plain string/number `label` and `description` values, plus `group` and `keywords`.
 - Group rendering: items with `group` are shown under compact group labels (no caller pre-sort required).
 - Item type extends DropdownMenu's command model with `description?`, `group?`, and `keywords?`.
@@ -544,7 +544,7 @@ open
    -> close by default
 ```
 
-### GridraHoverCard
+### HoverCard
 
 Current status: implemented.
 
@@ -557,7 +557,7 @@ Implemented:
 - Closes after `hideDelay` on `mouseleave` / `blur` from both trigger and card.
 - Interactive: pointer move from trigger to card cancels the hide timer.
 - Escape key closes immediately.
-- Fixed positioning with viewport collision flip — same engine as `GridraTooltip` and `GridraPopover`.
+- Fixed positioning with viewport collision flip — same engine as `Tooltip` and `Popover`.
 - Supports controlled/uncontrolled open state, `disabled`, `placement`, and `size` tokens (`sm`/`md`/`lg`).
 - Supports string-only CSS length sizing: `width`, `minWidth`, `maxWidth`, `height`, `minHeight`, and `maxHeight`.
 - Sizing values are passed as CSS strings such as `"320px"`, `"32vw"`, `"50%"`, `"40vh"`, or `"calc(100vh - 48px)"`; numeric px shorthand is intentionally not supported.
@@ -583,7 +583,7 @@ trigger mouseenter/focus
    -> close
 ```
 
-### GridraTabs
+### Tabs
 
 Current status: implemented.
 
@@ -619,7 +619,7 @@ click / keyboard arrow / Home / End
   -> panel content swaps to selected tab
 ```
 
-### GridraPagination
+### Pagination
 
 Current status: implemented.
 
@@ -664,7 +664,7 @@ user change pageSize select
   -> setPage(1) (page resets to first)
 ```
 
-### GridraStepper
+### Stepper
 
 Current status: implemented.
 
@@ -686,7 +686,7 @@ Implemented:
 - Vertical ruler endpoints and major ticks align with step centers; minor ticks subdivide each interval.
 - Global disabled styling uses direct button opacity (completed/current 0.6, pending 0.5, locked 0.4) without a dimmed ancestor.
 - Traversed item classes color line intervals across locked steps without marking those items completed.
-- All generated labels and ruler formatters are customizable through Partial<GridraStepperLabels>.
+- All generated labels and ruler formatters are customizable through Partial<StepperLabels>.
 - Cards and line preserve minimum horizontal column widths in a local scroll area.
 - Docs renders StepperExample directly, switches checkout panels via currentId, and generates code examples from that same source module.
 - Horizontal and vertical orientations, three sizes (sm/md/lg).
@@ -720,7 +720,7 @@ user click completed step
   -> if uncontrolled: setInternalCurrentId(id) + onStepChange(id, currentId)
 ```
 
-### GridraMinimap
+### Minimap
 
 Current status: implemented.
 
@@ -750,34 +750,34 @@ nodes + grid dimensions + selection ids
 
 ### GridraContainer
 
-Current status: integrated into `GridraBox` (API removed).
+Current status: integrated into `Box` (API removed).
 
 Integrated rationale:
 
-- Responsibility overlapped with `GridraBox` + standard style props.
+- Responsibility overlapped with `Box` + standard style props.
 - Reduced cognitive load by avoiding near-duplicate layout primitives.
-- Width-constrained patterns now documented as `GridraBox` recipes (`maxWidth` + `marginInline`).
+- Width-constrained patterns now documented as `Box` recipes (`maxWidth` + `marginInline`).
 
 Current data flow:
 
 ```text
-GridraBox props + style (maxWidth/marginInline)
+Box props + style (maxWidth/marginInline)
   -> standard box rendering
   -> constrained-width wrapper behavior when needed
 ```
 
-### GridraStack
+### Stack
 
 Current status: the single flex layout primitive.
 
 - Owns vertical/horizontal direction, inline display, wrapping, and rowGap.
 - Renders separators between non-empty direct children; fragments are not expanded.
-- Exports GridraStackItem with grow. Growing/distribution needs available width.
+- Exports StackItem with grow. Growing/distribution needs available width.
 - GridraInline, GridraInlineItem, and GridraCluster and their associated types
   have been removed before 1.0. See the Stack examples for migration recipes.
 - Legacy inline/cluster CSS selectors have been removed; use stack selectors.
 
-### GridraTimeline
+### Timeline
 
 Current status: implemented.
 
@@ -806,7 +806,7 @@ Goal:
 
 Candidate integration surfaces:
 
-- Overlay enter/exit transitions for `GridraPopover`, `GridraHoverCard`, `GridraTooltip`, `GridraDialog`, and menu surfaces.
+- Overlay enter/exit transitions for `Popover`, `HoverCard`, `Tooltip`, `Dialog`, and menu surfaces.
 - Canvas editing feedback such as node move/resize emphasis, connection line draw-in, and snap guide pulse.
 - Playground demos that show `gsap.context()` cleanup with component refs.
 
@@ -841,7 +841,7 @@ Candidate integration surfaces:
 Not implemented yet:
 
 - A dedicated `@gridra-ui/framer-motion` package.
-- Motion component exports such as `MotionGridraBox`.
+- Motion component exports such as `MotionBox`.
 - Built-in `initial` / `animate` / `exit` props on Gridra components.
 
 Design constraints:

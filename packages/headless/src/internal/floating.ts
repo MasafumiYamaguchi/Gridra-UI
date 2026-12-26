@@ -1,5 +1,5 @@
 /* アンカーに隣接するポップアップの座標と配置方向を計算するヘルパー。 */
-import { clampNumber } from "@gridra-ui/core";
+import { clampNumber } from "@gridra-ui/core/internal";
 
 export type Placement = "top" | "right" | "bottom" | "left";
 

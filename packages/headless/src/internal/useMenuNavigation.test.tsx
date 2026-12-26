@@ -1,13 +1,13 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { GridraDropdownMenuItem } from "../menu/menuItems";
+import type { MenuItem } from "../menu/menuItems";
 import { isCommand } from "../menu/menuItems";
 import { useMenuNavigation } from "./useMenuNavigation";
 
 afterEach(cleanup);
 
-const defaultItems: GridraDropdownMenuItem[] = [
+const defaultItems: MenuItem[] = [
   { id: "a", label: "A" },
   { type: "separator" },
   { id: "off", label: "Off", disabled: true },
@@ -23,7 +23,7 @@ function Menu({
   onAction,
   close = () => {},
 }: {
-  items?: GridraDropdownMenuItem[];
+  items?: MenuItem[];
   open?: boolean;
   disabled?: boolean;
   closeOnAction?: boolean;

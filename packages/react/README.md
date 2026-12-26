@@ -17,16 +17,16 @@ Import the theme CSS once, then use components without a provider or root wrappe
 CSS imports require a bundler such as Vite.
 
 ```tsx
-import { GridraButton, GridraDialog } from "@gridra-ui/react";
+import { Button, Dialog } from "@gridra-ui/react";
 import "@gridra-ui/theme/base.css";
 import "@gridra-ui/theme/themes.css";
 
 export default function App() {
   return (
     <div className="gridra-theme-midnight">
-      <GridraDialog title="Settings" content="Dialog content">
-        <GridraButton>Open settings</GridraButton>
-      </GridraDialog>
+      <Dialog title="Settings" content="Dialog content">
+        <Button>Open settings</Button>
+      </Dialog>
     </div>
   );
 }

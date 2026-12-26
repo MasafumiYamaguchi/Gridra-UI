@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
-import { getGridraMinimap } from "./minimap";
+import { getMinimap } from "./minimap";
 
 it("normalizes grid and placements without mutation", () => {
   const nodes = [
     { id: "one", placement: { column: 3, row: 2, columnSpan: 20 } },
   ];
-  const map = getGridraMinimap({
+  const map = getMinimap({
     gridColumns: 4,
     gridRows: 4,
     nodes,
@@ -20,7 +20,7 @@ it("normalizes grid and placements without mutation", () => {
 });
 
 it("handles invalid dimensions and clips viewport values", () => {
-  const map = getGridraMinimap({
+  const map = getMinimap({
     gridColumns: NaN,
     gridRows: 0,
     viewport: { x: -1, y: 2, width: 100, height: 0 },

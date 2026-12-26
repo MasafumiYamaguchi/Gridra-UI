@@ -1,4 +1,4 @@
-import { clampNumber } from "@gridra-ui/core";
+import { clampNumber } from "@gridra-ui/core/internal";
 
 export function clampSize(
   value: number,

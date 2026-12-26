@@ -50,9 +50,9 @@ describe.each(componentDocs)("$name live examples", (doc) => {
 });
 
 describe("interactive example scenes", () => {
-  it("runs headless GridraToolbar through caller-owned DOM", () => {
+  it("runs headless Toolbar through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraToolbar",
+      "Toolbar",
       "Custom markup with headless hook",
     );
 
@@ -60,9 +60,9 @@ describe("interactive example scenes", () => {
 
     expect(preview.getByRole("status").textContent).toBe("save");
   });
-  it("runs headless GridraInput through caller-owned DOM", () => {
+  it("runs headless Input through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraInput",
+      "Input",
       "Custom markup with headless hook",
     );
     const input = preview.getByRole("textbox", { name: "Custom input" });
@@ -71,9 +71,9 @@ describe("interactive example scenes", () => {
 
     expect((input as HTMLInputElement).value).toBe("Edited");
   });
-  it("runs headless GridraMinimap through caller-owned DOM", () => {
+  it("runs headless Minimap through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraMinimap",
+      "Minimap",
       "Custom markup with headless hook",
     );
 
@@ -84,9 +84,9 @@ describe("interactive example scenes", () => {
         ?.getAttribute("width"),
     ).toBe("50");
   });
-  it("runs headless GridraAvatar through caller-owned DOM", () => {
+  it("runs headless Avatar through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraAvatar",
+      "Avatar",
       "Custom markup with headless hook",
     );
 
@@ -94,9 +94,9 @@ describe("interactive example scenes", () => {
       "AL",
     );
   });
-  it("runs headless GridraProgress through caller-owned DOM", () => {
+  it("runs headless Progress through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraProgress",
+      "Progress",
       "Custom markup with headless hook",
     );
 
@@ -105,9 +105,9 @@ describe("interactive example scenes", () => {
     );
     expect(preview.getByText("50% complete")).toBeTruthy();
   });
-  it("runs headless GridraPropertiesPanel through caller-owned DOM", () => {
+  it("runs headless PropertiesPanel through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraPropertiesPanel",
+      "PropertiesPanel",
       "Custom markup with headless hook",
     );
     const input = preview.getByRole("spinbutton", { name: "Custom count" });
@@ -116,9 +116,9 @@ describe("interactive example scenes", () => {
 
     expect((input as HTMLInputElement).value).toBe("4");
   });
-  it("runs headless GridraInspectorPanel through caller-owned DOM", () => {
+  it("runs headless InspectorPanel through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraInspectorPanel",
+      "InspectorPanel",
       "Custom markup with headless hook",
     );
     const input = preview.getByRole("textbox", { name: "Custom node label" });
@@ -127,9 +127,9 @@ describe("interactive example scenes", () => {
 
     expect((input as HTMLInputElement).value).toBe("Renamed");
   });
-  it("runs headless GridraBreadcrumb through caller-owned DOM", () => {
+  it("runs headless Breadcrumb through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraBreadcrumb",
+      "Breadcrumb",
       "Custom markup with headless hook",
     );
 
@@ -140,9 +140,9 @@ describe("interactive example scenes", () => {
       "page",
     );
   });
-  it("runs headless GridraIconButton through caller-owned DOM", () => {
+  it("runs headless IconButton through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraIconButton",
+      "IconButton",
       "Custom markup with headless hook",
     );
 
@@ -152,9 +152,9 @@ describe("interactive example scenes", () => {
         .getAttribute("title"),
     ).toBe("Custom save");
   });
-  it("runs headless GridraButton through caller-owned DOM", () => {
+  it("runs headless Button through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraButton",
+      "Button",
       "Custom markup with headless hook",
     );
     const button = preview.getByRole("button", { name: "Custom busy button" });
@@ -162,9 +162,9 @@ describe("interactive example scenes", () => {
     expect(button.hasAttribute("disabled")).toBe(true);
     expect(button.getAttribute("aria-busy")).toBe("true");
   });
-  it("runs headless GridraSlider through caller-owned DOM", () => {
+  it("runs headless Slider through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraSlider",
+      "Slider",
       "Custom markup with headless hook",
     );
 
@@ -172,9 +172,9 @@ describe("interactive example scenes", () => {
 
     expect(preview.getByText("60")).toBeTruthy();
   });
-  it("runs headless GridraSwitch through caller-owned DOM", () => {
+  it("runs headless Switch through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraSwitch",
+      "Switch",
       "Custom markup with headless hook",
     );
     const button = preview.getByRole("switch", { name: "Custom switch" });
@@ -183,9 +183,9 @@ describe("interactive example scenes", () => {
 
     expect(button.getAttribute("aria-checked")).toBe("true");
   });
-  it("runs headless GridraRadio through caller-owned DOM", () => {
+  it("runs headless Radio through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraRadio",
+      "Radio",
       "Custom markup with headless hook",
     );
     const input = preview.getByRole("radio", { name: "Custom radio" });
@@ -198,9 +198,9 @@ describe("interactive example scenes", () => {
 
     expect((input as HTMLInputElement).checked).toBe(true);
   });
-  it("runs headless GridraCheckbox through caller-owned DOM", () => {
+  it("runs headless Checkbox through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraCheckbox",
+      "Checkbox",
       "Custom markup with headless hook",
     );
     const input = preview.getByRole("checkbox", { name: "Custom checkbox" });
@@ -213,9 +213,9 @@ describe("interactive example scenes", () => {
 
     expect((input as HTMLInputElement).checked).toBe(true);
   });
-  it("runs headless GridraField through caller-owned DOM", () => {
+  it("runs headless Field through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraField",
+      "Field",
       "Custom markup with headless hook",
     );
     const input = preview.getByRole("textbox", { name: "Custom field" });
@@ -225,9 +225,9 @@ describe("interactive example scenes", () => {
     );
     expect(input.hasAttribute("required")).toBe(true);
   });
-  it("runs headless GridraToast through caller-owned DOM", () => {
+  it("runs headless Toast through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraToast",
+      "Toast",
       "Custom markup with headless hook",
     );
 
@@ -237,9 +237,9 @@ describe("interactive example scenes", () => {
       "Custom notification",
     );
   });
-  it("runs headless GridraCommandPalette through caller-owned DOM", () => {
+  it("runs headless CommandPalette through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraCommandPalette",
+      "CommandPalette",
       "Custom markup with headless hook",
     );
 
@@ -256,9 +256,9 @@ describe("interactive example scenes", () => {
 
     expect(preview.queryByRole("dialog")).toBeNull();
   });
-  it("runs headless GridraContextMenu through caller-owned DOM", () => {
+  it("runs headless ContextMenu through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraContextMenu",
+      "ContextMenu",
       "Custom markup with headless hook",
     );
 
@@ -273,9 +273,9 @@ describe("interactive example scenes", () => {
 
     expect(preview.queryByRole("menu")).toBeNull();
   });
-  it("runs headless GridraDropdownMenu through caller-owned DOM", () => {
+  it("runs headless DropdownMenu through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraDropdownMenu",
+      "DropdownMenu",
       "Custom markup with headless hook",
     );
 
@@ -287,9 +287,9 @@ describe("interactive example scenes", () => {
 
     expect(preview.queryByRole("menu")).toBeNull();
   });
-  it("runs headless GridraDialog through caller-owned DOM", () => {
+  it("runs headless Dialog through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraDialog",
+      "Dialog",
       "Custom markup with headless hook",
     );
 
@@ -305,9 +305,9 @@ describe("interactive example scenes", () => {
 
     expect(preview.queryByRole("dialog")).toBeNull();
   });
-  it("runs headless GridraHoverCard through caller-owned DOM", () => {
+  it("runs headless HoverCard through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraHoverCard",
+      "HoverCard",
       "Custom markup with headless hook",
     );
     vi.useFakeTimers();
@@ -321,9 +321,9 @@ describe("interactive example scenes", () => {
 
     vi.useRealTimers();
   });
-  it("runs headless GridraTooltip through caller-owned DOM", () => {
+  it("runs headless Tooltip through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraTooltip",
+      "Tooltip",
       "Custom markup with headless hook",
     );
     vi.useFakeTimers();
@@ -337,9 +337,9 @@ describe("interactive example scenes", () => {
 
     vi.useRealTimers();
   });
-  it("runs headless GridraPopover through caller-owned DOM", () => {
+  it("runs headless Popover through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraPopover",
+      "Popover",
       "Custom markup with headless hook",
     );
 
@@ -353,9 +353,9 @@ describe("interactive example scenes", () => {
 
     expect(preview.queryByText("Custom popover content")).toBeNull();
   });
-  it("runs headless GridraSplitPane through caller-owned DOM", () => {
+  it("runs headless SplitPane through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraSplitPane",
+      "SplitPane",
       "Custom markup with headless hook",
     );
 
@@ -363,9 +363,9 @@ describe("interactive example scenes", () => {
 
     expect(preview.getByRole("status").textContent).toBe("First pane 52%");
   });
-  it("runs headless GridraSidebar through caller-owned DOM", () => {
+  it("runs headless Sidebar through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraSidebar",
+      "Sidebar",
       "Custom markup with headless hook",
     );
     const toggle = preview.getByRole("button", { name: "Toggle" });
@@ -374,9 +374,9 @@ describe("interactive example scenes", () => {
 
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
   });
-  it("runs headless GridraTreeView through caller-owned DOM", () => {
+  it("runs headless TreeView through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraTreeView",
+      "TreeView",
       "Custom markup with headless hook",
     );
 
@@ -384,9 +384,9 @@ describe("interactive example scenes", () => {
 
     expect(preview.getByText("Child")).toBeTruthy();
   });
-  it("runs headless GridraMenu through caller-owned DOM", () => {
+  it("runs headless NavMenu through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraMenu",
+      "NavMenu",
       "Custom markup with headless hook",
     );
     const button = preview.getByRole("button", { name: "B" });
@@ -395,9 +395,9 @@ describe("interactive example scenes", () => {
 
     expect(button.getAttribute("aria-current")).toBe("page");
   });
-  it("runs headless GridraStepper through caller-owned DOM", () => {
+  it("runs headless Stepper through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraStepper",
+      "Stepper",
       "Custom markup with headless hook",
     );
     const first = preview.getByRole("button", { name: "First" });
@@ -406,9 +406,9 @@ describe("interactive example scenes", () => {
 
     expect(first.getAttribute("aria-current")).toBe("step");
   });
-  it("runs headless GridraPagination through caller-owned DOM", () => {
+  it("runs headless Pagination through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraPagination",
+      "Pagination",
       "Custom markup with headless hook",
     );
 
@@ -416,9 +416,9 @@ describe("interactive example scenes", () => {
 
     expect(preview.getByRole("status").textContent).toBe("Page 2");
   });
-  it("runs headless GridraSelectableGrid through caller-owned DOM", () => {
+  it("runs headless SelectableGrid through caller-owned DOM", () => {
     const preview = renderExample(
-      "GridraSelectableGrid",
+      "SelectableGrid",
       "Custom markup with headless hook",
     );
     const button = preview.getByRole("button", { name: "B" });
@@ -429,7 +429,7 @@ describe("interactive example scenes", () => {
   });
   it("runs custom Accordion headings and panels with headless open state", () => {
     const preview = renderExample(
-      "GridraAccordion",
+      "Accordion",
       "Custom markup with headless hook",
     );
 
@@ -460,7 +460,7 @@ describe("interactive example scenes", () => {
   });
   it("runs the custom Tabs markup with headless selection and keyboard focus", () => {
     const preview = renderExample(
-      "GridraTabs",
+      "Tabs",
       "Custom markup with headless hook",
     );
 
@@ -483,7 +483,7 @@ describe("interactive example scenes", () => {
   it.each(["Portfolio history", "Horizontal milestones"])(
     "renders %s as a readable history with usable project links",
     (title) => {
-      const preview = renderExample("GridraTimeline", title);
+      const preview = renderExample("Timeline", title);
       const history = within(
         preview.getByRole("list", { name: "ポートフォリオの活動履歴" }),
       );
@@ -506,7 +506,7 @@ describe("interactive example scenes", () => {
   it.each(["Cards", "Ruler", "Line", "Boxes"])(
     "lets both %s stepper examples navigate by click, advance and reset independently",
     (title) => {
-      const preview = renderExample("GridraStepper", title);
+      const preview = renderExample("Stepper", title);
       const variant = title.toLowerCase();
       const checkout = within(
         preview.getByRole("navigation", { name: `${variant} checkout steps` }),
@@ -621,7 +621,7 @@ describe("interactive example scenes", () => {
   );
 
   it("keeps each Button example separate from the other variants", () => {
-    const preview = renderExample("GridraButton", "Sizes");
+    const preview = renderExample("Button", "Sizes");
 
     expect(
       preview
@@ -637,7 +637,7 @@ describe("interactive example scenes", () => {
   });
 
   it("toggles the Switch example", () => {
-    const preview = renderExample("GridraSwitch", "Switch with label");
+    const preview = renderExample("Switch", "Switch with label");
     const toggle = preview.getByRole("switch", { name: /Preview/ });
 
     expect(toggle.getAttribute("aria-checked")).toBe("true");
@@ -648,7 +648,7 @@ describe("interactive example scenes", () => {
   });
 
   it("opens the actual Dialog from its example trigger", () => {
-    const preview = renderExample("GridraDialog", "Basic trigger dialog");
+    const preview = renderExample("Dialog", "Basic trigger dialog");
 
     expect(screen.queryByRole("dialog")).toBeNull();
 
@@ -667,7 +667,7 @@ describe("interactive example scenes", () => {
 
   it("edits Inspector placement without dropping other coordinates", () => {
     const preview = renderExample(
-      "GridraInspectorPanel",
+      "InspectorPanel",
       "Editing a selected node",
     );
     const x = preview.getByTestId("inspector-x");
@@ -685,7 +685,7 @@ describe("interactive example scenes", () => {
 
   it("edits Properties values", () => {
     const preview = renderExample(
-      "GridraPropertiesPanel",
+      "PropertiesPanel",
       "Editing properties for a transform node",
     );
     const mode = preview.getByRole("combobox", { name: "Mode" });
@@ -702,7 +702,7 @@ describe("interactive example scenes", () => {
   });
 
   it("switches a controlled Tab example", () => {
-    const preview = renderExample("GridraTabs", "Controlled tabs");
+    const preview = renderExample("Tabs", "Controlled tabs");
 
     fireEvent.click(preview.getByRole("tab", { name: "Account" }));
 
@@ -710,7 +710,7 @@ describe("interactive example scenes", () => {
   });
 
   it("shows the actual Toast only after activation", () => {
-    const preview = renderExample("GridraToast", "Basic toast");
+    const preview = renderExample("Toast", "Basic toast");
 
     expect(screen.queryByRole("status")).toBeNull();
 
@@ -725,7 +725,7 @@ describe("interactive example scenes", () => {
 describe("SplitPane documentation examples", () => {
   it("feeds updated three-pane sizes back into the controlled preview", () => {
     const preview = renderExample(
-      "GridraSplitPane",
+      "SplitPane",
       "Three-pane controlled split",
     );
     const [first, second] = preview.getAllByRole("separator");
@@ -743,7 +743,7 @@ describe("SplitPane documentation examples", () => {
 
 it("demonstrates the reusable sidebar toggle without changing disabled state", () => {
   const preview = renderExample(
-    "GridraSidebar",
+    "Sidebar",
     "Standalone navigation toggle",
   );
   const toggle = preview.getByRole("button", { name: "Open sidebar" });

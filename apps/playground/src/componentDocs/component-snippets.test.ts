@@ -1,9 +1,9 @@
 import { componentDocs } from "./data";
 import * as ts from "typescript";
 import { expect, it } from "vitest";
-import { stepperDoc } from "./data/components/gridra-stepper";
-import { timelineDoc } from "./data/components/gridra-timeline";
-import { canvasHookDoc } from "./data/components/use-gridra-canvas";
+import { stepperDoc } from "./data/components/stepper";
+import { timelineDoc } from "./data/components/timeline";
+import { canvasHookDoc } from "./data/components/use-canvas";
 
 // 各コンポーネントのdocは、headless hookを使う例をこのタイトルで載せている。
 const HEADLESS_EXAMPLE_TITLE = "Custom markup with headless hook";

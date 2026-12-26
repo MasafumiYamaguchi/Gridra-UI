@@ -1,13 +1,12 @@
-import type { GridraConnectionHandleKind } from "./types.js";
-import type { GridraId } from "@gridra-ui/core";
-import type { GridraNodeConnection } from "./types.js";
+import type { ConnectionHandleKind } from "./types.js";
+import type { CanvasConnection } from "./types.js";
 
 export function createNodeConnection(
-  originId: GridraId,
-  originKind: GridraConnectionHandleKind,
-  targetId: GridraId,
-  targetKind: GridraConnectionHandleKind,
-): GridraNodeConnection | null {
+  originId: string,
+  originKind: ConnectionHandleKind,
+  targetId: string,
+  targetKind: ConnectionHandleKind,
+): CanvasConnection | null {
   if (originId === targetId || originKind === targetKind) {
     return null;
   }
@@ -19,14 +18,14 @@ export function createNodeConnection(
   return { sourceId: targetId, targetId: originId };
 }
 
-export function connectionsEqual(first: GridraNodeConnection, second: GridraNodeConnection): boolean {
+export function connectionsEqual(first: CanvasConnection, second: CanvasConnection): boolean {
   return first.sourceId === second.sourceId && first.targetId === second.targetId;
 }
 
-export function hasConnection(connections: GridraNodeConnection[], next: GridraNodeConnection): boolean {
+export function hasConnection(connections: CanvasConnection[], next: CanvasConnection): boolean {
   return connections.some((connection) => connectionsEqual(connection, next));
 }
 
-export function getConnectionKey(connection: GridraNodeConnection): string {
+export function getConnectionKey(connection: CanvasConnection): string {
   return JSON.stringify([connection.sourceId, connection.targetId]);
 }

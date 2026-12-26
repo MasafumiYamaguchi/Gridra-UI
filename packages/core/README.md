@@ -1,6 +1,6 @@
 # @gridra-ui/core
 
-Framework-independent IDs, geometry types and state helpers for
+Framework-independent geometry types and minimap calculations for
 [GRIDRA UI](https://github.com/MasafumiYamaguchi/Gridra-UI#readme).
 
 `@gridra-ui/react` and `@gridra-ui/headless` install this package for you. Install it

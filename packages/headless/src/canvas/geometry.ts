@@ -1,11 +1,11 @@
 import type { PointerEvent } from "react";
-import type { GridraPoint, GridraRect } from "@gridra-ui/core";
+import type { Point, Rect } from "@gridra-ui/core";
 import {
   normalizeGridLine,
   normalizeGridSpan,
   parseCssPx,
-} from "@gridra-ui/core";
-import type { GridraNodePlacement } from "./types.js";
+} from "@gridra-ui/core/internal";
+import type { NodePlacement } from "./types.js";
 
 export { normalizeGridLine, normalizeGridSpan };
 
@@ -18,10 +18,10 @@ export function normalizeGridCount(value: number): number {
 }
 
 export function normalizeGridPlacement(
-  placement: GridraNodePlacement,
+  placement: NodePlacement,
   maxColumns?: number,
   maxRows?: number,
-): GridraNodePlacement {
+): NodePlacement {
   const column = normalizeGridLine(placement.column, maxColumns);
   const row = normalizeGridLine(placement.row, maxRows);
 
@@ -34,10 +34,10 @@ export function normalizeGridPlacement(
 }
 
 export function normalizeGridPlacementForDrag(
-  placement: GridraNodePlacement,
+  placement: NodePlacement,
   maxColumns?: number,
   maxRows?: number,
-): GridraNodePlacement {
+): NodePlacement {
   const columnSpan = normalizeGridSpan(placement.columnSpan, maxColumns);
   const rowSpan = normalizeGridSpan(placement.rowSpan, maxRows);
 
@@ -55,7 +55,7 @@ export function normalizeGridPlacementForDrag(
 export function getCanvasPoint(
   event: PointerEvent<Element>,
   canvas: HTMLElement,
-): GridraPoint {
+): Point {
   const bounds = canvas.getBoundingClientRect();
 
   return {
@@ -64,7 +64,7 @@ export function getCanvasPoint(
   };
 }
 
-export function createRect(origin: GridraPoint, current: GridraPoint): GridraRect {
+export function createRect(origin: Point, current: Point): Rect {
   const x = Math.min(origin.x, current.x);
   const y = Math.min(origin.y, current.y);
 
@@ -77,16 +77,16 @@ export function createRect(origin: GridraPoint, current: GridraPoint): GridraRec
 }
 
 /** 接続点と曲線は、描画とヒットテストで同じピクセル座標を使う。 */
-export function getConnectionPoint(rect: GridraRect, side: "input" | "output"): GridraPoint {
+export function getConnectionPoint(rect: Rect, side: "input" | "output"): Point {
   return { x: side === "output" ? rect.x + rect.width : rect.x, y: rect.y + rect.height / 2 };
 }
 
-export function getConnectionPath(source: GridraPoint, target: GridraPoint): string {
+export function getConnectionPath(source: Point, target: Point): string {
   const bend = Math.max(16, Math.abs(target.x - source.x) / 2);
   return `M ${source.x} ${source.y} C ${source.x + bend} ${source.y} ${target.x - bend} ${target.y} ${target.x} ${target.y}`;
 }
 
-export function getConnectionRect(sourceRect: GridraRect, targetRect: GridraRect): GridraRect {
+export function getConnectionRect(sourceRect: Rect, targetRect: Rect): Rect {
   const source = getConnectionPoint(sourceRect, "output");
   const target = getConnectionPoint(targetRect, "input");
   return createRect(source, target);
@@ -108,9 +108,9 @@ export interface GridMetrics {
 }
 
 export function getNodeRect(
-  placement: GridraNodePlacement,
+  placement: NodePlacement,
   metrics: GridMetrics,
-): GridraRect {
+): Rect {
   const { columns: gridColumns, rows: gridRows } = metrics;
   const column = normalizeGridLine(placement.column, gridColumns);
   const row = normalizeGridLine(placement.row, gridRows);
@@ -160,7 +160,7 @@ export function getGridMetrics(
   };
 }
 
-export function rectsIntersect(first: GridraRect, second: GridraRect): boolean {
+export function rectsIntersect(first: Rect, second: Rect): boolean {
   return (
     first.x <= second.x + second.width &&
     first.x + first.width >= second.x &&
@@ -170,8 +170,8 @@ export function rectsIntersect(first: GridraRect, second: GridraRect): boolean {
 }
 
 export function placementsEqual(
-  first: GridraNodePlacement,
-  second: GridraNodePlacement,
+  first: NodePlacement,
+  second: NodePlacement,
 ): boolean {
   return (
     first.column === second.column &&

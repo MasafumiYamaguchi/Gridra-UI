@@ -20,10 +20,10 @@ them with the behavior of the hook.
 
 ```tsx
 import { createPortal } from "react-dom";
-import { useGridraDialog } from "@gridra-ui/headless";
+import { useDialog } from "@gridra-ui/headless";
 
 export function SettingsDialog() {
-  const dialog = useGridraDialog();
+  const dialog = useDialog();
 
   return (
     <>

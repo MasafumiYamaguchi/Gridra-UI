@@ -1,17 +1,17 @@
 import type { ComponentDoc } from "../types";
-import { badgeDoc } from "./components/gridra-badge";
-import { buttonDoc } from "./components/gridra-button";
-import { checkboxDoc } from "./components/gridra-checkbox";
-import { fieldDoc } from "./components/gridra-field";
-import { iconButtonDoc } from "./components/gridra-icon-button";
-import { inputDoc } from "./components/gridra-input";
-import { labelDoc } from "./components/gridra-label";
-import { radioDoc } from "./components/gridra-radio";
-import { selectDoc } from "./components/gridra-select";
-import { sliderDoc } from "./components/gridra-slider";
-import { switchDoc } from "./components/gridra-switch";
-import { textareaDoc } from "./components/gridra-textarea";
-import { toolbarDoc } from "./components/gridra-toolbar";
+import { badgeDoc } from "./components/badge";
+import { buttonDoc } from "./components/button";
+import { checkboxDoc } from "./components/checkbox";
+import { fieldDoc } from "./components/field";
+import { iconButtonDoc } from "./components/icon-button";
+import { inputDoc } from "./components/input";
+import { labelDoc } from "./components/label";
+import { radioDoc } from "./components/radio";
+import { selectDoc } from "./components/select";
+import { sliderDoc } from "./components/slider";
+import { switchDoc } from "./components/switch";
+import { textareaDoc } from "./components/textarea";
+import { toolbarDoc } from "./components/toolbar";
 
 export const controlsDocs: ComponentDoc[] = [
   toolbarDoc,

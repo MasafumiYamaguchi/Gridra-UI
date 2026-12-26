@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { PropsTable } from "./props-table";
-import { boxDoc } from "./data/components/gridra-box";
+import { boxDoc } from "./data/components/box";
 
 afterEach(cleanup);
 

@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { computeOverlay } from "./overlayUtils";
 import type { GridMetrics } from "./geometry";
-import type { GridraCanvasState } from "./types";
+import type { CanvasData } from "./types";
 
 const metrics: GridMetrics = { width: 400, height: 200, columns: 4, rows: 2,
   cellWidth: 82.5, cellHeight: 80, columnStep: 92.5, rowStep: 100,
   columnGap: 10, rowGap: 20, paddingLeft: 20, paddingTop: 10 };
-const state: GridraCanvasState = { nodes: [
+const state: CanvasData = { nodes: [
   { id: "a", placement: { column: 1, row: 1 } }, { id: "b", placement: { column: 3, row: 2 } },
 ], connections: [{ sourceId: "a", targetId: "b" }, { sourceId: "a", targetId: "missing" }],
   selectedIds: [], selectedConnections: [{ sourceId: "a", targetId: "b" }] };

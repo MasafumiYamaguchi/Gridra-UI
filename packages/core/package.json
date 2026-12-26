@@ -1,7 +1,7 @@
 {
   "name": "@gridra-ui/core",
   "version": "0.3.1",
-  "description": "Framework-independent IDs, geometry types, and state helpers for Gridra UI.",
+  "description": "Framework-independent geometry types and minimap calculations for Gridra UI.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -23,6 +23,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./internal": {
+      "types": "./dist/internal.d.ts",
+      "import": "./dist/internal.js"
     }
   },
   "scripts": {

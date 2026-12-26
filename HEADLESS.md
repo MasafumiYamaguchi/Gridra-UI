@@ -4,7 +4,7 @@ Gridra has four public workspace packages.
 
 | Package | Responsibility | Runtime dependencies |
 | --- | --- | --- |
-| `@gridra-ui/core` | Framework-independent values, calculations and minimap layout | None |
+| `@gridra-ui/core` | Framework-independent geometry types and minimap layout | None |
 | `@gridra-ui/headless` | React state, input handling, focus, lifecycle and semantic bindings | React peer and core |
 | `@gridra-ui/react` | Gridra markup, component composition, variants and portal theme inheritance | React, React DOM, headless and core |
 | `@gridra-ui/theme` | Gridra CSS and design tokens | None |
@@ -23,48 +23,49 @@ near the right edge of the screen, and the hook measures the shrunken size.
 
 | Styled API | Headless API |
 | --- | --- |
-| Canvas / GridraCanvasOverlay | `useGridraCanvas` |
-| GridraTabs | `useGridraTabs` |
-| GridraAccordion | `useGridraAccordion` |
-| GridraSelectableGrid | `useGridraSelectableGrid` |
-| GridraPagination | `useGridraPagination` |
-| GridraStepper | `useGridraStepper` |
-| GridraMenu | `useGridraMenu` |
-| GridraTreeView | `useGridraTreeView` |
-| GridraSidebarToggle | `useGridraSidebarToggle` |
-| GridraSidebar | `useGridraSidebar` |
-| GridraSplitPane | `useGridraSplitPane` |
-| GridraPopover | `useGridraPopover` |
-| GridraTooltip | `useGridraTooltip` |
-| GridraHoverCard | `useGridraHoverCard` |
-| GridraDialog | `useGridraDialog` |
-| GridraDropdownMenu | `useGridraDropdownMenu` |
-| GridraContextMenu | `useGridraContextMenu` |
-| GridraCommandPalette | `useGridraCommandPalette` |
-| GridraToastProvider / useToast | `useGridraToastQueue` |
-| GridraField | `useGridraField` |
-| GridraCheckbox | `useGridraCheckbox` |
-| GridraRadio | `useGridraRadio` |
-| GridraSwitch | `getGridraSwitchProps` |
-| GridraSlider | `useGridraSlider` |
-| GridraButton | `getGridraButtonProps` |
-| GridraIconButton | `getGridraIconButtonProps` |
-| GridraBreadcrumb | `useGridraBreadcrumb` |
-| GridraInspectorPanel | `useGridraInspectorPanel` |
-| GridraPropertiesPanel | `useGridraPropertiesPanel` |
-| GridraProgress | `getGridraProgress` |
-| GridraAvatar | `getGridraAvatar` |
-| GridraMinimap | `getGridraMinimap` |
-| GridraInput | `useControlDescriptionIds` |
-| GridraToolbar | `getGridraToolbar` |
+| Canvas / CanvasOverlay | `useCanvas` |
+| Tabs | `useTabs` |
+| Accordion | `useAccordion` |
+| SelectableGrid | `useSelectableGrid` |
+| Pagination | `usePagination` |
+| Stepper | `useStepper` |
+| NavMenu | `useNavMenu` |
+| TreeView | `useTreeView` |
+| SidebarToggle | `useSidebarToggle` |
+| Sidebar | `useSidebar` |
+| SplitPane | `useSplitPane` |
+| Popover | `usePopover` |
+| Tooltip | `useTooltip` |
+| HoverCard | `useHoverCard` |
+| Dialog | `useDialog` |
+| DropdownMenu | `useDropdownMenu` |
+| ContextMenu | `useContextMenu` |
+| CommandPalette | `useCommandPalette` |
+| CueProvider / useToast | `useToastQueue` |
+| Field | `useField` |
+| Checkbox | `useCheckbox` |
+| Radio | `useRadio` |
+| Switch | `getSwitchProps` |
+| Slider | `useSlider` |
+| Button | `getButtonProps` |
+| IconButton | `getIconButtonProps` |
+| Breadcrumb | `useBreadcrumb` |
+| InspectorPanel | `useInspectorPanel` |
+| PropertiesPanel | `usePropertiesPanel` |
+| Progress | `getProgress` |
+| Avatar | `getAvatar` |
+| Minimap | `getMinimap` (from `@gridra-ui/core`) |
+| Input | `useField` (for custom markup) |
+| Toolbar | `getToolbar` |
 
-`getGridraMinimap` is calculated in core and re-exported by headless. It returns
-percentage rectangles suitable for custom SVG or HTML. `GridraToolbarButton`
-composes the same button behavior as `GridraButton`.
+`getMinimap` is provided by `@gridra-ui/core`; headless does not re-export it, so add
+`@gridra-ui/core` to your own dependencies when you use it. It returns
+percentage rectangles suitable for custom SVG or HTML. `ToolbarButton`
+composes the same button behavior as `Button`.
 
 Avatar exposes image/fallback selection and accessible names. It does not add
-image loading or failure recovery. Toast exposes `useGridraToastQueue`,
-`GridraToastContext` and `useToast`; custom providers can render notifications
+image loading or failure recovery. Toast exposes `useToastQueue`,
+`ToastContext` and `useToast`; custom providers can render notifications
 without Gridra CSS. The styled provider supplies its 150 ms exit transition,
 while the queue's default exit duration is zero. Toast's existing `className`
 option is passed through as consumer metadata without selecting a design.
@@ -77,18 +78,18 @@ when there is only native semantics or decorative markup.
 
 | Existing APIs | Why they remain in react |
 | --- | --- |
-| GridraSelect, GridraTextarea | Native select/textarea own editing and keyboard behavior; `resolveAriaInvalid` comes from headless. Use native elements and that helper for a custom design. |
-| GridraLabel | Native label semantics; generated associations are handled by headless Field/Input helpers. |
-| GridraNode, GridraDragHandle, GridraResizeHandle, GridraConnectionHandle | Visual elements and slots; canvas selection, pointer capture, dragging, resizing and connection behavior live in `useGridraCanvas`. |
-| GridraSelectionBox, GridraSnapGuide, GridraSnapGuides | Render supplied rectangle/guide geometry; CSS conversion and decorative visibility remain presentation work. Snap detection is in the canvas hook. |
-| GridraBox, GridraGridLayout, GridraStack, GridraStackItem | Layout element selection, CSS properties and separator composition; no owned interaction state. |
-| GridraPanel, GridraCard, GridraEmptyState | Content/header/action slots and visual framing; applications own actions and visibility. |
-| GridraList, GridraDescriptionList, GridraTimeline | Native list/time markup and content composition; no filtering, editing or selection state. |
-| GridraAlert | Visual notification surface with a default role inferred from its design tone; applications may override the role. Queue and dismissal live in headless Toast. |
-| GridraBadge, GridraDivider, GridraKbd, GridraErrorMessage, GridraSkeleton, GridraSpinner, GridraStat, GridraStatusIndicator | Native/static semantics and decoration. CSS animations, sizes, labels and content formatting do not need independent state hooks. |
+| Select, Textarea | Native select/textarea own editing and keyboard behavior; `resolveAriaInvalid` comes from headless. Use native elements and that helper for a custom design. |
+| Label | Native label semantics; generated associations are handled by headless Field/Input helpers. |
+| CanvasNode, DragHandle, ResizeHandle, ConnectionHandle | Visual elements and slots; canvas selection, pointer capture, dragging, resizing and connection behavior live in `useCanvas`. |
+| SelectionBox, SnapGuide, SnapGuides | Render supplied rectangle/guide geometry; CSS conversion and decorative visibility remain presentation work. Snap detection is in the canvas hook. |
+| Box, GridLayout, Stack, StackItem | Layout element selection, CSS properties and separator composition; no owned interaction state. |
+| Panel, Card, EmptyState | Content/header/action slots and visual framing; applications own actions and visibility. |
+| List, DescriptionList, Timeline | Native list/time markup and content composition; no filtering, editing or selection state. |
+| Alert | Visual notification surface with a default role inferred from its design tone; applications may override the role. Queue and dismissal live in headless Toast. |
+| Badge, Divider, Kbd, ErrorMessage, Skeleton, Spinner, Stat, StatusIndicator | Native/static semantics and decoration. CSS animations, sizes, labels and content formatting do not need independent state hooks. |
 
-Theme utilities and portal theme observation stay in react. Headless's general
-ancestor observation utility does not know any Gridra theme class or token.
+Theme utilities and portal theme observation stay in react; headless does not know
+any Gridra theme class or token.
 Unimplemented roadmap items such as Table/DataTable and date pickers are not
 created by this migration.
 
@@ -105,10 +106,10 @@ created by this migration.
   Native form events and existing single-value callbacks keep their signatures.
 - Retain the returned geometry styles for floating/canvas elements, or reproduce
   the equivalent coordinate system in your own renderer.
-- Naming tells you the return shape. `getGridraXxxProps` (for example
-  `getGridraButtonProps`, `getGridraSwitchProps`) returns props to spread onto a
-  single element. `getGridraXxx` / `useGridraXxx` (for example `getGridraProgress`,
-  `getGridraToolbar`, `useGridraTabs`) returns a model that holds `rootProps`
+- Naming tells you the return shape. `getXxxProps` (for example
+  `getButtonProps`, `getSwitchProps`) returns props to spread onto a
+  single element. `getXxx` / `useXxx` (for example `getProgress`,
+  `getToolbar`, `useTabs`) returns a model that holds `rootProps`
   and/or getters such as `getActionProps`, plus the derived state.
 - Stateful hooks always run unconditionally. Render returned state; do not copy
   it into a competing local state source.

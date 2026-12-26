@@ -14,6 +14,10 @@ READMEは参照先へのリンクとし、バージョン番号を直接記載�
 削除するAPIと移行先は、PRの説明と該当ドキュメントに明記する。
 追加するコードの説明コメントは日本語で記述する。
 
+0.4.0以降のAPI名と説明は[用語集](./GLOSSARY.md)に、役割・キー操作・フォーカスなどは
+[アクセシビリティ方針](./ACCESSIBILITY.md)に従う。
+変更の全体は[0.4.0 新旧API対応表](./API_REDESIGN_0.4.0.md)にまとめる。
+
 ## Testing Workflow
 
 Codex should add or update tests together with implementation changes when the behavior is meaningful enough to verify.
@@ -44,6 +48,7 @@ Testing preferences:
 - `@gridra-ui/theme`: design tokens, component CSS, and named palettes.
 
 Dependency direction is `react → headless → core`; theme CSS is explicitly imported by the consumer.
+`@gridra-ui/core/internal` and `@gridra-ui/headless/internal` are for GRIDRA packages only and carry no compatibility guarantee.
 Headless getters compose consumer handlers and refs. A consumer's `preventDefault()` cancels the added behavior.
 CSS needed to express geometry or make a pointer operation work is structural; colors, typography, spacing presets, and decoration belong to the styled layer.
 Keep existing component APIs and CSS contracts while moving behavior. Track unmigrated components explicitly in `COMPONENT_ROADMAP.md`; adding the package alone does not make every existing component headless.
@@ -63,7 +68,7 @@ Do not copy props or derived values into state with an effect; it renders the st
 
 ## Canvas state contract
 
-`useGridraCanvas` is controlled-only: `state` and `onStateChange(next, previous)`.
+`useCanvas` is controlled-only: `state` and `onStateChange(next, previous)`.
 The caller owns nodes with placement, connections and both selection arrays.
 The hook owns only transient pointer operations and preview geometry.
 Do not introduce a required canvas/root component or parallel placement/selection sources.
@@ -136,7 +141,7 @@ core / React の配布ファイルと Vite playground（コンポーネントド
 対象を絞る例:
 
 ```bash
-npm --workspace @gridra-ui/react test -- GridraSplitPane
+npm --workspace @gridra-ui/react test -- SplitPane
 npm --workspace @gridra-ui/playground test -- example-scenes
 npm --workspace @gridra-ui/playground run build
 ```

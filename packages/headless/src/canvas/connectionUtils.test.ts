@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GridraNodeConnection } from "./types";
+import type { CanvasConnection } from "./types";
 import { createNodeConnection, getConnectionKey, hasConnection } from "./connectionUtils";
 
 describe("connection utilities", () => {
@@ -26,12 +26,12 @@ describe("createNodeConnection", () => {
   });
 
   it("normalizes output→input as source→target", () => {
-    const conn: GridraNodeConnection | null = createNodeConnection("a", "output", "b", "input");
+    const conn: CanvasConnection | null = createNodeConnection("a", "output", "b", "input");
     expect(conn).toEqual({ sourceId: "a", targetId: "b" });
   });
 
   it("normalizes input→output by flipping to source→target", () => {
-    const conn: GridraNodeConnection | null = createNodeConnection("a", "input", "b", "output");
+    const conn: CanvasConnection | null = createNodeConnection("a", "input", "b", "output");
     expect(conn).toEqual({ sourceId: "b", targetId: "a" });
   });
 });

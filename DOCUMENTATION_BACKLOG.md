@@ -26,16 +26,16 @@ The playground docs should become a component guide that helps users decide when
 Migration order for guide fields:
 
 1. Feedback components
-   - `GridraAlert`, `GridraToast`, `GridraProgress`, `GridraSkeleton`, `GridraEmptyState`, `GridraErrorMessage`, `GridraStatusIndicator`.
+   - `Alert`, `Toast`, `Progress`, `Skeleton`, `EmptyState`, `ErrorMessage`, `StatusIndicator`.
    - Prioritize `usage`, `avoid`, and `accessibility` because these components communicate async, validation, and status semantics.
 2. Overlay and interaction components
-   - `GridraTooltip`, `GridraPopover`, `GridraDialog`, `GridraDropdownMenu`, `GridraContextMenu`, `GridraCommandPalette`, `GridraHoverCard`.
+   - `Tooltip`, `Popover`, `Dialog`, `DropdownMenu`, `ContextMenu`, `CommandPalette`, `HoverCard`.
    - Prioritize `avoid`, `compositions`, and keyboard/focus `accessibility` notes.
 3. Navigation components
-   - `GridraTabs`, `GridraBreadcrumb`, `GridraAccordion`, `GridraTreeView`, `GridraMenu`, `GridraPagination`, `GridraStepper`.
+   - `Tabs`, `Breadcrumb`, `Accordion`, `TreeView`, `NavMenu`, `Pagination`, `Stepper`.
    - Prioritize controlled/uncontrolled `usage` and keyboard `states`.
 4. Core and spatial components
-   - `useGridraCanvas`, `GridraSelectableGrid`, `GridraNode`, handles, panels, minimap, and inspector/property surfaces.
+   - `useCanvas`, `SelectableGrid`, `CanvasNode`, handles, panels, minimap, and inspector/property surfaces.
    - Prioritize `compositions`, spatial interaction `states`, and callback contract notes.
 5. Basic controls and layout primitives
    - Move remaining guidance out of generic `features` / `options` when it helps readers choose between similar primitives.
@@ -52,7 +52,7 @@ Per-component migration checklist:
 ### P2: Preview Quality
 
 - [x] Treat Preview as a comparison surface, not only a render smoke check.
-- [x] Prioritize richer state previews for `GridraButton`, `GridraBadge`, `GridraAvatar`, `GridraField`, `GridraSlider`, `GridraSelectableGrid`, and `useGridraCanvas`.
+- [x] Prioritize richer state previews for `Button`, `Badge`, `Avatar`, `Field`, `Slider`, `SelectableGrid`, and `useCanvas`.
 - [x] Increase preview space where needed so variant, state, and density differences are visible.
 - [x] Keep decision-oriented Preview/States content before Props and Examples.
 
