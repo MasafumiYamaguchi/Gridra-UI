@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useSelectableGrid } from "@gridra-ui/headless";
 import { cx } from "../../internal/classNames.js";
+import { useLabels } from "../../internal/labels.js";
 
 export interface SelectableGridItem {
   id: string;
@@ -26,12 +27,13 @@ export function SelectableGrid<
   className,
   columns = "repeat(auto-fill, minmax(160px, 1fr))",
   defaultValue = null,
-  empty = "No items",
+  empty,
   items,
   onValueChange,
   renderItem,
   value,
 }: SelectableGridProps<TItem>) {
+  const text = useLabels().selectableGrid;
   const grid = useSelectableGrid({
     items,
     value,
@@ -48,7 +50,7 @@ export function SelectableGrid<
   if (items.length === 0) {
     return (
       <div className={gridClassName} style={{ gridTemplateColumns }}>
-        <div className="gridra-grid__empty">{empty}</div>
+        <div className="gridra-grid__empty">{empty === undefined ? text.empty : empty}</div>
       </div>
     );
   }

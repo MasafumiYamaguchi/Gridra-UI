@@ -80,6 +80,7 @@ when there is only native semantics or decorative markup.
 | --- | --- |
 | Select, Textarea | Native select/textarea own editing and keyboard behavior; `resolveAriaInvalid` comes from headless. Use native elements and that helper for a custom design. |
 | Label | Native label semantics; generated associations are handled by headless Field/Input helpers. |
+| LabelsProvider | Supplies the text of the styled components. Headless APIs render no built-in text. |
 | CanvasNode, DragHandle, ResizeHandle, ConnectionHandle | Visual elements and slots; canvas selection, pointer capture, dragging, resizing and connection behavior live in `useCanvas`. |
 | SelectionBox, SnapGuide, SnapGuides | Render supplied rectangle/guide geometry; CSS conversion and decorative visibility remain presentation work. Snap detection is in the canvas hook. |
 | Box, GridLayout, Stack, StackItem | Layout element selection, CSS properties and separator composition; no owned interaction state. |

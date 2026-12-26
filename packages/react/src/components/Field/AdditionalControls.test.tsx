@@ -258,7 +258,7 @@ describe("additional Gridra form controls", () => {
         defaultValue="40"
         showValue
         size="lg"
-        valueFormatter={(value) => `${value}%`}
+        formatValue={(value) => `${value}%`}
       />
     );
     const slider = screen.getByRole("slider", { name: "Opacity" });
@@ -281,7 +281,7 @@ describe("additional Gridra form controls", () => {
         showValue
         step={5}
         value={25}
-        valueFormatter={formatter}
+        formatValue={formatter}
       />
     );
     const slider = screen.getByRole("slider", { name: "Width" }) as HTMLInputElement;
@@ -300,7 +300,7 @@ describe("additional Gridra form controls", () => {
         min={10}
         showValue
         value={40}
-        valueFormatter={formatter}
+        formatValue={formatter}
       />
     );
 

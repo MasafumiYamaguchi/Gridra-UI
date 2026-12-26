@@ -1,6 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { useSidebarToggle } from "@gridra-ui/headless";
 import { cx } from "../../internal/classNames.js";
+import { mergeLabels, useLabels, type Labels } from "../../internal/labels.js";
 
 export interface SidebarToggleProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -9,6 +10,7 @@ export interface SidebarToggleProps extends Omit<
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
+  labels?: Partial<Labels["sidebarToggle"]>;
 }
 
 // Sidebar内蔵ボタンと、別の場所に置く開閉ボタンで同じ状態・表示を使う。
@@ -17,7 +19,9 @@ export const SidebarToggle = forwardRef<
   SidebarToggleProps
 >(function SidebarToggle(
   {
+    "aria-label": ariaLabel,
     className,
+    labels,
     defaultOpen = false,
     disabled,
     onClick,
@@ -28,6 +32,7 @@ export const SidebarToggle = forwardRef<
   },
   ref,
 ) {
+  const text = mergeLabels(useLabels().sidebarToggle, labels);
   const { currentOpen, getToggleProps } = useSidebarToggle({
     open,
     defaultOpen,
@@ -37,7 +42,7 @@ export const SidebarToggle = forwardRef<
 
   return (
     <button
-      aria-label={currentOpen ? "Close sidebar" : "Open sidebar"}
+      aria-label={ariaLabel ?? (currentOpen ? text.close : text.open)}
       {...props}
       ref={ref}
       className={cx("gridra-sidebar-toggle", className)}

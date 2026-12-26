@@ -1,4 +1,9 @@
 import { useId, type AriaAttributes } from "react";
+import {
+  getFieldControlBindings,
+  getFieldMessageIds,
+  resolveControlState,
+} from "../internal/fieldBindings.js";
 
 export interface FieldControlProps extends AriaAttributes {
   id?: string;
@@ -14,13 +19,9 @@ export interface UseFieldOptions {
   hasControl?: boolean;
   /** コントロールの id を外から指定する。controlProps.id があればそちらを優先する。 */
   htmlFor?: string;
-  /** hint 要素の id。未指定なら `${controlId}-hint` を使う。 */
-  hintId?: string;
-  /** error 要素の id。未指定なら `${controlId}-error` を使う。 */
-  errorId?: string;
-  /** hint を表示するか。error と同時に指定した場合は error だけを関連付ける。 */
-  hasHint?: boolean;
-  /** error を表示するか。true なら invalid 扱いにし、hint より優先して関連付ける。 */
+  /** 補足の説明を表示するか。error と同時に指定した場合は error だけを関連付ける。 */
+  hasDescription?: boolean;
+  /** error を表示するか。true なら invalid 扱いにし、説明より優先して関連付ける。 */
   hasError?: boolean;
   /** コントロールへ渡す disabled の既定値。 */
   disabled?: boolean;
@@ -45,17 +46,15 @@ export interface UseFieldOptions {
  *
  * - コントロールに明示された id / disabled / required / aria-required / invalid /
  *   aria-invalid は、Field 側の指定より優先する。
- * - hint と error は同時に 1 つだけ関連付け、error があれば hint より優先する。
+ * - 説明と error は同時に 1 つだけ関連付け、error があれば説明より優先する。
  * - aria-describedby は「コントロールに明示された値 → コントロール自身の説明 →
- *   error または hint」の順に連結し、重複する id は最初の 1 つだけ残す。
+ *   error または説明」の順に連結し、重複する id は最初の 1 つだけ残す。
  */
 export function useField({
   controlProps,
   hasControl = true,
   htmlFor,
-  hintId,
-  errorId,
-  hasHint = false,
+  hasDescription = false,
   hasError = false,
   disabled = false,
   required = false,
@@ -67,59 +66,31 @@ export function useField({
   const controlId = hasControl
     ? (controlProps?.id ?? htmlFor ?? generatedId)
     : htmlFor;
-  const resolvedHintId =
-    hintId ?? (hasControl ? controlId + "-hint" : undefined);
-  const resolvedErrorId =
-    errorId ?? (hasControl ? controlId + "-error" : undefined);
-  const resolvedDisabled = controlProps?.disabled ?? disabled;
-  const ariaRequired = controlProps?.["aria-required"];
-  const resolvedRequired =
-    controlProps?.required ??
-    (ariaRequired === undefined
-      ? required
-      : ariaRequired === true || ariaRequired === "true");
-  const resolvedInvalid = controlProps?.invalid ?? hasError;
-  // error と hint は同時に参照させず、error を優先する。
-  let messageId: string | undefined;
-  if (hasError) {
-    messageId = resolvedErrorId;
-  } else if (hasHint) {
-    messageId = resolvedHintId;
-  }
-  // 明示値・コントロールの説明・error/hint の順に並べ、空白区切りの複数 id も個別に分解する。
-  const descriptionIds = [
-    controlProps?.["aria-describedby"],
-    hasControlDescription ? controlId + "-description" : undefined,
-    messageId,
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .split(/\s+/)
-    .filter(Boolean);
-  const controlBindings = {
-    id: controlId,
-    disabled: resolvedDisabled,
-    ...(usesAriaRequired
-      ? { "aria-required": resolvedRequired }
-      : { required: resolvedRequired }),
-    ...(supportsInvalid ? { invalid: resolvedInvalid } : {}),
-    "aria-invalid":
-      controlProps?.["aria-invalid"] ?? (resolvedInvalid ? true : undefined),
-    "aria-describedby": descriptionIds.length
-      ? [...new Set(descriptionIds)].join(" ")
-      : undefined,
-  };
+  const { descriptionId, errorId, messageId } = getFieldMessageIds(controlId, {
+    hasDescription,
+    hasError,
+  });
+  const state = resolveControlState({ controlProps, disabled, required, hasError });
 
   return {
     controlId,
-    resolvedHintId,
-    resolvedErrorId,
-    resolvedDisabled,
-    resolvedRequired,
-    resolvedInvalid,
-    controlBindings,
+    descriptionId,
+    errorId,
+    messageId,
+    ...state,
+    controlBindings: getFieldControlBindings({
+      controlProps,
+      controlId,
+      messageId,
+      disabled,
+      required,
+      hasError,
+      usesAriaRequired,
+      supportsInvalid,
+      hasControlDescription,
+    }),
     labelProps: { htmlFor: controlId },
-    hintProps: { id: resolvedHintId },
-    errorProps: { id: resolvedErrorId },
+    descriptionProps: { id: descriptionId },
+    errorProps: { id: errorId },
   };
 }

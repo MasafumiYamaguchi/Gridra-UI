@@ -19,7 +19,7 @@ export default function App() {
             value={opacity}
             onChange={(event) => setOpacity(event.currentTarget.valueAsNumber)}
             showValue
-            valueFormatter={(value) => `${value}%`}
+            formatValue={(value) => `${value}%`}
           />
         </div>
         <div>Inspector</div>

@@ -1,4 +1,5 @@
 import { useRadio } from "@gridra-ui/headless";
+import { useFieldControl } from "@gridra-ui/headless/internal";
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
@@ -10,19 +11,26 @@ export interface RadioProps extends Omit<
 > {
   description?: ReactNode;
   invalid?: boolean;
-  label?: string;
+  label?: ReactNode;
   size?: RadioSize;
 }
 
-export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio({
-  "aria-invalid": ariaInvalid,
-  className,
-  description,
-  invalid = false,
-  label,
-  size = "md",
-  ...props
-}, ref) {
+export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
+  radioProps,
+  ref,
+) {
+  const {
+    "aria-invalid": ariaInvalid,
+    className,
+    description,
+    invalid = false,
+    label,
+    size = "md",
+    ...props
+  } = useFieldControl(radioProps, {
+    supportsInvalid: true,
+    hasControlDescription: Boolean(radioProps.description),
+  });
   // id/descriptionId/aria-invalidの解決はuseRadioに任せ、Radio本体はlabel構造と見た目に集中する。
   const { descriptionId, inputProps } = useRadio({
     inputProps: { ...props, "aria-invalid": ariaInvalid },

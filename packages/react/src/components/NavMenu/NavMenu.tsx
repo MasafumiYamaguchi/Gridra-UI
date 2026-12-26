@@ -8,6 +8,7 @@ import {
 } from "@gridra-ui/headless";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
+import { useLabels } from "../../internal/labels.js";
 
 export type {
   NavMenuCommandItem,
@@ -40,7 +41,7 @@ export interface NavMenuProps extends Omit<
 }
 
 export function NavMenu({
-  "aria-label": ariaLabel = "Menu",
+  "aria-label": ariaLabelProp,
   className,
   defaultValue,
   items,
@@ -51,6 +52,8 @@ export function NavMenu({
   value,
   ...props
 }: NavMenuProps) {
+  const text = useLabels().navMenu;
+  const ariaLabel = ariaLabelProp ?? text.navigation;
   const { value: activeValue, getRootProps, getItemProps } = useNavMenu({
     items,
     value,

@@ -1,4 +1,5 @@
 import { useHoverCard, type Side } from "@gridra-ui/headless";
+import { FieldContext } from "@gridra-ui/headless/internal";
 import {
   cloneElement,
   isValidElement,
@@ -121,7 +122,12 @@ export function HoverCard({
       {cloneElement(trigger, anchorProps)}
       {isOpen && !disabled && portalMounted && portalTarget
         ? createPortal(
-            <div {...contentProps}>{renderLayerContent(children, close)}</div>,
+            <div {...contentProps}>
+              {/* 外側のFieldのラベルやエラーを、中の入力欄に結び付けない。 */}
+              <FieldContext.Provider value={null}>
+                {renderLayerContent(children, close)}
+              </FieldContext.Provider>
+            </div>,
             portalTarget,
           )
         : null}

@@ -2,7 +2,7 @@
  * GRIDRA UI のパッケージ同士で使うための入口。利用者向けではなく、互換性は保証しない。
  */
 export { useAncestorAttributes } from "./useAncestorAttributes.js";
-export { useControlDescriptionIds } from "./formControl.js";
+export { FieldContext, useFieldControl, useFieldControls } from "./fieldControl.js";
 export {
   DEFAULT_SIDEBAR_MAX_WIDTH,
   DEFAULT_SIDEBAR_MIN_WIDTH,

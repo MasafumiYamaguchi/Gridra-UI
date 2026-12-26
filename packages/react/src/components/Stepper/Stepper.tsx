@@ -1,47 +1,16 @@
 import { useStepper, type StepperItem } from "@gridra-ui/headless";
 import { useId, type CSSProperties, type HTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
+import { mergeLabels, useLabels, type StepperLabels } from "../../internal/labels.js";
 
 export type { StepperItem } from "@gridra-ui/headless";
+export type { StepperLabels } from "../../internal/labels.js";
 
 type StepperOrientation = "horizontal" | "vertical";
 
 type StepperSize = "sm" | "md" | "lg";
 
 type StepperVariant = "cards" | "ruler" | "line" | "boxes";
-
-export interface StepperLabels {
-  navigation: string;
-  progress: string;
-  completed: string;
-  locked: string;
-  lockedStatus: string;
-  step: string;
-  active: string;
-  now: string;
-  start: string;
-  end: string;
-  noCurrentStep: string;
-  position: (step: number, total: number) => string;
-  summary: (percentage: number, position: string) => string;
-}
-
-const defaultLabels: StepperLabels = {
-  navigation: "Progress",
-  progress: "step progress",
-  completed: "Completed:",
-  locked: "Locked:",
-  lockedStatus: "LOCKED",
-  step: "STEP",
-  active: "ACTIVE",
-  now: "NOW",
-  start: "START",
-  end: "END",
-  noCurrentStep: "No current step",
-  position: (step, total) => `Step ${step} of ${total}`,
-  summary: (percentage, position) =>
-    `${percentage}% · ${position.toUpperCase()}`,
-};
 
 export interface StepperProps extends Omit<
   HTMLAttributes<HTMLElement>,
@@ -108,7 +77,7 @@ export function Stepper({
   variant = "boxes",
   ...props
 }: StepperProps) {
-  const text = { ...defaultLabels, ...labels };
+  const text = mergeLabels(useLabels().stepper, labels);
   const navLabel = ariaLabel ?? text.navigation;
   const progressLabelId = useId();
   const { currentIndex, progress, steps, positionOf, getStepProps } =

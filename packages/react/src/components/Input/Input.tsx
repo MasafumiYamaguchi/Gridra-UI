@@ -1,8 +1,8 @@
 import { resolveAriaInvalid } from "@gridra-ui/headless";
-import { useControlDescriptionIds } from "@gridra-ui/headless/internal";
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
+import { useFieldControl } from "@gridra-ui/headless/internal";
+import { forwardRef, type InputHTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
-import { Field } from "../Field/index.js";
+import { withValueChange } from "../../internal/valueChange.js";
 
 type InputSize = "sm" | "md" | "lg";
 
@@ -12,42 +12,37 @@ export interface InputProps extends Omit<
   "size"
 > {
   invalid?: boolean;
-  label?: ReactNode;
+  /** 入力された文字列だけを受け取る。イベントが必要な時はonChangeを使う。 */
+  onValueChange?: (next: string) => void;
   size?: InputSize;
 }
 
-export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
-  "aria-invalid": ariaInvalid,
-  className,
-  invalid = false,
-  label,
-  size = "md",
-  type = "text",
-  ...props
-}, ref) {
-  const { controlId } = useControlDescriptionIds(props.id, false);
-  const input = (
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  inputProps,
+  ref,
+) {
+  const {
+    "aria-invalid": ariaInvalid,
+    className,
+    invalid = false,
+    onChange,
+    onValueChange,
+    size = "md",
+    type = "text",
+    ...props
+  } = useFieldControl(inputProps, {
+    supportsInvalid: true,
+    isHidden: inputProps.type === "hidden",
+  });
+
+  return (
     <input
       aria-invalid={resolveAriaInvalid(ariaInvalid, invalid)}
       className={cx("gridra-input", `gridra-input--${size}`, className)}
       type={type}
-      {...(label != null ? { ...props, id: controlId } : props)}
+      {...props}
+      onChange={withValueChange(onChange, onValueChange, (input) => input.value)}
       ref={ref}
     />
-  );
-
-  if (label == null) {
-    return input;
-  }
-
-  return (
-    <Field
-      disabled={Boolean(props.disabled)}
-      htmlFor={controlId}
-      label={label}
-      required={Boolean(props.required)}
-    >
-      {input}
-    </Field>
   );
 });

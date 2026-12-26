@@ -6,6 +6,7 @@ import { fieldDoc } from "./components/field";
 import { iconButtonDoc } from "./components/icon-button";
 import { inputDoc } from "./components/input";
 import { labelDoc } from "./components/label";
+import { labelsProviderDoc } from "./components/labels-provider";
 import { radioDoc } from "./components/radio";
 import { selectDoc } from "./components/select";
 import { sliderDoc } from "./components/slider";
@@ -26,5 +27,6 @@ export const controlsDocs: ComponentDoc[] = [
   switchDoc,
   sliderDoc,
   labelDoc,
+  labelsProviderDoc,
   badgeDoc,
 ];

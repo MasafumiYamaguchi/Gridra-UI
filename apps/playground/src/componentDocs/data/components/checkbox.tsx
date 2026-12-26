@@ -13,8 +13,8 @@ export const checkboxDoc: ComponentDoc = {
   props: [
     {
       name: "label",
-      type: "string",
-      description: "Label text shown next to the checkbox.",
+      type: "ReactNode",
+      description: "Label shown next to the checkbox.",
     },
     {
       name: "description",
@@ -44,6 +44,11 @@ export const checkboxDoc: ComponentDoc = {
       description: "Uncontrolled default checked state.",
     },
     {
+      name: "onCheckedChange",
+      type: "(next: boolean) => void",
+      description: "Receives only the checked state, after onChange.",
+    },
+    {
       name: "disabled",
       type: "boolean",
       description: "Native disabled attribute.",
@@ -60,6 +65,7 @@ export const checkboxDoc: ComponentDoc = {
     "size: sm | md | lg",
     "invalid",
     "checked / defaultChecked",
+    "onCheckedChange",
     "disabled",
     "All checkbox input attributes except type",
   ],

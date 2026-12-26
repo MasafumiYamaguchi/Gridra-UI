@@ -5,7 +5,7 @@ import {
   renderHook,
   screen,
 } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { useSlider } from "./useSlider";
 
 afterEach(cleanup);
@@ -63,4 +63,39 @@ it("falls back to min, then 0, when defaultValue is omitted", () => {
   rerender(<MinExample key="no-min" />);
 
   expect(screen.getByText("0")).toBeTruthy();
+});
+
+it("passes the numeric value to onValueChange after onChange", () => {
+  const calls: unknown[] = [];
+  function ValueExample({ prevent = false }: { prevent?: boolean }) {
+    const s = useSlider({
+      defaultValue: 20,
+      onChange: (event) => {
+        calls.push("event");
+        if (prevent) event.preventDefault();
+      },
+      onValueChange: (next) => calls.push(next),
+    });
+
+    return <input {...s.inputProps} />;
+  }
+  const { rerender } = render(<ValueExample />);
+
+  fireEvent.change(screen.getByRole("slider"), { target: { value: "40" } });
+  expect(calls).toEqual(["event", 40]);
+
+  calls.length = 0;
+  rerender(<ValueExample prevent />);
+  fireEvent.change(screen.getByRole("slider"), { target: { value: "50" } });
+  expect(calls).toEqual(["event"]);
+});
+
+it("calls onValueChange without onChange", () => {
+  const onValueChange = vi.fn();
+  const { result } = renderHook(() => useSlider({ onValueChange }));
+  render(<input {...result.current.inputProps} />);
+
+  fireEvent.change(screen.getByRole("slider"), { target: { value: "7" } });
+
+  expect(onValueChange).toHaveBeenCalledWith(7);
 });

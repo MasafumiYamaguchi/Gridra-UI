@@ -37,7 +37,7 @@ describe("Slider", () => {
         onChange={() => {}}
         showValue
         value={40}
-        valueFormatter={formatter}
+        formatValue={formatter}
       />,
     );
 
@@ -52,7 +52,7 @@ describe("Slider", () => {
         aria-label="Opacity"
         showValue
         value={90}
-        valueFormatter={formatter}
+        formatValue={formatter}
       />,
     );
 

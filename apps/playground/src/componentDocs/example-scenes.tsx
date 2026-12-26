@@ -59,6 +59,7 @@ import {
   InspectorPanel,
   Kbd,
   Label,
+  LabelsProvider,
   List,
   NavMenu,
   Minimap,
@@ -105,6 +106,7 @@ import type {
   PropertiesValue,
   PropertiesSchema,
   PropertiesNode,
+  LabelsProviderProps,
 } from "@gridra-ui/react";
 
 export const ExampleThemeContext =
@@ -896,50 +898,87 @@ function ExampleStatusIndicator3() {
 }
 
 function ExampleField1() {
-  const fieldId = useId();
-
   return (
     <div className="docs-example-content docs-example-content--gridra-field">
-      <Field
-        label="Name"
-        required
-        error="Required"
-        control={<Input />}
-      />
-      <Field
-        label="Columns"
-        hint="1 to 24"
-        control={<Input type="number" defaultValue="12" />}
-      />
+      <Field label="Name" required error="Required">
+        <Input />
+      </Field>
+      <Field label="Columns" description="1 to 24">
+        <Input type="number" defaultValue="12" />
+      </Field>
     </div>
   );
 }
 
 function ExampleField2() {
-  const fieldId = useId();
-
   return (
     <div className="docs-example-content docs-example-content--gridra-field">
-      <Field hint="1 to 24" htmlFor={fieldId} label="Columns" required>
-        <Input id={fieldId} defaultValue="12" size="sm" />
+      <Field description="1 to 24" label="Columns" required>
+        <Input defaultValue="12" size="sm" />
       </Field>
     </div>
   );
 }
 
 function ExampleField3() {
-  const fieldId = useId();
+  return (
+    <div className="docs-example-content docs-example-content--gridra-field">
+      <Field orientation="horizontal" error="Required" label="Name">
+        <Input invalid />
+      </Field>
+    </div>
+  );
+}
+
+function ExampleField4() {
+  const emailId = useId();
+  const densityName = useId();
 
   return (
     <div className="docs-example-content docs-example-content--gridra-field">
-      <Field
-        orientation="horizontal"
-        error="Required"
-        htmlFor={fieldId}
-        label="Name"
-      >
-        <Input id={fieldId} invalid />
+      <Field label="Email" htmlFor={emailId} description="Linked by htmlFor">
+        <Stack gap="xs">
+          <Input id={emailId} type="email" />
+          <Checkbox label="Send me updates" />
+        </Stack>
       </Field>
+      <Stack role="radiogroup" aria-label="Density" gap="xs">
+        <Radio name={densityName} label="Compact" defaultChecked />
+        <Radio name={densityName} label="Comfort" />
+      </Stack>
+    </div>
+  );
+}
+
+const japaneseLabels: LabelsProviderProps["labels"] = {
+  dialog: { close: "ダイアログを閉じる" },
+  pagination: {
+    navigation: "ページ送り",
+    firstPage: "最初のページ",
+    previousPage: "前のページ",
+    nextPage: "次のページ",
+    lastPage: "最後のページ",
+    page: (page) => `${page}ページ`,
+    pageSize: "1ページの件数",
+    pageSizeOption: (size) => `${size}件ずつ`,
+    summary: (start, end, total) => `${total}件中 ${start}〜${end}件`,
+    empty: "項目がありません",
+  },
+  spinner: { loading: "読み込み中" },
+};
+
+function ExampleLabelsProvider() {
+  return (
+    <div className="docs-example-content docs-example-content--gridra-labels-provider">
+      <LabelsProvider labels={japaneseLabels}>
+        <Stack gap="sm">
+          <Dialog title="設定" trigger={<Button>設定を開く</Button>}>
+            <Label>表示の設定を変更します。</Label>
+          </Dialog>
+          <Pagination totalItems={42} defaultPageSize={10} size="sm" />
+          <Spinner size="sm" />
+        </Stack>
+      </LabelsProvider>
     </div>
   );
 }
@@ -1064,7 +1103,9 @@ function ExampleInput2() {
 function ExampleInput3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-input">
-      <Input label="Project name" placeholder="Untitled" />
+      <Field label="Project name">
+        <Input placeholder="Untitled" />
+      </Field>
     </div>
   );
 }
@@ -1643,7 +1684,7 @@ function ExampleSlider1() {
         min={0}
         showValue
         size="lg"
-        valueFormatter={(value) => `${value}%`}
+        formatValue={(value) => `${value}%`}
       />
     </div>
   );
@@ -2431,13 +2472,13 @@ function ExampleHeadlessToast() {
 }
 
 function ExampleHeadlessField() {
-  const field = useField({ hasHint: true, required: true });
+  const field = useField({ hasDescription: true, required: true });
 
   return (
     <section>
       <label {...field.labelProps}>Custom field</label>
       <input {...field.controlBindings} />
-      <p {...field.hintProps}>A helpful description</p>
+      <p {...field.descriptionProps}>A helpful description</p>
     </section>
   );
 }
@@ -2684,6 +2725,9 @@ export const examplePreviews: Record<string, Record<string, ReactNode>> = {
     "Multiple mode with controlled value": <ExampleAccordion2 />,
     "Collapsible single mode": <ExampleAccordion3 />,
   },
+  "LabelsProvider": {
+    "Japanese labels": <ExampleLabelsProvider />,
+  },
   "Alert": {
     "Toast-style alert": <ExampleAlert1 />,
     "Danger toast with action": <ExampleAlert2 />,
@@ -2760,8 +2804,9 @@ export const examplePreviews: Record<string, Record<string, ReactNode>> = {
   },
   "Field": {
     "Automatic label and state wiring": <ExampleField1 />,
-    "Vertical field with hint": <ExampleField2 />,
+    "Vertical field with description": <ExampleField2 />,
     "Horizontal field with error": <ExampleField3 />,
+    "Several controls": <ExampleField4 />,
   },
   "GridLayout": {
     "Auto-fit card grid": <ExampleGridLayout1 />,

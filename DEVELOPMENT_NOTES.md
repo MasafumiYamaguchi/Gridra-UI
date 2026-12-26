@@ -114,6 +114,10 @@ When adding or changing behavior, consider these test angles:
 
 For each meaningful behavior change, Codex should decide whether at least one negative or edge-case test is useful. If not adding one, summarize why the normal-path coverage is sufficient.
 
+## 文言
+
+部品が画面に出す文言や読み上げる文言は、コンポーネントに直接書かず、`packages/react/src/internal/labels.ts` の `Labels` に追加して `useLabels` から受け取ってください。
+
 ## Component Test Checklist
 
 Use this checklist when adding a component or refactoring shared component behavior.

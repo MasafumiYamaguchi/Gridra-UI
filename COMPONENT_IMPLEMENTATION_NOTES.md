@@ -622,6 +622,17 @@ click / keyboard arrow / Home / End
   -> panel content swaps to selected tab
 ```
 
+### Field
+
+- Gridra controls register with the surrounding Field through context, so wrapped controls are linked too.
+- One control is linked automatically; with several, only the one whose `id` equals `htmlFor`.
+- Dialog, Popover, and HoverCard content is shielded from the outer Field.
+
+### LabelsProvider
+
+- English defaults and label types live in `packages/react/src/internal/labels.ts`.
+- Priority: own prop, then the component's `labels`, then providers from nearest to outermost, then English.
+
 ### Pagination
 
 Current status: implemented.
@@ -640,6 +651,7 @@ Implemented:
 - `disabled` prop disables all buttons and the page size select.
 - `totalItems=0` renders gracefully with page 1, disabled boundaries, and "No items" summary.
 - Page size selector includes current value even if outside `pageSizeOptions`.
+- All generated text, including the name of the page size selector, is customizable through `labels` or `LabelsProvider`.
 
 Not implemented yet:
 

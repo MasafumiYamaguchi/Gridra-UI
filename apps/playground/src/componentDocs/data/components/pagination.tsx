@@ -103,6 +103,12 @@ export const paginationDoc: ComponentDoc = {
       description: "Disables all buttons and the page size selector.",
     },
     {
+      name: "labels",
+      type: "Partial<PaginationLabels>",
+      description:
+        "Localize navigation, firstPage, previousPage, nextPage, lastPage, page(page), pageSize (name of the page size select), pageSizeOption(size), summary(start, end, total), and empty.",
+    },
+    {
       name: "aria-label",
       type: "string",
       default: '"Pagination"',
@@ -182,5 +188,5 @@ const [pageSize, setPageSize] = useState(25);
     </Box>
   ),
   accessibility:
-    "Root element is a nav with aria-label='Pagination'. Each page button has aria-label='Page N' and the current page gets aria-current='page'. Previous/next/first/last buttons have descriptive aria-labels. Ellipsis indicators are aria-hidden='true'. The page size selector is a native select element. Boundary buttons are disabled when at the first or last page.",
+    "Root element is a nav with aria-label='Pagination'. Each page button has aria-label='Page N' and the current page gets aria-current='page'. Previous/next/first/last buttons have descriptive aria-labels. Ellipsis indicators are aria-hidden='true'. The page size selector is a native select element named 'Items per page' (labels.pageSize). Boundary buttons are disabled when at the first or last page.",
 };

@@ -8,6 +8,7 @@ import {
 } from "@gridra-ui/headless";
 import type { HTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
+import { mergeLabels, useLabels, type Labels } from "../../internal/labels.js";
 import { Field } from "../Field/index.js";
 import { Input } from "../Input/index.js";
 import { Panel } from "../Panel/index.js";
@@ -31,16 +32,19 @@ export interface PropertiesPanelProps extends Omit<
   schema?: PropertiesSchema;
   onPatch?: (patch: PropertiesPatch) => void;
   disabled?: boolean;
+  labels?: Partial<Labels["propertiesPanel"]>;
 }
 
 export function PropertiesPanel({
   className,
   disabled = false,
+  labels,
   node,
   onPatch,
   schema,
   ...props
 }: PropertiesPanelProps) {
+  const text = mergeLabels(useLabels().propertiesPanel, labels);
   const {
     fieldId,
     hasSelection,
@@ -60,7 +64,7 @@ export function PropertiesPanel({
   return (
     <Panel
       className={cx("gridra-properties-panel", className)}
-      heading="Properties"
+      heading={text.title}
       {...props}
     >
       {hasSelection && hasFields ? (
@@ -166,7 +170,7 @@ export function PropertiesPanel({
       ) : (
         <div className="gridra-properties-panel__empty">
           <span className="gridra-properties-panel__empty-text">
-            No properties available
+            {text.empty}
           </span>
         </div>
       )}

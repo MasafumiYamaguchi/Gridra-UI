@@ -100,6 +100,12 @@ export const commandPaletteDoc: ComponentDoc = {
       default: "true",
       description: "Whether to render the close button.",
     },
+    {
+      name: "labels",
+      type: '{ close?: string }',
+      description:
+        "Accessible name of the close button. Use title, placeholder, and empty for the other text.",
+    },
   ],
   options: [
     "search: case-insensitive substring across plain label/description text, group, keywords",

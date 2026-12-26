@@ -3,8 +3,12 @@ import {
   usePagination,
   type UsePaginationOptions,
 } from "@gridra-ui/headless";
+import { FieldContext } from "@gridra-ui/headless/internal";
 import { cx } from "../../internal/classNames.js";
+import { mergeLabels, useLabels, type PaginationLabels } from "../../internal/labels.js";
 import { Select } from "../Select/index.js";
+
+export type { PaginationLabels } from "../../internal/labels.js";
 
 type PaginationSize = "sm" | "md" | "lg";
 
@@ -14,10 +18,11 @@ export interface PaginationProps
   showFirstLast?: boolean;
   showPageSize?: boolean;
   showSummary?: boolean;
+  labels?: Partial<PaginationLabels>;
 }
 
 export function Pagination({
-  "aria-label": ariaLabel = "Pagination",
+  "aria-label": ariaLabel,
   className,
   page: pageProp,
   defaultPage: defaultPageProp,
@@ -34,8 +39,10 @@ export function Pagination({
   showPageSize = true,
   showSummary = true,
   disabled = false,
+  labels,
   ...props
 }: PaginationProps) {
+  const text = mergeLabels(useLabels().pagination, labels);
   const {
     page,
     pageSize,
@@ -71,11 +78,11 @@ export function Pagination({
   const isNextDisabled = isLastPage || disabled;
 
   return (
-    <nav {...props} aria-label={ariaLabel} className={rootClassName}>
+    <nav {...props} aria-label={ariaLabel ?? text.navigation} className={rootClassName}>
       <div className="gridra-pagination__controls">
         {showFirstLast ? (
           <button
-            aria-label="First page"
+            aria-label={text.firstPage}
             className={cx("gridra-pagination__button", isPrevDisabled && "gridra-pagination__button--disabled")}
             disabled={isPrevDisabled}
             onClick={() => setPage(1)}
@@ -86,7 +93,7 @@ export function Pagination({
         ) : null}
 
         <button
-          aria-label="Previous page"
+          aria-label={text.previousPage}
           className={cx("gridra-pagination__button", isPrevDisabled && "gridra-pagination__button--disabled")}
           disabled={isPrevDisabled}
           onClick={() => setPage(page - 1)}
@@ -114,7 +121,7 @@ export function Pagination({
             <button
               key={item}
               aria-current={isCurrent ? "page" : undefined}
-              aria-label={`Page ${item}`}
+              aria-label={text.page(item)}
               className={cx("gridra-pagination__button", isCurrent && "gridra-pagination__button--active", disabled && "gridra-pagination__button--disabled")}
               disabled={disabled}
               onClick={() => setPage(item)}
@@ -126,7 +133,7 @@ export function Pagination({
         })}
 
         <button
-          aria-label="Next page"
+          aria-label={text.nextPage}
           className={cx("gridra-pagination__button", isNextDisabled && "gridra-pagination__button--disabled")}
           disabled={isNextDisabled}
           onClick={() => setPage(page + 1)}
@@ -137,7 +144,7 @@ export function Pagination({
 
         {showFirstLast ? (
           <button
-            aria-label="Last page"
+            aria-label={text.lastPage}
             className={cx("gridra-pagination__button", isNextDisabled && "gridra-pagination__button--disabled")}
             disabled={isNextDisabled}
             onClick={() => setPage(pageCount)}
@@ -152,27 +159,31 @@ export function Pagination({
         <div className="gridra-pagination__info">
           {showPageSize ? (
             <div className="gridra-pagination__page-size">
-              <Select
-                className="gridra-pagination__select"
-                disabled={disabled}
-                onChange={(event) => setPageSize(Number(event.target.value))}
-                size={size}
-                value={pageSize}
-              >
-                {pageSizeOptionValues.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt} / page
-                  </option>
-                ))}
-              </Select>
+              {/* 外側のFieldに置かれても、件数の欄をFieldの入力欄として数えない。 */}
+              <FieldContext.Provider value={null}>
+                <Select
+                  aria-label={text.pageSize}
+                  className="gridra-pagination__select"
+                  disabled={disabled}
+                  onChange={(event) => setPageSize(Number(event.target.value))}
+                  size={size}
+                  value={pageSize}
+                >
+                  {pageSizeOptionValues.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {text.pageSizeOption(opt)}
+                    </option>
+                  ))}
+                </Select>
+              </FieldContext.Provider>
             </div>
           ) : null}
 
           {showSummary ? (
             <span className="gridra-pagination__summary">
               {totalItems === 0
-                ? "No items"
-                : `${startItem}\u2013${endItem} of ${totalItems}`}
+                ? text.empty
+                : text.summary(startItem, endItem, totalItems)}
             </span>
           ) : null}
         </div>

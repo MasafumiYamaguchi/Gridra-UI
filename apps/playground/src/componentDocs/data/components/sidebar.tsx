@@ -97,7 +97,7 @@ export const sidebarDoc: ComponentDoc = {
   ],
   notes:
     "Behavior is provided by useSidebar from @gridra-ui/headless. Use the same state and semantic bindings with your own DOM and CSS. Gridra visual variants and theme integration remain in @gridra-ui/react. " +
-    "The built-in hamburger uses the exported SidebarToggle. The unboxed icon becomes a close icon when expanded, with a visible keyboard focus ring and reduced-motion support. Sidebar keeps its existing 20px toggleSize default; use toggleSize={44} for touch interfaces. Standalone SidebarToggle is 44px by default and accepts open/defaultOpen/onOpenChange(next, previous), native button attributes, disabled, and a button ref. Supply aria-controls for the region it controls and aria-label to customize the accessible name. It only toggles state; modal focus management and scroll locking belong to the application.",
+    "The built-in hamburger uses the exported SidebarToggle. The unboxed icon becomes a close icon when expanded, with a visible keyboard focus ring and reduced-motion support. Sidebar keeps its existing 20px toggleSize default; use toggleSize={44} for touch interfaces. Standalone SidebarToggle is 44px by default and accepts open/defaultOpen/onOpenChange(next, previous), native button attributes, disabled, and a button ref. Supply aria-controls for the region it controls. Localize the accessible name with labels={{ open, close }} or LabelsProvider, or override it with aria-label. It only toggles state; modal focus management and scroll locking belong to the application.",
   examples: [
     {
       title: "Custom markup with headless hook",

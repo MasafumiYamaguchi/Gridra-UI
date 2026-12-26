@@ -14,18 +14,23 @@ export const switchDoc: ComponentDoc = {
     {
       name: "checked",
       type: "boolean",
-      default: "false",
       description: "Controlled checked state.",
     },
     {
+      name: "defaultChecked",
+      type: "boolean",
+      default: "false",
+      description: "Initial state when checked is not given.",
+    },
+    {
       name: "onCheckedChange",
-      type: "(checked) => void",
+      type: "(next: boolean) => void",
       description: "Called when the switch is toggled.",
     },
     {
       name: "label",
-      type: "string",
-      description: "Label text shown next to the switch.",
+      type: "ReactNode",
+      description: "Label shown next to the switch.",
     },
     {
       name: "description",
@@ -56,7 +61,7 @@ export const switchDoc: ComponentDoc = {
     },
   ],
   options: [
-    "checked",
+    "checked / defaultChecked",
     "label",
     "description",
     "size: sm | md | lg",

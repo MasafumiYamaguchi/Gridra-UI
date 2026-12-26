@@ -8,7 +8,7 @@ export const sliderDoc: ComponentDoc = {
   name: "Slider",
   summary: "Range input for numeric values.",
   description:
-    "Slider wraps the native range input with Gridra styling. It supports size variants, optional value display, and a custom value formatter. Use defaultValue for an uncontrolled input, or value with onChange for controlled state. Read event.currentTarget.valueAsNumber in onChange; this component uses the native input event, not an onValueChange callback. Supply a label or aria-label.",
+    "Slider wraps the native range input with Gridra styling. It supports size variants, optional value display, and a custom value formatter. Use defaultValue for an uncontrolled input, or value with onChange for controlled state. onValueChange receives the value as a number; onChange receives the native input event. Supply a label (with Field) or aria-label.",
   importExample: 'import { Slider } from "@gridra-ui/react";',
   props: [
     {
@@ -24,15 +24,20 @@ export const sliderDoc: ComponentDoc = {
       description: "Render a value readout next to the slider.",
     },
     {
-      name: "valueFormatter",
+      name: "formatValue",
       type: "(value: number) => ReactNode",
       description: "Format function for the displayed value.",
+    },
+    {
+      name: "onValueChange",
+      type: "(next: number) => void",
+      description: "Receives the numeric value, after onChange.",
     },
     {
       name: "onChange",
       type: "ChangeEventHandler<HTMLInputElement>",
       description:
-        "Native input change event; use event.currentTarget.valueAsNumber for numeric state.",
+        "Native input change event.",
     },
     {
       name: "min",
@@ -71,7 +76,8 @@ export const sliderDoc: ComponentDoc = {
     "step",
     "size: sm | md | lg",
     "showValue",
-    "valueFormatter",
+    "formatValue",
+    "onValueChange",
     "value / defaultValue",
     "All range input attributes except type",
   ],
@@ -95,7 +101,7 @@ export const sliderDoc: ComponentDoc = {
   min={0}
   showValue
   size="lg"
-  valueFormatter={(value) => \`\${value}%\`}
+  formatValue={(value) => \`\${value}%\`}
 />`,
       },
     ] satisfies ComponentDoc["examples"]),
@@ -123,7 +129,7 @@ export const sliderDoc: ComponentDoc = {
         max={100}
         min={0}
         showValue
-        valueFormatter={(value) => `${value}%`}
+        formatValue={(value) => `${value}%`}
       />
     </Stack>
   ),

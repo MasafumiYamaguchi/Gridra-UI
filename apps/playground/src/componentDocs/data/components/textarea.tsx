@@ -13,6 +13,7 @@ export const textareaDoc: ComponentDoc = {
       { name: "invalid", type: "boolean", default: "false", description: "Applies invalid border styling." },
       { name: "value", type: "string", description: "Controlled value." },
       { name: "defaultValue", type: "string", description: "Uncontrolled default value." },
+      { name: "onValueChange", type: "(next: string) => void", description: "Receives only the text, after onChange." },
       { name: "className", type: "string", description: "Additional CSS classes." }
     ],
     options: ["value / defaultValue", "size: sm | md | lg", "invalid", "aria-invalid", "All textarea attributes"],

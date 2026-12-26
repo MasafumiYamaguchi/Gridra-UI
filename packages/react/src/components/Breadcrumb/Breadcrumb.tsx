@@ -4,6 +4,7 @@ import {
 } from "@gridra-ui/headless";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
+import { useLabels } from "../../internal/labels.js";
 
 type BreadcrumbSize = "sm" | "md" | "lg";
 
@@ -19,7 +20,7 @@ export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
 }
 
 export function Breadcrumb({
-  "aria-label": ariaLabel = "Breadcrumb",
+  "aria-label": ariaLabel,
   className,
   items,
   maxItems,
@@ -27,6 +28,7 @@ export function Breadcrumb({
   size = "md",
   ...props
 }: BreadcrumbProps) {
+  const text = useLabels().breadcrumb;
   const { visibleItems, getItemState } = useBreadcrumb({ items, maxItems });
 
   const rootClassName = cx(
@@ -38,7 +40,7 @@ export function Breadcrumb({
   return (
     <nav
       {...props}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? text.navigation}
       className={rootClassName}
     >
       <ol className="gridra-breadcrumb__list">
