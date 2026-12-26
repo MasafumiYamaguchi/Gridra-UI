@@ -8,7 +8,7 @@ export const inputDoc: ComponentDoc = {
   name: "Input",
   summary: "Text-like input styled with Gridra tokens.",
   description:
-    "Input is a wrapper around the native input element. It adds size variants, invalid styling, and maps the invalid prop to aria-invalid. Use the optional label for a simple labeled input; use Field when you also need hint/error content or horizontal field layout. All standard input attributes are forwarded.",
+    "Input is a wrapper around the native input element. It adds size variants, invalid styling, and maps the invalid prop to aria-invalid. Wrap it in Field to add a visible label, description, or error. All standard input attributes are forwarded.",
   importExample: 'import { Input } from "@gridra-ui/react";',
   props: [
     {
@@ -24,10 +24,10 @@ export const inputDoc: ComponentDoc = {
       description: "Applies invalid border styling and sets aria-invalid.",
     },
     {
-      name: "label",
-      type: "ReactNode",
+      name: "onValueChange",
+      type: "(next: string) => void",
       description:
-        "Optional visible label. The input is rendered inside Field when provided.",
+        "Receives only the text, after onChange. Not called when onChange calls preventDefault.",
     },
     {
       name: "type",
@@ -50,7 +50,7 @@ export const inputDoc: ComponentDoc = {
   options: [
     "type",
     "size: sm | md | lg",
-    "label",
+    "onValueChange",
     "invalid",
     "aria-invalid",
     "value / defaultValue",
@@ -59,7 +59,7 @@ export const inputDoc: ComponentDoc = {
   features: [
     "Defaults type to text.",
     "Invalid prop maps to aria-invalid unless explicitly overridden.",
-    "Optional label is associated with the input automatically.",
+    "Field connects its label and messages automatically.",
   ],
   examples: [
     {
@@ -79,7 +79,9 @@ export const inputDoc: ComponentDoc = {
       },
       {
         title: "Labeled input",
-        code: `<Input label="Project name" placeholder="Untitled" />`,
+        code: `<Field label="Project name">
+  <Input placeholder="Untitled" />
+</Field>`,
       },
     ] satisfies ComponentDoc["examples"]),
   ],

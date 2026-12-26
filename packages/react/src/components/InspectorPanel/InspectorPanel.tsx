@@ -5,6 +5,7 @@ import {
 } from "@gridra-ui/headless";
 import type { HTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
+import { mergeLabels, useLabels, type Labels } from "../../internal/labels.js";
 import { Field } from "../Field/index.js";
 import { Input } from "../Input/index.js";
 import { Panel } from "../Panel/index.js";
@@ -24,16 +25,19 @@ export interface InspectorPanelProps extends Omit<
   onPatch?: (patch: InspectorPatch) => void;
   onCommit?: () => void;
   disabled?: boolean;
+  labels?: Partial<Labels["inspectorPanel"]>;
 }
 
 export function InspectorPanel({
   className,
   disabled = false,
+  labels,
   node: selected,
   onCommit,
   onPatch,
   ...props
 }: InspectorPanelProps) {
+  const text = mergeLabels(useLabels().inspectorPanel, labels);
   const {
     fieldId,
     node,
@@ -46,12 +50,12 @@ export function InspectorPanel({
   return (
     <Panel
       className={cx("gridra-inspector-panel", className)}
-      heading="Inspector"
+      heading={text.title}
       {...props}
     >
       {node ? (
         <div className="gridra-inspector-panel__fields">
-          <Field htmlFor={`${fieldId}-label`} label="Label">
+          <Field htmlFor={`${fieldId}-label`} label={text.label}>
             <Input
               data-testid="inspector-label"
               id={`${fieldId}-label`}
@@ -66,7 +70,7 @@ export function InspectorPanel({
               value={String(node.label ?? "")}
             />
           </Field>
-          <Field htmlFor={`${fieldId}-x`} label="X">
+          <Field htmlFor={`${fieldId}-x`} label={text.column}>
             <Input
               data-testid="inspector-x"
               id={`${fieldId}-x`}
@@ -78,7 +82,7 @@ export function InspectorPanel({
               value={node.cell.column}
             />
           </Field>
-          <Field htmlFor={`${fieldId}-y`} label="Y">
+          <Field htmlFor={`${fieldId}-y`} label={text.row}>
             <Input
               data-testid="inspector-y"
               id={`${fieldId}-y`}
@@ -90,7 +94,7 @@ export function InspectorPanel({
               value={node.cell.row}
             />
           </Field>
-          <Field htmlFor={`${fieldId}-w`} label="W">
+          <Field htmlFor={`${fieldId}-w`} label={text.columnSpan}>
             <Input
               data-testid="inspector-w"
               id={`${fieldId}-w`}
@@ -102,7 +106,7 @@ export function InspectorPanel({
               value={node.cell.columnSpan ?? 1}
             />
           </Field>
-          <Field htmlFor={`${fieldId}-h`} label="H">
+          <Field htmlFor={`${fieldId}-h`} label={text.rowSpan}>
             <Input
               data-testid="inspector-h"
               id={`${fieldId}-h`}
@@ -118,7 +122,7 @@ export function InspectorPanel({
       ) : (
         <div className="gridra-inspector-panel__empty">
           <span className="gridra-inspector-panel__empty-text">
-            No node selected
+            {text.empty}
           </span>
         </div>
       )}

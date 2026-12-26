@@ -130,9 +130,9 @@ describe("Select", () => {
 });
 
 describe("Field", () => {
-  it("associates its label with a control and renders hint text", () => {
+  it("associates its label with a control and renders description text", () => {
     render(
-      <Field hint="Minimum is 1" htmlFor="columns" label="Columns">
+      <Field description="Minimum is 1" htmlFor="columns" label="Columns">
         <Input id="columns" />
       </Field>
     );
@@ -141,9 +141,9 @@ describe("Field", () => {
     expect(screen.getByText("Minimum is 1").className).toContain("gridra-field__hint");
   });
 
-  it("renders errors instead of hints", () => {
+  it("renders errors instead of descriptions", () => {
     render(
-      <Field error="Required" hint="Optional hint" htmlFor="name" label="Name">
+      <Field error="Required" description="Optional hint" htmlFor="name" label="Name">
         <Input id="name" />
       </Field>
     );
@@ -152,12 +152,11 @@ describe("Field", () => {
     expect(screen.queryByText("Optional hint")).toBeNull();
   });
 
-  it("supports required, disabled, orientation, and hint/error ids", () => {
+  it("supports required, disabled, orientation, and generated description and error ids", () => {
     const { rerender } = render(
       <Field
+        description="Useful hint"
         disabled
-        hint="Useful hint"
-        hintId="columns-hint"
         htmlFor="columns"
         label="Columns"
         orientation="horizontal"
@@ -171,11 +170,11 @@ describe("Field", () => {
     expect(field?.className).toContain("gridra-field--horizontal");
     expect(field?.className).toContain("gridra-field--disabled");
     expect(field?.className).toContain("gridra-field--required");
-    expect(screen.getByText("Useful hint").getAttribute("id")).toBe("columns-hint");
+    expect(screen.getByText("Useful hint").getAttribute("id")).toBe("columns-field-description");
     expect(screen.getByText("*")).toBeTruthy();
 
     rerender(
-      <Field error="Required" errorId="columns-error" htmlFor="columns" label="Columns">
+      <Field error="Required" htmlFor="columns" label="Columns">
         <Input id="columns" />
       </Field>
     );
@@ -204,15 +203,15 @@ describe("Field", () => {
     expect(screen.getByLabelText("Name")).toBeTruthy();
   });
 
-  it("does not automatically wire hint ids or disabled state into child controls", () => {
+  it("wires the description and disabled state into the control matching htmlFor", () => {
     render(
-      <Field disabled hint="Useful hint" hintId="name-hint" htmlFor="name" label="Name">
+      <Field disabled description="Useful hint" htmlFor="name" label="Name">
         <Input id="name" />
       </Field>
     );
-    const input = screen.getByLabelText("Name");
+    const input = screen.getByLabelText("Name") as HTMLInputElement;
 
-    expect(input.hasAttribute("aria-describedby")).toBe(false);
-    expect((input as HTMLInputElement).disabled).toBe(false);
+    expect(input.getAttribute("aria-describedby")).toBe(screen.getByText("Useful hint").id);
+    expect(input.disabled).toBe(true);
   });
 });

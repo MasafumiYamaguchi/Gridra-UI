@@ -1,4 +1,5 @@
 import { useDialog } from "@gridra-ui/headless";
+import { FieldContext } from "@gridra-ui/headless/internal";
 import {
   Children,
   cloneElement,
@@ -11,6 +12,7 @@ import {
 import { createPortal } from "react-dom";
 import { cx } from "../../internal/classNames.js";
 import { getChildRef } from "../../internal/getChildRef.js";
+import { useLabels } from "../../internal/labels.js";
 import { renderLayerContent, type LayerContent } from "../../internal/layerContent.js";
 import { getPortalTarget } from "../../internal/theme.js";
 import { usePortalTheme } from "../../internal/portalTheme.js";
@@ -43,7 +45,7 @@ export function Dialog({
   actions,
   children,
   className,
-  closeLabel = "Close dialog",
+  closeLabel,
   closeOnEscape = true,
   closeOnOutsidePress = true,
   defaultOpen = false,
@@ -58,6 +60,7 @@ export function Dialog({
   trigger,
   ...props
 }: DialogProps) {
+  const text = useLabels().dialog;
   const {
     open: isOpen,
     portalMounted,
@@ -143,7 +146,7 @@ export function Dialog({
                   {showCloseButton ? (
                     <button
                       {...getCloseProps({
-                        "aria-label": closeLabel,
+                        "aria-label": closeLabel ?? text.close,
                         className: "gridra-dialog__close",
                       })}
                     >
@@ -151,12 +154,17 @@ export function Dialog({
                     </button>
                   ) : null}
                 </header>
+                {/* 外側のFieldのラベルやエラーを、中の入力欄に結び付けない。 */}
                 <div className="gridra-dialog__body">
-                  {renderLayerContent(children, close)}
+                  <FieldContext.Provider value={null}>
+                    {renderLayerContent(children, close)}
+                  </FieldContext.Provider>
                 </div>
                 {hasActions ? (
                   <footer className="gridra-dialog__actions">
-                    {renderedActions}
+                    <FieldContext.Provider value={null}>
+                      {renderedActions}
+                    </FieldContext.Provider>
                   </footer>
                 ) : null}
               </div>

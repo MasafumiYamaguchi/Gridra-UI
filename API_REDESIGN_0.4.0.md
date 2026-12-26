@@ -64,8 +64,8 @@
 | `GridraSnapGuide` | `SnapGuide` | `placement` → `cell`。縦の線は `column` だけ、横の線は `row` だけでもよい（長さは1マス分。伸ばすときは `rowSpan` か `columnSpan` を指定する）。`active` と `visible` は廃止 | `orientation` `position` `start` `end` |
 | `GridraSnapGuides` | `SnapGuides` | なし | `guides` |
 | `GridraMinimap` | `Minimap` | `gridColumns` → `columns`、`gridRows` → `rows`、`nodes` の `placement` → `cell`。`showViewport` は廃止し、`viewport` を渡さなければ表示しない | `nodes` `selectedIds` `viewport` |
-| `GridraInspectorPanel` | `InspectorPanel` | `selectedNode` → `node`、`onChange` → `onPatch`。場所の `x / y / w / h` → `cell` の `column / row / columnSpan / rowSpan` | `onCommit` `disabled` |
-| `GridraPropertiesPanel` | `PropertiesPanel` | `selectedNodeId` と `selectedNodeType` と `value` → `node={{ id, type, properties }}`、`onChange` → `onPatch` | `schema` `disabled` |
+| `GridraInspectorPanel` | `InspectorPanel` | `selectedNode` → `node`、`onChange` → `onPatch`。場所の `x / y / w / h` → `cell` の `column / row / columnSpan / rowSpan`。`labels` を追加 | `onCommit` `disabled` |
+| `GridraPropertiesPanel` | `PropertiesPanel` | `selectedNodeId` と `selectedNodeType` と `value` → `node={{ id, type, properties }}`、`onChange` → `onPatch`。`labels` を追加 | `schema` `disabled` |
 | `GridraSelectableGrid` | `SelectableGrid` | `selectedId` → `value`、`defaultSelectedId` → `defaultValue`、`onSelectionChange` → `onValueChange`、`emptyState` → `empty` | `items` `columns` `className` `renderItem` |
 | `GridraCanvasOverlay` | `CanvasOverlay` | なし | `width` `height` `segments` `previewPath` `selectionRect` `snapGuides` `gridLines` `onConnectionSelect` |
 | `GridraDragHandle` | `DragHandle` | なし | `children` `position` |
@@ -109,7 +109,7 @@ Sidebar の `side` は `"left" | "right"` のまま変えず、専用の型も�
 | `GridraTooltip` | `Tooltip` | `placement` → `side`、`showDelay` → `openDelay`、`maxWidth` → `style` | `children` `content` `size` `open` `defaultOpen` `onOpenChange` `disabled` |
 | `GridraDropdownMenu` | `DropdownMenu` | `children` → `trigger`、`onAction` → 項目の `onSelect`、`placement` → `side`、`closeOnOutsidePointerDown` → `closeOnOutsidePress`、`closeOnAction` → `closeOnSelect`、`minWidth` `maxWidth` → `style` | `items` `size` `open` `defaultOpen` `onOpenChange` `disabled` `closeOnEscape` |
 | `GridraContextMenu` | `ContextMenu` | `onAction` → 項目の `onSelect`、`closeOnOutsidePointerDown` → `closeOnOutsidePress`、`closeOnAction` → `closeOnSelect`、`minWidth` `maxWidth` → `style` | `children` `items` `size` `open` `defaultOpen` `onOpenChange` `disabled` `closeOnEscape` |
-| `GridraCommandPalette` | `CommandPalette` | `onAction` → 項目の `onSelect`、`closeOnAction` → `closeOnSelect`、`emptyLabel` → `empty`。`trigger` と `closeOnOutsidePress` を追加 | `theme` `items` `open` `defaultOpen` `onOpenChange` `placeholder` `title` `size` `query` `defaultQuery` `onQueryChange` `closeOnEscape` `showCloseButton` |
+| `GridraCommandPalette` | `CommandPalette` | `onAction` → 項目の `onSelect`、`closeOnAction` → `closeOnSelect`、`emptyLabel` → `empty`。`trigger` と `closeOnOutsidePress`、`labels`（閉じるボタンの名前 `close` だけ）を追加 | `theme` `items` `open` `defaultOpen` `onOpenChange` `placeholder` `title` `size` `query` `defaultQuery` `onQueryChange` `closeOnEscape` `showCloseButton` |
 
 ### Cue
 
@@ -146,14 +146,25 @@ Pagination は、ページと件数の2つの値を持つため、`value` では
 | `GridraTextarea` | `Textarea` | `onValueChange` を追加 | `invalid` `size` |
 | `GridraSelect` | `Select` | `onValueChange` を追加 | `invalid` `size` |
 | `GridraSlider` | `Slider` | `valueFormatter` → `formatValue`。数値を受け取る `onValueChange` を追加 | `showValue` `size` |
-| `GridraCheckbox` | `Checkbox` | `onCheckedChange` を追加。`label` に文字列以外も渡せる | `description` `invalid` `label` `size` |
-| `GridraSwitch` | `Switch` | `defaultChecked` を追加。`label` に文字列以外も渡せる | `checked` `description` `invalid` `label` `onCheckedChange` `size` |
+| `GridraCheckbox` | `Checkbox` | `onCheckedChange`（`next` だけ）を追加。`label` に文字列以外も渡せる | `description` `invalid` `label` `size` |
+| `GridraSwitch` | `Switch` | `defaultChecked` を追加。`onCheckedChange` は `next` だけを受け取る。`label` に文字列以外も渡せる | `checked` `description` `invalid` `label` `onCheckedChange` `size` |
 | `GridraRadio` | `Radio` | `label` に文字列以外も渡せる | `description` `invalid` `label` `size` |
 | `GridraLabel` | `Label` | なし | HTML の `label` と同じ |
 | `GridraButton` | `Button` | なし | `fullWidth` `loading` `pressed` `size` `variant` |
 | `GridraIconButton` | `IconButton` | なし | `loading` `label` `pressed` `size` `variant` |
 
 `onChange` は HTML と同じイベントを受け取る。値だけ欲しいときに `onValueChange` を使う。
+どちらも渡すと `onChange` が先に呼ばれ、そこで `preventDefault()` すると値の通知は呼ばれない。
+
+`Field` は次の規則で入力欄と結び付く。対象は Input、Textarea、Select、Checkbox、Radio、Switch、Slider で、`Stack` などで囲んでもよい。
+
+- `htmlFor` がなく、入力欄が1つなら、その入力欄を自動で結び付ける（ラベル、説明かエラー、必須、無効、エラー状態）。入力欄に書いた値が優先する。
+- `htmlFor` があれば、`id` が同じ1つだけを結び付ける。`id` のない入力欄に `htmlFor` の値を補うことはしない。
+- `htmlFor` がなく2つ以上なら、どれも結び付けない。あとから入力欄が増える時は、最初から `htmlFor` と `id` を指定する。`type="hidden"` は数えない。
+- `Field` の `disabled` は、入れ子の `Field` も含めて、中のすべてに効く。
+- GRIDRA 以外の入力欄は `htmlFor` を使う。`aria-describedby` には `${htmlFor}-field-description` か `${htmlFor}-error` を指定できる。
+- Dialog、Popover、HoverCard の中身にある入力欄は、外側の `Field` と結び付けない。
+- ラジオボタンのまとまりには、名前を付けた `role="radiogroup"` が別に必要になる。
 
 ### 画面を組む部品
 
@@ -161,7 +172,7 @@ Pagination は、ページと件数の2つの値を持つため、`value` では
 | --- | --- | --- | --- |
 | `GridraPanel` | `Panel` | `heading` → `title`、`header` → `actions`。見た目に影響していない `position` は廃止 | なし |
 | `GridraSidebar` | `Sidebar` | なし | `side` `open` `defaultOpen` `onOpenChange` `width` `collapsedWidth` `resizable` `minWidth` `maxWidth` `toggleSize` |
-| `GridraSidebarToggle` | `SidebarToggle` | なし | `open` `defaultOpen` `onOpenChange` |
+| `GridraSidebarToggle` | `SidebarToggle` | `labels` を追加 | `open` `defaultOpen` `onOpenChange` |
 | `GridraSplitPane` | `SplitPane` | `size` → `sizes`、`defaultSize` → `defaultSizes`、`onSizeChange` → `onSizesChange`。2分割でも配列で渡す | `orientation` `sizes` `defaultSizes` `minSize` `maxSize` `onSizesChange` |
 | `GridraBox` | `Box` | なし | `as` `border` `display` `fullHeight` `fullWidth` `gap` `minHeightZero` `minWidthZero` `padding` `paddingX` `paddingY` `radius` `scroll` `surface` |
 | `GridraStack` | `Stack` | なし | `align` `direction` `gap` `inline` `justify` `reverse` `rowGap` `separator` `wrap` |
@@ -282,9 +293,10 @@ hook が返すまとまりを、試験導入中の用語で Rig と呼ぶ。**Ri
 | `useSplitPane` | `currentSizes` → `sizes`、`currentSize` と `isThreePane` は廃止 |
 | `useInspectorPanel` | `selectedNode` → `node`、`handleLabelChange` → `changeLabel`、`handlePlacementChange` → `changeCell` |
 | `usePropertiesPanel` | `handleChange` → `changeValue` |
-| `useField` | `resolvedHintId` → `descriptionId`、`resolvedErrorId` → `errorId`、`resolvedDisabled` → `disabled`、`resolvedRequired` → `required`、`resolvedInvalid` → `invalid`、`hintProps` → `descriptionProps` |
+| `useField` | `resolvedHintId` → `descriptionId`、`resolvedErrorId` → `errorId`、`resolvedDisabled` → `disabled`、`resolvedRequired` → `required`、`resolvedInvalid` → `invalid`、`hintProps` → `descriptionProps`。受け取る `hasHint` は `hasDescription` にし、`hintId` と `errorId` は廃止。`messageId` を追加 |
 | `getToolbar` | `getActionProps` → `getItemProps` |
-| `useCanvas` `useCheckbox` `useRadio` `useSlider` `useToastQueue` `getAvatar` `getProgress` `getButtonProps` `getIconButtonProps` `getSwitchProps` | なし |
+| `useSlider` | `onValueChange` を受け取る。戻り値は変えない |
+| `useCanvas` `useCheckbox` `useRadio` `useToastQueue` `getAvatar` `getProgress` `getButtonProps` `getIconButtonProps` `getSwitchProps` | なし |
 
 ## 動きが変わるもの
 
@@ -308,6 +320,13 @@ hook が返すまとまりを、試験導入中の用語で Rig と呼ぶ。**Ri
 固定の英語をなくすため、文言を持つ部品は Stepper と同じ `labels` を受け取る。
 使うたびに日本語を渡さなくて済むように、アプリ全体の文言を1回だけ指定できる `LabelsProvider` も用意する。
 置かなければ今までどおり英語になる。
+
+- `labels` は部品ごと、文言ごとに一部だけ指定できる。`undefined` は指定なしとして扱う。
+- 優先順は、部品の元からある props（`aria-label`、`closeLabel`、`title`、`empty`、`placeholder`、`label`）、部品の `labels`、一番近い `LabelsProvider`、外側の `LabelsProvider`、英語の順。
+- `labels` を受け取るのは Stepper、Pagination、CommandPalette（`close` だけ）、InspectorPanel、PropertiesPanel、SidebarToggle。
+  Breadcrumb、Dialog、NavMenu、SelectableGrid、Spinner は `LabelsProvider` と元からある props で指定する。
+- Pagination の件数を選ぶ欄には名前がなかったので、`pageSize`（英語は "Items per page"）を付ける。
+- 文言の型は `Labels`、`StepperLabels`、`PaginationLabels` を公開する。
 
 ## 今回は変えないもの
 
@@ -338,4 +357,4 @@ PR はまとめて 0.4.0 として公開する。途中の状態は npm に公�
 | --- | --- |
 | 6番目 | Alert などは `tone` の一部だけに対応している。6種類すべてに増やすか、部品ごとに選べる範囲を決めるか |
 | 公開前 | CSS のクラス名が部品名と違うもの（`NavMenu` の `gridra-menu` など）を `MIGRATION.md` に載せる |
-| 公開前 | 廃止した props のうち、型エラーにならずに動きが変わるものを `MIGRATION.md` で注意する。JavaScript で InspectorPanel と PropertiesPanel に `onChange` を残した場合と、SnapGuides の `guides` に `active` か `visible` を残した場合（隠していた線が表示される）。Dialog で `children` に開くボタンを残した場合も、ボタンが本文の中に入ってしまう。メニューに `onAction` を残した場合（何も実行されない）と、Accordion の `value` に文字列を渡した場合（何も開かない） |
+| 公開前 | 廃止した props のうち、型エラーにならずに動きが変わるものを `MIGRATION.md` で注意する。JavaScript で InspectorPanel と PropertiesPanel に `onChange` を残した場合と、SnapGuides の `guides` に `active` か `visible` を残した場合（隠していた線が表示される）。Dialog で `children` に開くボタンを残した場合も、ボタンが本文の中に入ってしまう。メニューに `onAction` を残した場合（何も実行されない）と、Accordion の `value` に文字列を渡した場合（何も開かない）。Input に `label`（何も表示されない）、Field に `control` か `hint`（描画されない）、Slider に `valueFormatter`（無視される）を残した場合も同じ。TypeScript でも型エラーにならない変化として、`children` に入力欄を置いた Field の `disabled` `required` `error` が入力欄にも効くこと、`checked` を渡さない Switch が自分で切り替わること、Field の説明の `id` の末尾が `-hint` から `-field-description` に変わることも載せる |

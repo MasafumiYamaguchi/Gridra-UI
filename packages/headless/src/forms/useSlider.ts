@@ -1,10 +1,13 @@
 import { useState, type InputHTMLAttributes, type ChangeEvent } from "react";
+import { composeHandlers } from "../internal/composeHandlers.js";
 import type { MergeProps } from "../internal/getterProps.js";
 
-export type UseSliderOptions = Omit<
-  InputHTMLAttributes<HTMLInputElement>,
-  "type"
->;
+type SliderInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
+
+export interface UseSliderOptions extends SliderInputProps {
+  /** 値を数値で受け取る。イベントが必要な時はonChangeを使う。 */
+  onValueChange?: (next: number) => void;
+}
 
 /** native rangeと表示値のcontrolled/uncontrolled状態を共有する。 */
 export function useSlider({
@@ -12,10 +15,11 @@ export function useSlider({
   defaultValue,
   min,
   onChange,
+  onValueChange,
   ...props
 }: UseSliderOptions = {}): {
   displayNumericValue: number;
-  inputProps: MergeProps<UseSliderOptions, {
+  inputProps: MergeProps<SliderInputProps, {
     defaultValue: InputHTMLAttributes<HTMLInputElement>["defaultValue"];
     min: InputHTMLAttributes<HTMLInputElement>["min"];
     onChange: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -34,8 +38,9 @@ export function useSlider({
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     // controlled時は表示に使われないが、uncontrolledへ戻った場合に備えて常に更新する。
     // 表示値用stateを更新した後、ネイティブのonChangeもそのまま通知する。
-    setUncontrolledValue(getDisplayValue(event.currentTarget.value));
-    onChange?.(event);
+    const next = getDisplayValue(event.currentTarget.value);
+    setUncontrolledValue(next);
+    composeHandlers(onChange, () => onValueChange?.(next))(event);
   };
 
   return {

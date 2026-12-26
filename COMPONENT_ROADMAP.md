@@ -129,6 +129,7 @@ do not create a matching headless component for every styled component.
 - [x] `IconButton`
 - [x] `Input`
 - [x] `Label`
+- [x] `LabelsProvider`
 - [x] `NavMenu`
 - [x] `Radio`
 - [x] `Select`

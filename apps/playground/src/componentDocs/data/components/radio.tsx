@@ -13,8 +13,8 @@ export const radioDoc: ComponentDoc = {
   props: [
     {
       name: "label",
-      type: "string",
-      description: "Label text shown next to the radio.",
+      type: "ReactNode",
+      description: "Label shown next to the radio.",
     },
     {
       name: "description",

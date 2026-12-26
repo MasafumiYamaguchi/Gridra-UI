@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRef } from "react";
+import { Field } from "../Field";
 import { Input } from "./Input";
 
 afterEach(() => {
@@ -83,8 +84,8 @@ describe("Input", () => {
     expect(input.className).toContain("custom-input");
   });
 
-  it("associates an optional label and generates an id when needed", () => {
-    render(<Input label="Project name" placeholder="Untitled" required />);
+  it("takes its label from Field and generates an id when needed", () => {
+    render(<Field label="Project name"><Input placeholder="Untitled" required /></Field>);
 
     const input = screen.getByLabelText(/Project name/) as HTMLInputElement;
 
@@ -93,8 +94,8 @@ describe("Input", () => {
     expect(input.closest(".gridra-field")).not.toBeNull();
   });
 
-  it("preserves an explicit id when rendering its optional label", () => {
-    render(<Input id="project-name" label="Project name" />);
+  it("preserves an explicit id inside Field", () => {
+    render(<Field label="Project name"><Input id="project-name" /></Field>);
 
     expect(screen.getByLabelText("Project name").id).toBe("project-name");
   });
@@ -105,7 +106,7 @@ describe("Input", () => {
     render(
       <>
         <Input aria-label="Bare" ref={bareRef} />
-        <Input label="Labelled" ref={labelledRef} />
+        <Field label="Labelled"><Input ref={labelledRef} /></Field>
       </>,
     );
 

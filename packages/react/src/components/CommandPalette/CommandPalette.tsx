@@ -15,6 +15,7 @@ import {
 import { createPortal } from "react-dom";
 import { cx } from "../../internal/classNames.js";
 import { getChildRef } from "../../internal/getChildRef.js";
+import { mergeLabels, useLabels, type Labels } from "../../internal/labels.js";
 import { getPortalTarget } from "../../internal/theme.js";
 import { usePortalTheme } from "../../internal/portalTheme.js";
 
@@ -50,6 +51,8 @@ export interface CommandPaletteProps extends Omit<
   closeOnEscape?: boolean;
   closeOnOutsidePress?: boolean;
   showCloseButton?: boolean;
+  /** 閉じるボタンの名前。ほかの文言は同じ名前のpropsで指定する。 */
+  labels?: Partial<Pick<Labels["commandPalette"], "close">>;
 }
 
 export function CommandPalette({
@@ -59,21 +62,26 @@ export function CommandPalette({
   closeOnSelect = true,
   defaultOpen = false,
   defaultQuery = "",
-  empty = "No commands found.",
+  empty,
   items,
+  labels,
   onOpenChange,
   onQueryChange,
   open,
-  placeholder = "Search commands...",
+  placeholder,
   query,
   showCloseButton = true,
   size = "md",
   style,
-  title = "Command Palette",
+  title,
   theme,
   trigger,
   ...props
 }: CommandPaletteProps) {
+  const text = mergeLabels<Labels["commandPalette"]>(useLabels().commandPalette, labels);
+  // nullを渡した時は何も表示しないので、undefinedの時だけ置き換える。
+  const titleContent = title === undefined ? text.title : title;
+  const emptyContent = empty === undefined ? text.empty : empty;
   const {
     open: isOpen,
     portalMounted,
@@ -161,7 +169,7 @@ export function CommandPalette({
   // 結果なし、グループ表示、フラット表示の順に判定して一覧の中身を決める。
   const renderList = () => {
     if (filteredCommands.length === 0) {
-      return <div className="gridra-command-palette__empty">{empty}</div>;
+      return <div className="gridra-command-palette__empty">{emptyContent}</div>;
     }
 
     if (!hasGrouping) {
@@ -205,11 +213,11 @@ export function CommandPalette({
           >
             <header className="gridra-command-palette__header">
               <h2 className="gridra-command-palette__title" id={titleId}>
-                {title}
+                {titleContent}
               </h2>
               {showCloseButton ? (
                 <button
-                  aria-label="Close"
+                  aria-label={text.close}
                   className="gridra-command-palette__close"
                   onClick={close}
                   type="button"
@@ -220,7 +228,7 @@ export function CommandPalette({
             </header>
             <div className="gridra-command-palette__search">
               <input
-                {...getInputProps({ placeholder })}
+                {...getInputProps({ placeholder: placeholder ?? text.placeholder })}
                 className="gridra-command-palette__input"
               />
             </div>

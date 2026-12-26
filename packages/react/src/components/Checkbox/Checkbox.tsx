@@ -1,6 +1,8 @@
 import { useCheckbox } from "@gridra-ui/headless";
+import { useFieldControl } from "@gridra-ui/headless/internal";
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
+import { withValueChange } from "../../internal/valueChange.js";
 
 type CheckboxSize = "sm" | "md" | "lg";
 
@@ -11,22 +13,37 @@ export interface CheckboxProps extends Omit<
 > {
   description?: ReactNode;
   invalid?: boolean;
-  label?: string;
+  label?: ReactNode;
+  /** チェックの有無だけを受け取る。イベントが必要な時はonChangeを使う。 */
+  onCheckedChange?: (next: boolean) => void;
   size?: CheckboxSize;
 }
 
-export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox({
-  "aria-invalid": ariaInvalid,
-  className,
-  description,
-  invalid = false,
-  label,
-  size = "md",
-  ...props
-}, ref) {
+export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
+  checkboxProps,
+  ref,
+) {
+  const {
+    "aria-invalid": ariaInvalid,
+    className,
+    description,
+    invalid = false,
+    label,
+    onChange,
+    onCheckedChange,
+    size = "md",
+    ...props
+  } = useFieldControl(checkboxProps, {
+    supportsInvalid: true,
+    hasControlDescription: Boolean(checkboxProps.description),
+  });
   // id/descriptionId/aria-invalidの解決はuseCheckboxに任せ、Checkbox本体はlabel構造と見た目に集中する。
   const { descriptionId, inputProps } = useCheckbox({
-    inputProps: { ...props, "aria-invalid": ariaInvalid },
+    inputProps: {
+      ...props,
+      "aria-invalid": ariaInvalid,
+      onChange: withValueChange(onChange, onCheckedChange, (input) => input.checked),
+    },
     hasDescription: Boolean(description),
     invalid,
   });

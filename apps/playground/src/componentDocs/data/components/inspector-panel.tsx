@@ -36,6 +36,12 @@ export const inspectorPanelDoc: ComponentDoc = {
       description: "Disables all inputs and suppresses onPatch.",
     },
     {
+      name: "labels",
+      type: "Partial<Labels[\"inspectorPanel\"]>",
+      description:
+        "Localize title, label, column, row, columnSpan, rowSpan, and empty.",
+    },
+    {
       name: "className",
       type: "string",
       description: "Additional CSS classes.",
@@ -46,6 +52,7 @@ export const inspectorPanelDoc: ComponentDoc = {
     "onPatch",
     "onCommit",
     "disabled",
+    "labels",
     "HTML aside attributes",
   ],
   features: [

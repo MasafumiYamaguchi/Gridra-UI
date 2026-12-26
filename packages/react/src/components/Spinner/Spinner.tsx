@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
+import { useLabels } from "../../internal/labels.js";
 
 type SpinnerSize = "sm" | "md" | "lg" | number | string;
 type SpinnerSpeed = "slow" | "normal" | "fast";
@@ -13,14 +14,16 @@ export interface SpinnerProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 export function Spinner({
+  "aria-label": ariaLabel,
   className,
-  label = "Loading",
+  label,
   size = "md",
   speed = "normal",
   style,
   tone = "default",
   ...props
 }: SpinnerProps) {
+  const text = useLabels().spinner;
   // preset名はmodifier class、それ以外のサイズはCSS変数で表現する。
   const spinnerClassName = cx(
     "gridra-spinner",
@@ -35,7 +38,7 @@ export function Spinner({
   } as CSSProperties;
 
   return (
-    <span aria-label={label} className={spinnerClassName} role="status" style={spinnerStyle} {...props}>
+    <span aria-label={ariaLabel ?? label ?? text.loading} className={spinnerClassName} role="status" style={spinnerStyle} {...props}>
       <span className="gridra-spinner__track" aria-hidden="true" />
     </span>
   );

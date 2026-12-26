@@ -29,6 +29,7 @@ export * from "./components/SelectableGrid/index.js";
 export * from "./components/Input/index.js";
 export * from "./components/Kbd/index.js";
 export * from "./components/Label/index.js";
+export * from "./components/LabelsProvider/index.js";
 export * from "./components/List/index.js";
 export * from "./components/Minimap/index.js";
 export * from "./components/NavMenu/index.js";

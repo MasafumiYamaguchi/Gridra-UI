@@ -1,4 +1,5 @@
-import { getSwitchProps } from "@gridra-ui/headless";
+import { getSwitchProps, useControllableValue } from "@gridra-ui/headless";
+import { useFieldControl } from "@gridra-ui/headless/internal";
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
@@ -9,26 +10,40 @@ export interface SwitchProps extends Omit<
   "role"
 > {
   checked?: boolean;
+  /** checkedを渡さない時の最初の状態。 */
+  defaultChecked?: boolean;
   description?: ReactNode;
   invalid?: boolean;
-  label?: string;
-  onCheckedChange?: (checked: boolean) => void;
+  label?: ReactNode;
+  onCheckedChange?: (next: boolean) => void;
   size?: SwitchSize;
 }
 
-export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch({
-  checked = false,
-  className,
-  description,
-  invalid = false,
-  label,
-  onCheckedChange,
-  onClick,
-  size = "md",
-  type = "button",
-  ...props
-}, ref) {
-  // checkedは外部が保持するcontrolled値で、コンポーネント内では反転後の値だけを通知する。
+export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch(
+  switchProps,
+  ref,
+) {
+  const {
+    checked: checkedProp,
+    className,
+    defaultChecked = false,
+    description,
+    invalid = false,
+    label,
+    onCheckedChange,
+    onClick,
+    size = "md",
+    type = "button",
+    ...props
+  } = useFieldControl(switchProps, {
+    supportsInvalid: true,
+    usesAriaRequired: true,
+  });
+  const [checked, setChecked] = useControllableValue(
+    checkedProp,
+    defaultChecked,
+    (next) => onCheckedChange?.(next),
+  );
   const switchClassName = cx(
     "gridra-switch",
     `gridra-switch--${size}`,
@@ -42,7 +57,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
       {...getSwitchProps({
         checked,
         invalid,
-        onCheckedChange,
+        onCheckedChange: setChecked,
         onClick,
         type,
         ...props,

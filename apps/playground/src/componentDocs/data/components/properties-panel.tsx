@@ -36,6 +36,12 @@ export const propertiesPanelDoc: ComponentDoc = {
       description: "Disables all controls and suppresses onPatch.",
     },
     {
+      name: "labels",
+      type: "Partial<Labels[\"propertiesPanel\"]>",
+      description:
+        "Localize title and empty.",
+    },
+    {
       name: "className",
       type: "string",
       description: "Additional CSS classes.",
@@ -46,6 +52,7 @@ export const propertiesPanelDoc: ComponentDoc = {
     "schema",
     "onPatch",
     "disabled",
+    "labels",
     "HTML aside attributes",
   ],
   features: [

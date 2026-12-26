@@ -80,7 +80,7 @@ export default function App() {
             value={opacity}
             onChange={(event) => setOpacity(event.currentTarget.valueAsNumber)}
             showValue
-            valueFormatter={(value) => `${value}%`}
+            formatValue={(value) => `${value}%`}
           />
         </div>
         <div>Inspector</div>
@@ -91,6 +91,25 @@ export default function App() {
 ```
 
 This example is also compiled as [QuickStart.tsx](apps/playground/src/QuickStart.tsx). `base.css` is required for component styles and default tokens; `themes.css` adds the five theme classes. A theme class alone does not load CSS. For uncontrolled sizing, replace `sizes` and `onSizesChange` with `defaultSizes={[30, 40, 30]}`. Two-pane layouts use `size` / `defaultSize` / `onSizeChange` instead. Defaults initialize state once; controlled values must be updated by the owner.
+
+## Forms and translation
+
+Put a control inside `Field` to connect its label, description or error, and state without IDs:
+
+```tsx
+<Field label="Name" description="Shown to teammates" required>
+  <Input onValueChange={setName} />
+</Field>
+```
+
+With several controls in one Field, only the one whose `id` equals `htmlFor` is linked.
+Built-in text is English by default; translate it once with `LabelsProvider`:
+
+```tsx
+<LabelsProvider labels={{ dialog: { close: "閉じる" }, spinner: { loading: "読み込み中" } }}>
+  <App />
+</LabelsProvider>
+```
 
 ## Parent-free components and canvas interactions
 
@@ -164,7 +183,7 @@ GRIDRA UI includes primitives for dense application surfaces:
 
 - Spatial editing: canvas area, nodes, minimap, selection, drag/resize handles, connection handles, snap guides.
 - Panels and layout: panels, sidebars, split panes, stack/inline/cluster/grid layout utilities.
-- Controls: buttons, icon buttons, inputs, selects, checkboxes, radios, switches, sliders, fields, labels.
+- Controls: buttons, icon buttons, inputs, selects, checkboxes, radios, switches, sliders, fields, labels, translatable built-in text.
 - Overlays and interaction: tooltips, popovers, dialogs, dropdown menus, context menus, command palettes, hover cards.
 - Navigation and feedback: tabs, breadcrumbs, accordions, tree views, pagination, steppers, alerts, toasts, progress, skeletons, empty states.
 - Chronological display: timeline for portfolio history, career milestones, and project activity.

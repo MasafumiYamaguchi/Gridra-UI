@@ -13,10 +13,11 @@ export const selectDoc: ComponentDoc = {
       { name: "invalid", type: "boolean", default: "false", description: "Applies invalid border styling and sets aria-invalid." },
       { name: "value", type: "string", description: "Controlled value." },
       { name: "defaultValue", type: "string", description: "Uncontrolled default value." },
+      { name: "onValueChange", type: "(next: string) => void", description: "Receives only the selected value, after onChange." },
       { name: "children", type: "ReactNode", description: "option elements." },
       { name: "className", type: "string", description: "Additional CSS classes." }
     ],
-    options: ["value / defaultValue", "children option elements", "size: sm | md | lg", "invalid", "aria-invalid", "All select attributes"],
+    options: ["value / defaultValue", "children option elements", "size: sm | md | lg", "invalid", "onValueChange", "aria-invalid", "All select attributes"],
     features: ["Keeps native keyboard and form behavior.", "Uses Gridra input border and focus styles."],
     examples: [
       {

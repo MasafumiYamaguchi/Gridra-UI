@@ -9,7 +9,7 @@ export const spinnerDoc: ComponentDoc = {
       "Spinner renders an animated spinning indicator. It supports preset and custom sizes, tone variants, and animation speeds. The label prop sets the accessible name via aria-label.",
     importExample: 'import { Spinner } from "@gridra-ui/react";',
     props: [
-      { name: "label", type: "string", default: '"Loading"', description: "Accessible status name (aria-label)." },
+      { name: "label", type: "string", default: '"Loading"', description: "Accessible status name (aria-label). The default comes from LabelsProvider (spinner.loading)." },
       { name: "size", type: "\"sm\" | \"md\" | \"lg\" | number | string", default: "\"md\"", description: "Preset size or custom CSS size value." },
       { name: "tone", type: "\"default\" | \"muted\" | \"accent\"", default: "\"default\"", description: "Color tone of the spinner track." },
       { name: "speed", type: "\"slow\" | \"normal\" | \"fast\"", default: "\"normal\"", description: "Animation duration." },

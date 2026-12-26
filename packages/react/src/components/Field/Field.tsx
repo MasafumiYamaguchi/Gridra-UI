@@ -1,126 +1,82 @@
-import { useField } from "@gridra-ui/headless";
-import {
-  cloneElement,
-  type AriaAttributes,
-  type HTMLAttributes,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import { FieldContext, useFieldControls } from "@gridra-ui/headless/internal";
+import { isValidElement, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
-import { Checkbox } from "../Checkbox/index.js";
 import { ErrorMessage } from "../ErrorMessage/index.js";
-import { Input } from "../Input/index.js";
 import { Label } from "../Label/index.js";
-import { Radio } from "../Radio/index.js";
-import { Select } from "../Select/index.js";
-import { Switch } from "../Switch/index.js";
-import { Textarea } from "../Textarea/index.js";
 
 export interface FieldProps extends HTMLAttributes<HTMLDivElement> {
-  /** Recommended single-control composition. The control must forward id and ARIA attributes to a labelable element. */
-  control?: ReactElement;
+  /**
+   * 入力欄。GRIDRAの入力欄が1つなら、ラベル・説明・エラー・状態を自動で結び付ける。
+   * 2つ以上ある時は、`id` が `htmlFor` と同じ1つだけを結び付ける。
+   */
+  children?: ReactNode;
+  /** 入力欄の補足。エラーがある間はエラーだけを表示する。 */
+  description?: ReactNode;
   disabled?: boolean;
   error?: ReactNode;
-  errorId?: string;
-  hint?: ReactNode;
-  hintId?: string;
+  /** GRIDRA以外の入力欄を使う時や、入力欄が2つ以上ある時に、結び付ける入力欄の `id` を指定する。 */
   htmlFor?: string;
   label: ReactNode;
   orientation?: "vertical" | "horizontal";
   required?: boolean;
 }
 
-interface ControlProps extends AriaAttributes {
-  id?: string;
-  disabled?: boolean;
-  required?: boolean;
-  invalid?: boolean;
-  description?: ReactNode;
-}
-
-const invalidControls = new Set<unknown>([
-  Input,
-  Textarea,
-  Select,
-  Checkbox,
-  Radio,
-  Switch,
-]);
+type InitialControl = Pick<
+  InputHTMLAttributes<HTMLInputElement>,
+  "id" | "disabled" | "required" | "aria-required"
+>;
 
 export function Field({
   children,
   className,
-  control,
+  description,
   disabled = false,
   error,
-  errorId,
-  hint,
-  hintId,
   htmlFor,
   label,
   orientation = "vertical",
   required = false,
   ...props
 }: FieldProps) {
-  const {
-    resolvedDisabled,
-    resolvedRequired,
-    controlBindings,
-    labelProps,
-    hintProps,
-    errorProps,
-  } = useField({
-    controlProps: control?.props as ControlProps | undefined,
-    hasControl: Boolean(control),
+  const { field, context } = useFieldControls({
     htmlFor,
-    hintId,
-    errorId,
-    hasHint: Boolean(hint),
+    hasDescription: Boolean(description),
     hasError: Boolean(error),
     disabled,
     required,
-    usesAriaRequired:
-      control?.type === Switch || control?.type === "button",
-    supportsInvalid: invalidControls.has(control?.type),
-    hasControlDescription: Boolean(
-      control &&
-      (control.type === Checkbox || control.type === Radio) &&
-      (control.props as ControlProps).description,
-    ),
+    // 入力欄を直接置いた時は、サーバーのHTMLでも入力欄のidや必須の印に合わせる。
+    initialControl:
+      isValidElement<InitialControl>(children) && typeof children.type !== "string"
+        ? children.props
+        : undefined,
   });
-  const linkedControl = control
-    ? cloneElement(control as ReactElement<ControlProps>, controlBindings)
-    : children;
   const fieldClassName = cx(
     "gridra-field",
     `gridra-field--${orientation}`,
     error ? "gridra-field--invalid" : null,
-    resolvedDisabled ? "gridra-field--disabled" : null,
-    resolvedRequired ? "gridra-field--required" : null,
+    field.disabled ? "gridra-field--disabled" : null,
+    field.required ? "gridra-field--required" : null,
     className,
   );
 
   return (
     <div className={fieldClassName} {...props}>
-      <Label className="gridra-field__label" {...labelProps}>
+      <Label className="gridra-field__label" {...field.labelProps}>
         {label}
-        {resolvedRequired ? (
+        {field.required ? (
           <span className="gridra-field__required" aria-hidden="true">
             *
           </span>
         ) : null}
       </Label>
-      {linkedControl}
-      {hint && !error ? (
-        <div className="gridra-field__hint" {...hintProps}>
-          {hint}
+      <FieldContext.Provider value={context}>{children}</FieldContext.Provider>
+      {description && !error ? (
+        <div className="gridra-field__hint" {...field.descriptionProps}>
+          {description}
         </div>
       ) : null}
       {error ? (
-        <ErrorMessage
-          className="gridra-field__error"
-          {...errorProps}
-        >
+        <ErrorMessage className="gridra-field__error" {...field.errorProps}>
           {error}
         </ErrorMessage>
       ) : null}

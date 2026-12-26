@@ -80,7 +80,7 @@ export default function App() {
             value={opacity}
             onChange={(event) => setOpacity(event.currentTarget.valueAsNumber)}
             showValue
-            valueFormatter={(value) => `${value}%`}
+            formatValue={(value) => `${value}%`}
           />
         </div>
         <div>Inspector</div>
@@ -91,6 +91,25 @@ export default function App() {
 ```
 
 この例は [QuickStart.tsx](apps/playground/src/QuickStart.tsx) としても型検査・ビルドされます。`base.css` は部品のスタイルと既定トークン、`themes.css` は5つのテーマ class を提供します。class の指定だけでは CSS は読み込まれません。非制御にする場合は `sizes` と `onSizesChange` を `defaultSizes={[30, 40, 30]}` に置き換えます。2ペインでは `size` / `defaultSize` / `onSizeChange` を使います。default 系 props は初期値のみで、制御時は利用側で状態を更新して返してください。
+
+## 入力欄と翻訳
+
+`Field` の中に入力欄を置くと、IDを指定せずにラベル、説明かエラー、状態が結び付きます。
+
+```tsx
+<Field label="名前" description="チームに表示されます" required>
+  <Input onValueChange={setName} />
+</Field>
+```
+
+1つの Field に入力欄が2つ以上ある場合は、`id` が `htmlFor` と同じ1つだけが結び付きます。
+部品が持つ文言は、何も指定しなければ英語です。`LabelsProvider` でまとめて翻訳できます。
+
+```tsx
+<LabelsProvider labels={{ dialog: { close: "閉じる" }, spinner: { loading: "読み込み中" } }}>
+  <App />
+</LabelsProvider>
+```
 
 ## 親なしでの部品利用とノード操作
 

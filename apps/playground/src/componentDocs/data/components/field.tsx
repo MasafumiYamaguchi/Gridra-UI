@@ -1,4 +1,4 @@
-import { Field, Input, Stack } from "@gridra-ui/react";
+import { Checkbox, Field, Input, Stack } from "@gridra-ui/react";
 import type { ComponentDoc } from "../../types";
 
 export const fieldDoc: ComponentDoc = {
@@ -6,16 +6,16 @@ export const fieldDoc: ComponentDoc = {
     "Behavior is provided by useField from @gridra-ui/headless. Use the same state and semantic bindings with your own DOM and CSS. Gridra visual variants and theme integration remain in @gridra-ui/react.",
   category: "Controls",
   name: "Field",
-  summary: "Label, control, hint, and error wrapper.",
+  summary: "Label, control, description, and error wrapper.",
   description:
-    "Field wraps a form control with a label, hint, and error message. Use the control slot to automatically connect label and description IDs and inherit disabled, required, and invalid state. Explicit control props take precedence. The children API remains a manual composition escape hatch for existing code and complex controls.",
+    "Field wraps a form control with a label, description, and error message. Put one Gridra control (Input, Textarea, Select, Checkbox, Radio, Switch, or Slider) anywhere inside and the label, description or error, required, disabled, and invalid state are connected automatically, with no IDs to manage. Values written on the control itself take precedence. With two or more controls, or when htmlFor is set, only the control whose id equals htmlFor is linked. If a second control can appear later (such as an \"Other\" text box), set htmlFor and id from the start so the first one stays linked. The Field's disabled state applies to every control inside. For a non-Gridra control, set htmlFor to its id; it can point aria-describedby at `${htmlFor}-field-description` or `${htmlFor}-error`. Controls inside Dialog, Popover, or HoverCard content are not linked to an outer Field. A group of radios needs its own role=\"radiogroup\" with a name, because a Field label names only one control.",
   importExample: 'import { Field } from "@gridra-ui/react";',
   props: [
     {
-      name: "control",
-      type: "ReactElement",
+      name: "children",
+      type: "ReactNode",
       description:
-        "Recommended single control. Automatically receives ID, label association, descriptions, and field state. Takes precedence over children when supplied.",
+        "The control. A single Gridra control is linked automatically, even when wrapped in a layout such as Stack.",
     },
     {
       name: "label",
@@ -26,27 +26,18 @@ export const fieldDoc: ComponentDoc = {
     {
       name: "htmlFor",
       type: "string",
-      description: "ID of the associated form control.",
+      description:
+        "id of the control to link. Needed for non-Gridra controls, or to choose one of several controls.",
     },
     {
-      name: "hint",
+      name: "description",
       type: "ReactNode",
       description: "Helper text shown below the control.",
     },
     {
-      name: "hintId",
-      type: "string",
-      description: "ID for the hint element (for aria-describedby).",
-    },
-    {
       name: "error",
       type: "ReactNode",
-      description: "Error message. Replaces hint when present.",
-    },
-    {
-      name: "errorId",
-      type: "string",
-      description: "ID for the error element (for aria-describedby).",
+      description: "Error message. Replaces the description and marks the control invalid.",
     },
     {
       name: "required",
@@ -58,7 +49,7 @@ export const fieldDoc: ComponentDoc = {
       name: "disabled",
       type: "boolean",
       default: "false",
-      description: "Applies disabled styling.",
+      description: "Disables every Gridra control inside and applies disabled styling.",
     },
     {
       name: "orientation",
@@ -66,7 +57,6 @@ export const fieldDoc: ComponentDoc = {
       default: '"vertical"',
       description: "Layout direction.",
     },
-    { name: "children", type: "ReactNode", description: "The form control." },
     {
       name: "className",
       type: "string",
@@ -74,45 +64,61 @@ export const fieldDoc: ComponentDoc = {
     },
   ],
   options: [
-    "control (recommended) / children (manual composition)",
+    "children",
     "label",
+    "description",
+    "error",
     "htmlFor",
-    "hint / hintId",
-    "error / errorId",
     "required",
     "disabled",
     "orientation: vertical | horizontal",
-    "children",
     "HTML div attributes",
   ],
   features: [
-    "Associates label with a control.",
-    "Shows error instead of hint when both are present.",
-    "Can expose hint and error ids for aria-describedby wiring.",
+    "Associates the label with the control without manual IDs.",
+    "Shows the error instead of the description when both are present.",
+    "Connects the description or error through aria-describedby.",
     "Supports required, disabled, and horizontal layout styling.",
   ],
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useField } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const field=useField({hasHint:true,required:true});\n  return <section><label {...field.labelProps}>Custom field</label><input {...field.controlBindings}/><p {...field.hintProps}>A helpful description</p></section>;\n}',
+      code: 'import { useField } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const field=useField({hasDescription:true,required:true});\n  return <section><label {...field.labelProps}>Custom field</label><input {...field.controlBindings}/><p {...field.descriptionProps}>A helpful description</p></section>;\n}',
     },
     ...([
       {
         title: "Automatic label and state wiring",
-        code: `<Field label="Name" required error="Required" control={<Input />} />
-<Field label="Columns" hint="1 to 24" control={<Input type="number" defaultValue="12" />} />`,
+        code: `<Field label="Name" required error="Required">
+  <Input />
+</Field>
+<Field label="Columns" description="1 to 24">
+  <Input type="number" defaultValue="12" />
+</Field>`,
       },
       {
-        title: "Vertical field with hint",
-        code: `<Field hint="1 to 24" htmlFor="columns" label="Columns" required>
-  <Input id="columns" defaultValue="12" size="sm" />
+        title: "Vertical field with description",
+        code: `<Field description="1 to 24" label="Columns" required>
+  <Input defaultValue="12" size="sm" />
 </Field>`,
       },
       {
         title: "Horizontal field with error",
-        code: `<Field error="Required" htmlFor="name" label="Name">
-  <Input id="name" invalid />
+        code: `<Field orientation="horizontal" error="Required" label="Name">
+  <Input invalid />
 </Field>`,
+      },
+      {
+        title: "Several controls",
+        code: `<Field label="Email" htmlFor="contact-email" description="Linked by htmlFor">
+  <Stack gap="xs">
+    <Input id="contact-email" type="email" />
+    <Checkbox label="Send me updates" />
+  </Stack>
+</Field>
+<Stack role="radiogroup" aria-label="Density" gap="xs">
+  <Radio name="density" label="Compact" defaultChecked />
+  <Radio name="density" label="Comfort" />
+</Stack>`,
       },
     ] satisfies ComponentDoc["examples"]),
   ],
@@ -120,34 +126,22 @@ export const fieldDoc: ComponentDoc = {
     <Stack gap="sm">
       <Field
         label="Automatic wiring"
-        hint="IDs and descriptions are connected automatically"
+        description="IDs and descriptions are connected automatically"
         required
-        control={<Input defaultValue="Value" />}
-      />
-      <Field
-        hint="Normal hint text"
-        htmlFor="docs-field-normal"
-        label="Normal"
       >
-        <Input id="docs-field-normal" defaultValue="Value" size="sm" />
+        <Input defaultValue="Value" />
       </Field>
-      <Field
-        error="Invalid value"
-        htmlFor="docs-field-invalid"
-        label="Invalid"
-      >
-        <Input id="docs-field-invalid" invalid size="sm" />
+      <Field description="Normal hint text" label="Normal">
+        <Input defaultValue="Value" size="sm" />
       </Field>
-      <Field htmlFor="docs-field-disabled" label="Disabled">
-        <Input
-          id="docs-field-disabled"
-          defaultValue="Read only"
-          disabled
-          size="sm"
-        />
+      <Field error="Invalid value" label="Invalid">
+        <Input invalid size="sm" />
       </Field>
-      <Field htmlFor="docs-field-required" label="Required" required>
-        <Input id="docs-field-required" size="sm" />
+      <Field label="Disabled">
+        <Input defaultValue="Read only" disabled size="sm" />
+      </Field>
+      <Field label="Required" required>
+        <Input size="sm" />
       </Field>
     </Stack>
   ),
