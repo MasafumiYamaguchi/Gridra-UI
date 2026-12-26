@@ -5,8 +5,8 @@ import type { CanvasNodeData, CanvasConnection } from "./types";
 
 describe("canvas hit testing helpers", () => {
   const nodes: CanvasNodeData[] = [
-    { id: "a", placement: { column: 1, row: 1 } },
-    { id: "b", placement: { column: 3, row: 2 } },
+    { id: "a", cell: { column: 1, row: 1 } },
+    { id: "b", cell: { column: 3, row: 2 } },
   ];
   const connections: CanvasConnection[] = [
     { sourceId: "a", targetId: "b" },

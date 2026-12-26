@@ -11,9 +11,9 @@ Current status: implemented.
 Implemented:
 
 - Visual selection frame component exported from `@gridra-ui/react`.
-- Supports pixel-based `rect` placement.
-- Supports grid-based `placement`.
-- Supports `visible` for display toggling.
+- Supports pixel-based positioning with `rect`.
+- Supports grid-based positioning with `cell`; omitted spans default to 1.
+- Renders nothing when neither `rect` nor `cell` is given.
 - `CanvasOverlay` renders the rectangle supplied by the hook during pointer drag.
 - `useCanvas` calculates the drag rectangle from pointer start/current positions.
 - `useCanvas` hit tests nodes inside the selection rectangle.
@@ -29,7 +29,7 @@ Additive/toggle modes and configurable Shift, Meta, or Control modifiers are imp
 Current data flow:
 
 ```text
-external rect or grid placement, or canvas hook operation state
+external rect or cell, or canvas hook operation state
   -> SelectionBox
   -> visual selection frame
 ```
@@ -57,7 +57,7 @@ Implemented:
 - Forwards span attributes and pointer handlers so consumers can attach drag behavior.
 - `CanvasNode` exposes a `dragHandle` slot.
 - `useCanvas` enables moving through `interactions.dragging` and `getDragHandleProps`.
-- Placement belongs to each node in controlled `state.nodes`.
+- `cell` belongs to each node in controlled `state.nodes`.
 - `useCanvas` emits updated nodes through `onStateChange(next, previous)`.
 - The playground can toggle node dragging from the toolbar.
 
@@ -70,11 +70,11 @@ Current data flow:
 
 ```text
 handle pointer down
-  -> capture node id and origin placement
+  -> capture node id and origin cell
   -> pointer move
   -> convert pointer delta to grid-cell delta
-  -> normalize placement inside grid bounds
-  -> notify next nodes with placement
+  -> normalize cell inside grid bounds
+  -> notify next nodes with cell
   -> render moved node
 ```
 
@@ -88,7 +88,7 @@ Implemented:
 - Supports right, bottom, bottom-right, and inline position classes.
 - `CanvasNode` exposes a `resizeHandle` slot.
 - `useCanvas` enables resizing through `interactions.resizing` and `getResizeHandleProps`.
-- Resizing updates `columnSpan` and `rowSpan` in each node placement.
+- Resizing updates `columnSpan` and `rowSpan` in each node `cell`.
 - Resizing emits `onStateChange(next, previous)`.
 - The playground can toggle node resizing from the toolbar.
 
@@ -103,11 +103,11 @@ Current data flow:
 
 ```text
 resize handle pointer down
-  -> capture node id and origin placement
+  -> capture node id and origin cell
   -> pointer move
   -> convert pointer delta to grid-span delta
   -> normalize span inside grid bounds
-  -> notify next nodes with placement
+  -> notify next nodes with cell
   -> render resized node
 ```
 
@@ -158,9 +158,9 @@ Implemented:
 
 - Visual snap guide component exported from `@gridra-ui/react`.
 - Supports vertical and horizontal guide orientation.
-- Supports pixel-based `position`, `start`, and `end` placement for absolute overlays.
-- Supports grid-based `placement` for guide rendering inside grid containers.
-- Supports `active` and `visible` for display toggling.
+- Supports pixel-based `position`, `start`, and `end` positioning for absolute overlays.
+- Supports grid-based `cell` for guide rendering inside grid containers. A vertical guide needs only `column`, a horizontal one only `row`. The line is one cell long unless `rowSpan` or `columnSpan` is given.
+- Renders nothing when neither `cell` nor `position` is given.
 - `CanvasOverlay` renders hook-provided drag guides.
 - `CanvasOverlay` renders hook-provided resize guides.
 
@@ -173,7 +173,7 @@ Current data flow:
 
 ```text
 snap candidate from interaction logic
-  -> orientation plus pixel position or grid placement
+  -> orientation plus pixel position or cell
   -> SnapGuide
   -> visual alignment line
 ```
@@ -185,9 +185,9 @@ Current status: implemented.
 Implemented:
 
 - Controlled inspector panel component exported from `@gridra-ui/react`.
-- Supports selected-node editing for `label` and placement (`x`, `y`, `w`, `h`) in v1.
+- Supports selected-node editing for `label` and `cell` (`column`, `row`, `columnSpan`, `rowSpan`; shown as X, Y, W, H) in v1.
 - Shows a built-in empty state when no node is selected.
-- Emits partial updates through `onChange` so parent state owns normalization and persistence.
+- Emits partial updates through `onPatch` so parent state owns normalization and persistence.
 - Supports optional `onCommit` callback from Enter key in the label field.
 - The playground integrates the inspector in the side panel and syncs edits with canvas state.
 
@@ -202,10 +202,10 @@ Current data flow:
 ```text
 canvas selection change
   -> parent resolves selected node
-  -> InspectorPanel receives selectedNode
+  -> InspectorPanel receives node
   -> user edits fields
-  -> onChange emits patch
-  -> parent normalizes and updates node label/placement state
+  -> onPatch emits patch
+  -> parent normalizes and updates node label/cell state
   -> caller re-renders updated node
 ```
 
@@ -217,10 +217,10 @@ Implemented:
 
 - Controlled properties panel component exported from `@gridra-ui/react`.
 - Schema-driven rendering by node type with field kinds: `text`, `number`, `select`, and `toggle`.
-- Emits partial updates through `onChange` so parent state owns normalization and persistence.
-- Shows a built-in empty state when selection, schema, or value is missing.
+- Emits partial updates through `onPatch` so parent state owns normalization and persistence.
+- Shows a built-in empty state when the node, its `type` or `properties`, or the schema is missing.
 - Playground side panel integrates `PropertiesPanel` below `InspectorPanel`.
-- Playground keeps per-node property state and switches field sets by selected node type.
+- Playground keeps `properties` on each canvas node, passes the same node to both panels, and switches field sets by node type.
 - Canvas node labels reflect key property values so edits are visible in the main surface.
 
 Not implemented yet:
@@ -233,11 +233,11 @@ Current data flow:
 
 ```text
 canvas selection change
-  -> parent resolves selected node id and type
-  -> PropertiesPanel receives selectedNodeId, selectedNodeType, schema, and value
+  -> parent resolves selected node
+  -> PropertiesPanel receives node ({ id, type, properties }) and schema
   -> user edits a property field
-  -> onChange emits partial property patch
-  -> parent merges patch into nodePropertiesById[selectedNodeId]
+  -> onPatch emits { properties } with the changed key
+  -> parent merges patch into the node's properties
   -> caller re-renders node with updated visible property detail
 ```
 
@@ -727,10 +727,10 @@ Current status: implemented.
 Implemented:
 
 - Visual minimap component exported from `@gridra-ui/react`.
-- Renders normalized node rectangles from grid placement data.
+- Renders normalized node rectangles from each node's `cell`.
 - Highlights selected nodes via `selectedIds`.
 - Supports optional viewport rectangle overlay.
-- Uses grid-based background lines derived from `gridColumns` and `gridRows`.
+- Uses grid-based background lines derived from `columns` and `rows`.
 - Playground side panel includes a minimap preview tied to current canvas nodes.
 
 Not implemented yet:
@@ -743,7 +743,7 @@ Current data flow:
 
 ```text
 nodes + grid dimensions + selection ids
-  -> normalize placement to percent coordinates
+  -> normalize cells to percent coordinates
   -> render minimap node rectangles
   -> optional viewport rect overlay
 ```

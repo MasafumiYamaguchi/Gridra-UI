@@ -1,15 +1,9 @@
+import type { Cell } from "./cell.js";
 import { clampInt, clampNumber } from "./numeric.js";
-
-export interface MinimapPlacement {
-  column: number;
-  row: number;
-  columnSpan?: number;
-  rowSpan?: number;
-}
 
 export interface MinimapNode {
   id: string;
-  placement: MinimapPlacement;
+  cell: Cell;
 }
 
 // viewportはミニマップ上の表示領域を、グリッド座標系で表す。
@@ -21,8 +15,8 @@ export interface MinimapViewport {
 }
 
 export interface MinimapOptions {
-  gridColumns?: number;
-  gridRows?: number;
+  columns?: number;
+  rows?: number;
   nodes?: MinimapNode[];
   selectedIds?: string[];
   viewport?: MinimapViewport;
@@ -30,53 +24,49 @@ export interface MinimapOptions {
 
 /** 独自SVG等にも使えるよう、ミニマップの座標を0〜100の割合で返す。 */
 export function getMinimap({
-  gridColumns = 12,
-  gridRows = 6,
+  columns: requestedColumns = 12,
+  rows: requestedRows = 6,
   nodes = [],
   selectedIds = [],
   viewport,
 }: MinimapOptions = {}) {
-  const safeColumns = Number.isFinite(gridColumns)
-    ? Math.max(1, Math.floor(gridColumns))
+  const columns = Number.isFinite(requestedColumns)
+    ? Math.max(1, Math.floor(requestedColumns))
     : 12;
-  const safeRows = Number.isFinite(gridRows)
-    ? Math.max(1, Math.floor(gridRows))
+  const rows = Number.isFinite(requestedRows)
+    ? Math.max(1, Math.floor(requestedRows))
     : 6;
   const selectedSet = new Set(selectedIds);
 
   return {
-    safeColumns,
-    safeRows,
+    columns,
+    rows,
     nodes: nodes.map((node) => {
-      const placement = normalizePlacement(
-        node.placement,
-        safeColumns,
-        safeRows,
-      );
+      const cell = normalizeCell(node.cell, columns, rows);
 
       return {
         id: node.id,
         selected: selectedSet.has(node.id),
-        placement,
+        cell,
         rect: {
-          left: toPercent(placement.column - 1, safeColumns),
-          top: toPercent(placement.row - 1, safeRows),
-          width: toPercent(placement.columnSpan, safeColumns),
-          height: toPercent(placement.rowSpan, safeRows),
+          left: toPercent(cell.column - 1, columns),
+          top: toPercent(cell.row - 1, rows),
+          width: toPercent(cell.columnSpan, columns),
+          height: toPercent(cell.rowSpan, rows),
         },
       };
     }),
     viewport: viewport
       ? {
-          left: toPercent(clampNumber(viewport.x, 0, safeColumns), safeColumns),
-          top: toPercent(clampNumber(viewport.y, 0, safeRows), safeRows),
+          left: toPercent(clampNumber(viewport.x, 0, columns), columns),
+          top: toPercent(clampNumber(viewport.y, 0, rows), rows),
           width: toPercent(
-            clampNumber(viewport.width, 0, safeColumns),
-            safeColumns,
+            clampNumber(viewport.width, 0, columns),
+            columns,
           ),
           height: toPercent(
-            clampNumber(viewport.height, 0, safeRows),
-            safeRows,
+            clampNumber(viewport.height, 0, rows),
+            rows,
           ),
         }
       : undefined,
@@ -88,22 +78,20 @@ function toPercent(value: number, total: number): number {
   return (value / total) * 100;
 }
 
-function normalizePlacement(
-  placement: MinimapPlacement,
+function normalizeCell(
+  cell: Cell,
   maxColumns: number,
   maxRows: number,
-): Required<
-  Pick<MinimapPlacement, "column" | "row" | "columnSpan" | "rowSpan">
-> {
+): Required<Cell> {
   // 位置を先に確定し、残りのセル数をスパンの上限として使う。
-  const column = clampInt(placement.column, 1, maxColumns);
-  const row = clampInt(placement.row, 1, maxRows);
+  const column = clampInt(cell.column, 1, maxColumns);
+  const row = clampInt(cell.row, 1, maxRows);
   const columnSpan = clampInt(
-    placement.columnSpan ?? 1,
+    cell.columnSpan ?? 1,
     1,
     maxColumns - column + 1,
   );
-  const rowSpan = clampInt(placement.rowSpan ?? 1, 1, maxRows - row + 1);
+  const rowSpan = clampInt(cell.rowSpan ?? 1, 1, maxRows - row + 1);
 
   return { column, row, columnSpan, rowSpan };
 }

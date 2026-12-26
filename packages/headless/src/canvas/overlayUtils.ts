@@ -9,7 +9,7 @@ type OverlayData = Pick<CanvasOverlayProps, "width" | "height" | "segments" | "p
 /** DOMを読まず、同じ寸法データから接続線と操作中の描画情報を作る。 */
 export function computeOverlay<TNode extends CanvasNodeData>(state: CanvasData<TNode>, operation: Operation | null, metrics: GridMetrics | null): OverlayData {
   if (!metrics) return { width: 0, height: 0, segments: [], snapGuides: [], gridLines: [] };
-  const rects = new Map(state.nodes.map((node) => [node.id, getNodeRect(node.placement, metrics)]));
+  const rects = new Map(state.nodes.map((node) => [node.id, getNodeRect(node.cell, metrics)]));
   const selected = new Set(state.selectedConnections.map(getConnectionKey));
   const segments = state.connections.flatMap((connection) => {
     const source = rects.get(connection.sourceId);

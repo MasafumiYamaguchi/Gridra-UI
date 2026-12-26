@@ -104,7 +104,7 @@ import type {
   InspectorNode,
   PropertiesValue,
   PropertiesSchema,
-  PropertiesPatch,
+  PropertiesNode,
 } from "@gridra-ui/react";
 
 export const ExampleThemeContext =
@@ -485,12 +485,12 @@ function ExampleCanvasOverlay1() {
       {
         id: "source",
         label: "Source",
-        placement: { column: 1, row: 1, columnSpan: 2 },
+        cell: { column: 1, row: 1, columnSpan: 2 },
       },
       {
         id: "target",
         label: "Target",
-        placement: { column: 4, row: 2, columnSpan: 2 },
+        cell: { column: 4, row: 2, columnSpan: 2 },
       },
     ],
     connections: [],
@@ -1032,18 +1032,18 @@ function ExampleInspectorPanel2() {
   const [node, setNode] = useState<InspectorNode>({
     id: "a",
     label: "Node A",
-    placement: { x: 1, y: 2, w: 3, h: 4 },
+    cell: { column: 1, row: 2, columnSpan: 3, rowSpan: 4 },
   });
 
   return (
     <div className="docs-example-content docs-example-content--gridra-inspector-panel">
       <InspectorPanel
-        selectedNode={node}
-        onChange={(patch) =>
+        node={node}
+        onPatch={(patch) =>
           setNode((previous) => ({
             ...previous,
             ...patch,
-            placement: { ...previous.placement, ...patch.placement },
+            cell: { ...previous.cell, ...patch.cell },
           }))
         }
       />
@@ -1151,16 +1151,16 @@ function ExampleMinimap1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-minimap">
       <Minimap
-        gridColumns={12}
-        gridRows={6}
+        columns={12}
+        rows={6}
         nodes={[
           {
             id: "a",
-            placement: { column: 2, row: 2, columnSpan: 4, rowSpan: 2 },
+            cell: { column: 2, row: 2, columnSpan: 4, rowSpan: 2 },
           },
           {
             id: "b",
-            placement: { column: 8, row: 1, columnSpan: 3, rowSpan: 2 },
+            cell: { column: 8, row: 1, columnSpan: 3, rowSpan: 2 },
           },
         ]}
         selectedIds={["a"]}
@@ -1192,12 +1192,12 @@ function ExampleNode2() {
       {
         id: "source",
         label: "Source",
-        placement: { column: 1, row: 1, columnSpan: 2 },
+        cell: { column: 1, row: 1, columnSpan: 2 },
       },
       {
         id: "target",
         label: "Target",
-        placement: { column: 4, row: 2, columnSpan: 2 },
+        cell: { column: 4, row: 2, columnSpan: 2 },
       },
     ],
     connections: [],
@@ -1381,19 +1381,11 @@ function ExamplePropertiesPanel1() {
 }
 
 function ExamplePropertiesPanel2() {
-  const [properties, setProperties] = useState<PropertiesValue>({
-    mode: "merge",
-    intensity: 50,
+  const [node, setNode] = useState<PropertiesNode>({
+    id: "node-1",
+    type: "transform",
+    properties: { mode: "merge", intensity: 50 },
   });
-
-  const updateProperties = (patch: PropertiesPatch) =>
-    setProperties((previous) => {
-      const next = { ...previous };
-      for (const [id, value] of Object.entries(patch))
-        if (value !== undefined) next[id] = value;
-
-      return next;
-    });
 
   const schema: PropertiesSchema = {
     transform: [
@@ -1413,11 +1405,14 @@ function ExamplePropertiesPanel2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-properties-panel">
       <PropertiesPanel
-        selectedNodeId="node-1"
-        selectedNodeType="transform"
-        value={properties}
+        node={node}
         schema={schema}
-        onChange={updateProperties}
+        onPatch={(patch) =>
+          setNode((previous) => ({
+            ...previous,
+            properties: { ...previous.properties, ...patch.properties },
+          }))
+        }
       />
     </div>
   );
@@ -1494,7 +1489,7 @@ function ExampleSelectionBox2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-selection-box">
       <SelectionBox
-        placement={{ column: 1, row: 1, columnSpan: 2, rowSpan: 1 }}
+        cell={{ column: 1, row: 1, columnSpan: 2, rowSpan: 1 }}
       />
     </div>
   );
@@ -2043,12 +2038,12 @@ function ExampleUseCanvas1() {
       {
         id: "source",
         label: "Source",
-        placement: { column: 1, row: 1, columnSpan: 2 },
+        cell: { column: 1, row: 1, columnSpan: 2 },
       },
       {
         id: "target",
         label: "Target",
-        placement: { column: 4, row: 2, columnSpan: 2 },
+        cell: { column: 4, row: 2, columnSpan: 2 },
       },
     ],
     connections: [],
@@ -2506,16 +2501,16 @@ function ExampleHeadlessInspectorPanel() {
   const [node, setNode] = useState({
     id: "one",
     label: "Node",
-    placement: { x: 1, y: 1, w: 2, h: 2 },
+    cell: { column: 1, row: 1, columnSpan: 2, rowSpan: 2 },
   });
   const inspector = useInspectorPanel({
-    selectedNode: node,
-    onChange: (patch) =>
+    node,
+    onPatch: (patch) =>
       setNode((previous) => ({
         ...previous,
         ...patch,
         label: String(patch.label ?? previous.label),
-        placement: { ...previous.placement, ...patch.placement },
+        cell: { ...previous.cell, ...patch.cell },
       })),
   });
 
@@ -2524,23 +2519,30 @@ function ExampleHeadlessInspectorPanel() {
       Custom node label
       <input
         value={node.label}
-        onChange={(event) => inspector.handleLabelChange(event.target.value)}
+        onChange={(event) => inspector.changeLabel(event.target.value)}
       />
     </label>
   );
 }
 
 function ExampleHeadlessPropertiesPanel() {
-  const [value, setValue] = useState({ count: 1 });
+  const [node, setNode] = useState({
+    id: "one",
+    type: "custom",
+    properties: { count: 1 },
+  });
   const properties = usePropertiesPanel({
-    selectedNodeId: "one",
-    selectedNodeType: "custom",
-    value,
+    node,
     schema: { custom: [{ id: "count", label: "Count", kind: "number" }] },
-    onChange: (patch) =>
-      setValue((previous) => ({
+    onPatch: (patch) =>
+      setNode((previous) => ({
         ...previous,
-        count: typeof patch.count === "number" ? patch.count : previous.count,
+        properties: {
+          count:
+            typeof patch.properties.count === "number"
+              ? patch.properties.count
+              : previous.properties.count,
+        },
       })),
   });
 
@@ -2549,7 +2551,7 @@ function ExampleHeadlessPropertiesPanel() {
       Custom count
       <input
         type="number"
-        value={value.count}
+        value={node.properties.count}
         onChange={(event) =>
           properties.changeNumber("count", event.target.value)
         }
@@ -2580,9 +2582,9 @@ function ExampleHeadlessAvatar() {
 
 function ExampleHeadlessMinimap() {
   const map = getMinimap({
-    gridColumns: 4,
-    gridRows: 4,
-    nodes: [{ id: "one", placement: { column: 2, row: 2, columnSpan: 2 } }],
+    columns: 4,
+    rows: 4,
+    nodes: [{ id: "one", cell: { column: 2, row: 2, columnSpan: 2 } }],
     selectedIds: ["one"],
   });
 
@@ -2799,7 +2801,7 @@ export const examplePreviews: Record<string, Record<string, ReactNode>> = {
   },
   "SelectionBox": {
     "Pixel rect": <ExampleSelectionBox1 />,
-    "Grid placement": <ExampleSelectionBox2 />,
+    "Grid cell": <ExampleSelectionBox2 />,
   },
   "Sidebar": {
     "Controlled left sidebar": <ExampleSidebar1 />,

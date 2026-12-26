@@ -5,7 +5,7 @@ import {
   normalizeGridSpan,
   parseCssPx,
 } from "@gridra-ui/core/internal";
-import type { NodePlacement } from "./types.js";
+import type { Cell } from "./types.js";
 
 export { normalizeGridLine, normalizeGridSpan };
 
@@ -17,36 +17,36 @@ export function normalizeGridCount(value: number): number {
   return Math.max(1, Math.floor(value));
 }
 
-export function normalizeGridPlacement(
-  placement: NodePlacement,
+export function normalizeCell(
+  cell: Cell,
   maxColumns?: number,
   maxRows?: number,
-): NodePlacement {
-  const column = normalizeGridLine(placement.column, maxColumns);
-  const row = normalizeGridLine(placement.row, maxRows);
+): Cell {
+  const column = normalizeGridLine(cell.column, maxColumns);
+  const row = normalizeGridLine(cell.row, maxRows);
 
   return {
     column,
     row,
-    columnSpan: normalizeGridSpan(placement.columnSpan, maxColumns, column),
-    rowSpan: normalizeGridSpan(placement.rowSpan, maxRows, row),
+    columnSpan: normalizeGridSpan(cell.columnSpan, maxColumns, column),
+    rowSpan: normalizeGridSpan(cell.rowSpan, maxRows, row),
   };
 }
 
-export function normalizeGridPlacementForDrag(
-  placement: NodePlacement,
+export function normalizeCellForDrag(
+  cell: Cell,
   maxColumns?: number,
   maxRows?: number,
-): NodePlacement {
-  const columnSpan = normalizeGridSpan(placement.columnSpan, maxColumns);
-  const rowSpan = normalizeGridSpan(placement.rowSpan, maxRows);
+): Cell {
+  const columnSpan = normalizeGridSpan(cell.columnSpan, maxColumns);
+  const rowSpan = normalizeGridSpan(cell.rowSpan, maxRows);
 
   const maxColumn = maxColumns === undefined ? Infinity : Math.max(1, maxColumns - columnSpan + 1);
   const maxRow = maxRows === undefined ? Infinity : Math.max(1, maxRows - rowSpan + 1);
 
   return {
-    column: Math.min(normalizeGridLine(placement.column, maxColumns), maxColumn),
-    row: Math.min(normalizeGridLine(placement.row, maxRows), maxRow),
+    column: Math.min(normalizeGridLine(cell.column, maxColumns), maxColumn),
+    row: Math.min(normalizeGridLine(cell.row, maxRows), maxRow),
     columnSpan,
     rowSpan,
   };
@@ -108,14 +108,14 @@ export interface GridMetrics {
 }
 
 export function getNodeRect(
-  placement: NodePlacement,
+  cell: Cell,
   metrics: GridMetrics,
 ): Rect {
   const { columns: gridColumns, rows: gridRows } = metrics;
-  const column = normalizeGridLine(placement.column, gridColumns);
-  const row = normalizeGridLine(placement.row, gridRows);
-  const columnSpan = normalizeGridSpan(placement.columnSpan, gridColumns, column);
-  const rowSpan = normalizeGridSpan(placement.rowSpan, gridRows, row);
+  const column = normalizeGridLine(cell.column, gridColumns);
+  const row = normalizeGridLine(cell.row, gridRows);
+  const columnSpan = normalizeGridSpan(cell.columnSpan, gridColumns, column);
+  const rowSpan = normalizeGridSpan(cell.rowSpan, gridRows, row);
 
   return {
     x: metrics.paddingLeft + (column - 1) * metrics.columnStep,
@@ -169,9 +169,9 @@ export function rectsIntersect(first: Rect, second: Rect): boolean {
   );
 }
 
-export function placementsEqual(
-  first: NodePlacement,
-  second: NodePlacement,
+export function cellsEqual(
+  first: Cell,
+  second: Cell,
 ): boolean {
   return (
     first.column === second.column &&

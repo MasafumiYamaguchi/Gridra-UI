@@ -1,9 +1,9 @@
 import type { HTMLAttributes } from "react";
-import type { MinimapPlacement, Orientation, Rect } from "@gridra-ui/core";
+import type { Cell, Orientation, Rect } from "@gridra-ui/core";
 
 export interface CanvasNodeData {
   id: string;
-  placement: NodePlacement;
+  cell: Cell;
 }
 
 export interface CanvasConnection {
@@ -64,6 +64,5 @@ export interface CanvasOverlayProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** 空間操作で共有する型。描画コンポーネントへの依存を持たせない。 */
-export type NodePlacement = MinimapPlacement;
-export type { Orientation };
+export type { Cell, Orientation };
 export type ConnectionHandleKind = "input" | "output";

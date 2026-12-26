@@ -11,9 +11,9 @@ import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
 import {
   createRect, getCanvasPoint,
-  normalizeGridCount, normalizeGridPlacement, placementsEqual,
+  normalizeGridCount, normalizeCell, cellsEqual,
 } from "./geometry.js";
-import { computeDragPlacement, computeResizePlacement } from "./interactionUtils.js";
+import { computeDragCell, computeResizeCell } from "./interactionUtils.js";
 import { hitTestConnections, hitTestNodes } from "./hitTesting.js";
 import { createNodeConnection, getConnectionKey, hasConnection } from "./connectionUtils.js";
 import { getSelectionMode, mergeSelectedIds } from "./selectionUtils.js";
@@ -51,7 +51,7 @@ export function useCanvas<TNode extends CanvasNodeData = CanvasNodeData>(
   const [operation, setOperation] = useState<Operation | null>(null);
   const metrics = useGridGeometry(container, columns, rows);
   const nodes = useMemo(() => state.nodes.map((node) => ({
-    ...node, placement: normalizeGridPlacement(node.placement, columns, rows),
+    ...node, cell: normalizeCell(node.cell, columns, rows),
   })), [state.nodes, columns, rows]);
 
   const emit = (patch: Partial<CanvasData<TNode>>) => {
@@ -114,7 +114,7 @@ export function useCanvas<TNode extends CanvasNodeData = CanvasNodeData>(
     else {
       const node = findNode(request.id);
       if (!node) return;
-      next = request.type === "connect" ? { ...pointer, ...request } : { ...pointer, ...request, placement: node.placement };
+      next = request.type === "connect" ? { ...pointer, ...request } : { ...pointer, ...request, cell: node.cell };
     }
     updateOperation(next);
     emit({ selectedConnections: [], ...(next.type !== "range" ? {
@@ -124,14 +124,14 @@ export function useCanvas<TNode extends CanvasNodeData = CanvasNodeData>(
     event.preventDefault();
     event.stopPropagation();
   };
-  const updatePlacement = (op: Extract<Operation, { type: "drag" | "resize" }>, currentPoint: Point) => {
+  const updateCell = (op: Extract<Operation, { type: "drag" | "resize" }>, currentPoint: Point) => {
     if (!metrics) return;
     const source = latest.current.state.nodes.find((node) => node.id === op.id);
     if (!source) { clearOperation(); return; }
-    const input = { metrics, currentPoint, origin: op.origin, startPlacement: op.placement };
-    const placement = op.type === "drag" ? computeDragPlacement(input) : computeResizePlacement(input);
-    if (!placementsEqual(source.placement, placement)) emit({
-      nodes: latest.current.state.nodes.map((node) => node.id === op.id ? { ...node, placement } : node),
+    const input = { metrics, currentPoint, origin: op.origin, startCell: op.cell };
+    const cell = op.type === "drag" ? computeDragCell(input) : computeResizeCell(input);
+    if (!cellsEqual(source.cell, cell)) emit({
+      nodes: latest.current.state.nodes.map((node) => node.id === op.id ? { ...node, cell } : node),
     });
   };
   const move = (event: PointerEvent<HTMLElement>) => {
@@ -139,7 +139,7 @@ export function useCanvas<TNode extends CanvasNodeData = CanvasNodeData>(
     const element = containerRef.current;
     if (!op || !element || op.pointerId !== event.pointerId) return;
     const point = getCanvasPoint(event, element);
-    if (op.type === "drag" || op.type === "resize") updatePlacement(op, point);
+    if (op.type === "drag" || op.type === "resize") updateCell(op, point);
     if (operationRef.current !== op) return;
     updateOperation({ ...op, point });
     event.preventDefault();
@@ -149,7 +149,7 @@ export function useCanvas<TNode extends CanvasNodeData = CanvasNodeData>(
     const element = containerRef.current;
     if (!op || !element || op.pointerId !== event.pointerId) return;
     const point = getCanvasPoint(event, element);
-    if (op.type === "drag" || op.type === "resize") updatePlacement(op, point);
+    if (op.type === "drag" || op.type === "resize") updateCell(op, point);
     if (op.type === "range" && metrics) {
       const rect = createRect(op.origin, point);
       emit({
@@ -240,8 +240,8 @@ export function useCanvas<TNode extends CanvasNodeData = CanvasNodeData>(
       "data-gridra-node-id": id,
       "aria-pressed": state.selectedIds.includes(id),
       style: { ...props.style, ...(node ? {
-        gridColumn: `${node.placement.column} / span ${node.placement.columnSpan}`,
-        gridRow: `${node.placement.row} / span ${node.placement.rowSpan}`,
+        gridColumn: `${node.cell.column} / span ${node.cell.columnSpan}`,
+        gridRow: `${node.cell.row} / span ${node.cell.rowSpan}`,
       } : {}) },
       onClick: composeHandlers(props.onClick, () => {
         if (!node || props.disabled) return;

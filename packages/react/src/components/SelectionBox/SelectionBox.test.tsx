@@ -7,9 +7,9 @@ afterEach(() => {
 });
 
 describe("SelectionBox", () => {
-  it("maps grid placement to grid line and span styles", () => {
+  it("maps a cell to grid line and span styles", () => {
     const { container } = render(
-      <SelectionBox placement={{ column: 2, row: 3, columnSpan: 4, rowSpan: 2 }} />
+      <SelectionBox cell={{ column: 2, row: 3, columnSpan: 4, rowSpan: 2 }} />
     );
     const selectionBox = container.querySelector(".gridra-selection-box");
 
@@ -31,18 +31,15 @@ describe("SelectionBox", () => {
     expect(selectionBox?.getAttribute("style")).toContain("height: 80px");
   });
 
-  it("does not render when hidden", () => {
-    const { container } = render(
-      <SelectionBox
-        rect={{ x: 12, y: 16, width: 120, height: 80 }}
-        visible={false}
-      />
-    );
+  it("treats omitted spans as 1", () => {
+    const { container } = render(<SelectionBox cell={{ column: 2, row: 3 }} />);
+    const selectionBox = container.querySelector(".gridra-selection-box");
 
-    expect(container.querySelector(".gridra-selection-box")).toBeNull();
+    expect(selectionBox?.getAttribute("style")).toContain("grid-column: 2 / span 1");
+    expect(selectionBox?.getAttribute("style")).toContain("grid-row: 3 / span 1");
   });
 
-  it("does not render without placement or rect data", () => {
+  it("does not render without cell or rect data", () => {
     const { container } = render(<SelectionBox />);
 
     expect(container.querySelector(".gridra-selection-box")).toBeNull();

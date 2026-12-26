@@ -1,58 +1,45 @@
 import type { Orientation } from "@gridra-ui/headless";
 import type { CSSProperties, HTMLAttributes } from "react";
+import type { Cell } from "@gridra-ui/core";
 import { clampNumber, normalizeGridLine, normalizeGridSpan } from "@gridra-ui/core/internal";
 import { cx } from "../../internal/classNames.js";
 
 export type { Orientation } from "@gridra-ui/headless";
 
-export interface SnapGuidePlacement {
-  column?: number;
-  row?: number;
-  columnSpan?: number;
-  rowSpan?: number;
-}
-
 export interface SnapGuideProps extends HTMLAttributes<HTMLDivElement> {
-  active?: boolean;
   end?: number;
   orientation?: Orientation;
-  placement?: SnapGuidePlacement;
+  // 縦の線はcolumnだけ、横の線はrowだけでも位置が決まる。
+  cell?: Partial<Cell>;
   position?: number;
   start?: number;
-  visible?: boolean;
 }
 
 export function SnapGuide({
-  active = true,
   className,
   end,
   orientation = "vertical",
-  placement,
+  cell,
   position,
   start = 0,
   style,
-  visible = true,
   ...props
 }: SnapGuideProps) {
-  // ガイドが無効な場合や、位置を決める情報がない場合は描画しない。
-  if (!visible || !active) {
-    return null;
-  }
-
-  if (!placement && position === undefined) {
+  // 位置を決める情報がない場合は描画しない。
+  if (!cell && position === undefined) {
     return null;
   }
 
   const snapGuideClassName = cx(
     "gridra-snap-guide",
     `gridra-snap-guide--${orientation}`,
-    placement ? "gridra-snap-guide--placement" : "gridra-snap-guide--position",
+    cell ? "gridra-snap-guide--placement" : "gridra-snap-guide--position",
     className,
   );
-  // placementはGrid配置、positionは絶対座標としてstyleへ変換する。
+  // cellはGrid配置、positionは絶対座標としてstyleへ変換する。
   const snapGuideStyle = {
     ...style,
-    ...(placement ? getPlacementStyle(orientation, placement) : null),
+    ...(cell ? getCellStyle(orientation, cell) : null),
     ...(position !== undefined
       ? getPositionStyle(orientation, position, start, end)
       : null),
@@ -68,21 +55,21 @@ export function SnapGuide({
   );
 }
 
-function getPlacementStyle(
+function getCellStyle(
   orientation: Orientation,
-  placement: SnapGuidePlacement
+  cell: Partial<Cell>
 ): CSSProperties {
   // ガイドの向きに応じて、固定するGrid軸と伸ばすGrid軸を切り替える。
   if (orientation === "vertical") {
     return {
-      gridColumn: `${normalizeGridLine(placement.column ?? 1)} / span 1`,
-      gridRow: `${normalizeGridLine(placement.row ?? 1)} / span ${normalizeGridSpan(placement.rowSpan)}`,
+      gridColumn: `${normalizeGridLine(cell.column ?? 1)} / span 1`,
+      gridRow: `${normalizeGridLine(cell.row ?? 1)} / span ${normalizeGridSpan(cell.rowSpan)}`,
     };
   }
 
   return {
-    gridColumn: `${normalizeGridLine(placement.column ?? 1)} / span ${normalizeGridSpan(placement.columnSpan)}`,
-    gridRow: `${normalizeGridLine(placement.row ?? 1)} / span 1`,
+    gridColumn: `${normalizeGridLine(cell.column ?? 1)} / span ${normalizeGridSpan(cell.columnSpan)}`,
+    gridRow: `${normalizeGridLine(cell.row ?? 1)} / span 1`,
   };
 }
 

@@ -1,7 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
-export type { NodePlacement } from "@gridra-ui/headless";
+export type { Cell } from "@gridra-ui/headless";
 
 /** 見た目を担当するbutton。配置と操作は通常のDOM propsとして受け取る。 */
 export interface CanvasNodeProps extends ButtonHTMLAttributes<HTMLButtonElement> {

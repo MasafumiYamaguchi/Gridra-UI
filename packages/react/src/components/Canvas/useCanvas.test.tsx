@@ -8,8 +8,8 @@ import type { CanvasData, CanvasNodeData, UseCanvasOptions } from "@gridra-ui/he
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const initial: CanvasData<CanvasNodeData & { label?: string; data?: string }> = {
   nodes: [
-    { id: "a", label: "A", data: "retained", placement: { column: 1, row: 1 } },
-    { id: "b", label: "B", placement: { column: 4, row: 4 } },
+    { id: "a", label: "A", data: "retained", cell: { column: 1, row: 1 } },
+    { id: "b", label: "B", cell: { column: 4, row: 4 } },
   ], connections: [], selectedIds: [], selectedConnections: [],
 };
 type State = typeof initial;
@@ -75,8 +75,8 @@ describe("useCanvas", () => {
     fireEvent.click(node("a"));
     expect(node("a").getAttribute("aria-pressed")).toBe("false");
   });
-  it("defaults to 12 columns and 6 rows and clamps invalid placement", () => {
-    render(<Fixture grid={{}} initialState={{ ...initial, nodes: [{ id: "a", placement: { column: 99, row: -5, columnSpan: 9 } }] }} />);
+  it("defaults to 12 columns and 6 rows and clamps invalid cells", () => {
+    render(<Fixture grid={{}} initialState={{ ...initial, nodes: [{ id: "a", cell: { column: 99, row: -5, columnSpan: 9 } }] }} />);
     expect(canvas().style.gridTemplateColumns).toBe("repeat(12, minmax(0, 1fr))");
     expect(canvas().style.gridTemplateRows).toBe("repeat(6, minmax(0, 1fr))");
     expect(node("a").style.gridColumn).toBe("12 / span 1");
@@ -144,7 +144,7 @@ describe("useCanvas", () => {
     pointer(canvas(), "pointercancel");
     expect(canvas().querySelector(".gridra-selection-box")).toBeNull();
   });
-  it.each(["drag", "resize"])("updates %s placement and retains node data", (kind) => {
+  it.each(["drag", "resize"])("updates %s cell and retains node data", (kind) => {
     const onChange = vi.fn(); render(<Fixture onChange={onChange} />); size(canvas());
     expect(canvas().querySelector(".gridra-canvas-grid-line")).toBeNull();
     pointer(screen.getByTestId(`canvas-${kind}-a`), "pointerdown");
@@ -153,7 +153,7 @@ describe("useCanvas", () => {
     pointer(canvas(), "pointermove", { clientX: 100, clientY: 100 });
     const latest = onChange.mock.calls.at(-1)![0];
     expect(latest.nodes[0].data).toBe("retained");
-    expect(initial.nodes[0].placement).toEqual({ column: 1, row: 1 });
+    expect(initial.nodes[0].cell).toEqual({ column: 1, row: 1 });
     expect(kind === "drag" ? node("a").style.gridColumn : node("a").style.gridRow)
       .toBe(kind === "drag" ? "2 / span 1" : "1 / span 2");
     expect(canvas().querySelector(".gridra-snap-guide")).not.toBeNull();
@@ -162,7 +162,7 @@ describe("useCanvas", () => {
     expect(canvas().querySelector(".gridra-canvas-grid-line")).toBeNull();
   });
   it("clamps dragged spans to grid boundaries", () => {
-    render(<Fixture initialState={{ ...initial, nodes: [{ id: "a", placement: { column: 1, row: 1, columnSpan: 2, rowSpan: 2 } }] }} />);
+    render(<Fixture initialState={{ ...initial, nodes: [{ id: "a", cell: { column: 1, row: 1, columnSpan: 2, rowSpan: 2 } }] }} />);
     size(canvas()); pointer(screen.getByTestId("canvas-drag-a"), "pointerdown");
     pointer(canvas(), "pointerup", { clientX: 900, clientY: 900 });
     expect(node("a").style.gridColumn).toBe("3 / span 2");
@@ -172,7 +172,7 @@ describe("useCanvas", () => {
     const onChange = vi.fn(); render(<Fixture state={initial} onChange={onChange} />); size(canvas());
     pointer(screen.getByTestId("canvas-drag-a"), "pointerdown");
     pointer(canvas(), "pointerup", { clientX: 100, clientY: 100 });
-    expect(onChange.mock.calls.at(-1)![0].nodes[0].placement.column).toBe(2);
+    expect(onChange.mock.calls.at(-1)![0].nodes[0].cell.column).toBe(2);
     expect(node("a").style.gridColumn).toBe("1 / span 1");
   });
   it("honors disabled operations and prevented pointer handlers", () => {
@@ -300,7 +300,7 @@ describe("useCanvas", () => {
   });
 
   it("supports any string ID, including the empty string", () => {
-    render(<Fixture initialState={{ ...initial, nodes: [{ id: "", label: "Empty", placement: { column: 1, row: 1 } }] }} />);
+    render(<Fixture initialState={{ ...initial, nodes: [{ id: "", label: "Empty", cell: { column: 1, row: 1 } }] }} />);
     size(canvas()); pointer(screen.getByTestId("canvas-drag-"), "pointerdown");
     pointer(canvas(), "pointerup", { clientX: 100, clientY: 100 });
     expect(node("").style.gridColumn).toBe("2 / span 1");
@@ -309,7 +309,7 @@ describe("useCanvas", () => {
 
   it("reuses metric snapshots during ordinary renders and connection previews", () => {
     const state: State = { nodes: Array.from({ length: 51 }, (_, i) => ({
-      id: i === 0 ? "a" : `b-${i}`, placement: { column: 1, row: 1 },
+      id: i === 0 ? "a" : `b-${i}`, cell: { column: 1, row: 1 },
     })), connections: Array.from({ length: 50 }, (_, i) => ({ sourceId: "a", targetId: `b-${i + 1}` })),
       selectedIds: [], selectedConnections: [] };
     const spy = vi.spyOn(window, "getComputedStyle");

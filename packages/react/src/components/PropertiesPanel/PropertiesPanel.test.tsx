@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PropertiesPanel } from "./PropertiesPanel";
+import { PropertiesPanel, type PropertiesNode } from "./PropertiesPanel";
 
 afterEach(() => {
   cleanup();
@@ -41,9 +41,7 @@ describe("PropertiesPanel", () => {
           <PropertiesPanel
             key={index}
             schema={sampleSchema}
-            selectedNodeId={`node-${index}`}
-            selectedNodeType={type}
-            value={sampleValue}
+            node={{ id: `node-${index}`, type, properties: sampleValue }}
           />
         ))}
       </>,
@@ -63,13 +61,13 @@ describe("PropertiesPanel", () => {
     expect(screen.queryByTestId("property-sourceName")).toBeNull();
   });
 
-  it("renders empty state when selectedNodeId is missing", () => {
+  it.each([
+    ["id", { type: "input", properties: sampleValue }],
+    ["type", { id: "node-1", properties: sampleValue }],
+    ["properties", { id: "node-1", type: "input" }],
+  ])("renders empty state when node %s is missing", (_, node) => {
     render(
-      <PropertiesPanel
-        schema={sampleSchema}
-        selectedNodeType="input"
-        value={sampleValue}
-      />,
+      <PropertiesPanel schema={sampleSchema} node={node as PropertiesNode} />,
     );
     expect(screen.getByText("No properties available")).toBeTruthy();
   });
@@ -77,9 +75,7 @@ describe("PropertiesPanel", () => {
   it("renders empty state when schema is missing", () => {
     render(
       <PropertiesPanel
-        selectedNodeId="node-1"
-        selectedNodeType="input"
-        value={sampleValue}
+        node={{ id: "node-1", type: "input", properties: sampleValue }}
       />,
     );
     expect(screen.getByText("No properties available")).toBeTruthy();
@@ -89,9 +85,7 @@ describe("PropertiesPanel", () => {
     render(
       <PropertiesPanel
         schema={sampleSchema}
-        selectedNodeId="node-1"
-        selectedNodeType="input"
-        value={sampleValue}
+        node={{ id: "node-1", type: "input", properties: sampleValue }}
       />,
     );
     const input = screen.getByTestId("property-sourceName") as HTMLInputElement;
@@ -104,9 +98,7 @@ describe("PropertiesPanel", () => {
     render(
       <PropertiesPanel
         schema={sampleSchema}
-        selectedNodeId="node-1"
-        selectedNodeType="input"
-        value={sampleValue}
+        node={{ id: "node-1", type: "input", properties: sampleValue }}
       />,
     );
     const toggle = screen.getByTestId("property-enabled");
@@ -117,9 +109,7 @@ describe("PropertiesPanel", () => {
     render(
       <PropertiesPanel
         schema={sampleSchema}
-        selectedNodeId="node-1"
-        selectedNodeType="transform"
-        value={sampleValue}
+        node={{ id: "node-1", type: "transform", properties: sampleValue }}
       />,
     );
     const select = screen.getByTestId("property-mode") as HTMLSelectElement;
@@ -132,9 +122,7 @@ describe("PropertiesPanel", () => {
     render(
       <PropertiesPanel
         schema={sampleSchema}
-        selectedNodeId="node-1"
-        selectedNodeType="transform"
-        value={sampleValue}
+        node={{ id: "node-1", type: "transform", properties: sampleValue }}
       />,
     );
     const input = screen.getByTestId("property-intensity") as HTMLInputElement;
@@ -146,51 +134,45 @@ describe("PropertiesPanel", () => {
     expect(input.getAttribute("step")).toBe("1");
   });
 
-  it("emits onChange when text field changes", () => {
+  it("emits onPatch when text field changes", () => {
     const handleChange = vi.fn();
     render(
       <PropertiesPanel
         schema={sampleSchema}
-        selectedNodeId="node-1"
-        selectedNodeType="input"
-        value={sampleValue}
-        onChange={handleChange}
+        node={{ id: "node-1", type: "input", properties: sampleValue }}
+        onPatch={handleChange}
       />,
     );
     fireEvent.change(screen.getByTestId("property-sourceName"), {
       target: { value: "New Source" },
     });
     expect(handleChange).toHaveBeenCalledTimes(1);
-    expect(handleChange).toHaveBeenCalledWith({ sourceName: "New Source" });
+    expect(handleChange).toHaveBeenCalledWith({ properties: { sourceName: "New Source" } });
   });
 
-  it("emits onChange when number field changes", () => {
+  it("emits onPatch when number field changes", () => {
     const handleChange = vi.fn();
     render(
       <PropertiesPanel
         schema={sampleSchema}
-        selectedNodeId="node-1"
-        selectedNodeType="transform"
-        value={sampleValue}
-        onChange={handleChange}
+        node={{ id: "node-1", type: "transform", properties: sampleValue }}
+        onPatch={handleChange}
       />,
     );
     fireEvent.change(screen.getByTestId("property-intensity"), {
       target: { value: "75" },
     });
     expect(handleChange).toHaveBeenCalledTimes(1);
-    expect(handleChange).toHaveBeenCalledWith({ intensity: 75 });
+    expect(handleChange).toHaveBeenCalledWith({ properties: { intensity: 75 } });
   });
 
-  it("does not emit onChange for empty or non-numeric number values", () => {
+  it("does not emit onPatch for empty or non-numeric number values", () => {
     const handleChange = vi.fn();
     render(
       <PropertiesPanel
         schema={sampleSchema}
-        selectedNodeId="node-1"
-        selectedNodeType="transform"
-        value={sampleValue}
-        onChange={handleChange}
+        node={{ id: "node-1", type: "transform", properties: sampleValue }}
+        onPatch={handleChange}
       />,
     );
     fireEvent.change(screen.getByTestId("property-intensity"), {
@@ -202,15 +184,13 @@ describe("PropertiesPanel", () => {
     expect(handleChange).not.toHaveBeenCalled();
   });
 
-  it("does not emit onChange for Infinity number value", () => {
+  it("does not emit onPatch for Infinity number value", () => {
     const handleChange = vi.fn();
     render(
       <PropertiesPanel
         schema={sampleSchema}
-        selectedNodeId="node-1"
-        selectedNodeType="transform"
-        value={sampleValue}
-        onChange={handleChange}
+        node={{ id: "node-1", type: "transform", properties: sampleValue }}
+        onPatch={handleChange}
       />,
     );
     fireEvent.change(screen.getByTestId("property-intensity"), {
@@ -219,50 +199,44 @@ describe("PropertiesPanel", () => {
     expect(handleChange).not.toHaveBeenCalled();
   });
 
-  it("emits onChange when select field changes", () => {
+  it("emits onPatch when select field changes", () => {
     const handleChange = vi.fn();
     render(
       <PropertiesPanel
         schema={sampleSchema}
-        selectedNodeId="node-1"
-        selectedNodeType="transform"
-        value={sampleValue}
-        onChange={handleChange}
+        node={{ id: "node-1", type: "transform", properties: sampleValue }}
+        onPatch={handleChange}
       />,
     );
     fireEvent.change(screen.getByTestId("property-mode"), {
       target: { value: "replace" },
     });
     expect(handleChange).toHaveBeenCalledTimes(1);
-    expect(handleChange).toHaveBeenCalledWith({ mode: "replace" });
+    expect(handleChange).toHaveBeenCalledWith({ properties: { mode: "replace" } });
   });
 
-  it("emits onChange when toggle field is clicked", () => {
+  it("emits onPatch when toggle field is clicked", () => {
     const handleChange = vi.fn();
     render(
       <PropertiesPanel
         schema={sampleSchema}
-        selectedNodeId="node-1"
-        selectedNodeType="input"
-        value={sampleValue}
-        onChange={handleChange}
+        node={{ id: "node-1", type: "input", properties: sampleValue }}
+        onPatch={handleChange}
       />,
     );
     fireEvent.click(screen.getByTestId("property-enabled"));
     expect(handleChange).toHaveBeenCalledTimes(1);
-    expect(handleChange).toHaveBeenCalledWith({ enabled: false });
+    expect(handleChange).toHaveBeenCalledWith({ properties: { enabled: false } });
   });
 
-  it("does not emit onChange when disabled", () => {
+  it("does not emit onPatch when disabled", () => {
     const handleChange = vi.fn();
     render(
       <PropertiesPanel
         disabled
         schema={sampleSchema}
-        selectedNodeId="node-1"
-        selectedNodeType="input"
-        value={sampleValue}
-        onChange={handleChange}
+        node={{ id: "node-1", type: "input", properties: sampleValue }}
+        onPatch={handleChange}
       />,
     );
     fireEvent.change(screen.getByTestId("property-sourceName"), {
@@ -276,9 +250,7 @@ describe("PropertiesPanel", () => {
       <PropertiesPanel
         disabled
         schema={sampleSchema}
-        selectedNodeId="node-1"
-        selectedNodeType="input"
-        value={sampleValue}
+        node={{ id: "node-1", type: "input", properties: sampleValue }}
       />,
     );
     expect(
@@ -299,9 +271,7 @@ describe("PropertiesPanel", () => {
     render(
       <PropertiesPanel
         schema={schemaWithUnknown}
-        selectedNodeId="node-1"
-        selectedNodeType="custom"
-        value={{ known: "A", unknown: "B" }}
+        node={{ id: "node-1", type: "custom", properties: { known: "A", unknown: "B" } }}
       />,
     );
     expect(screen.getByTestId("property-known")).toBeTruthy();

@@ -9,33 +9,30 @@ import { cx } from "../../internal/classNames.js";
 export type { MinimapNode, MinimapViewport };
 
 export interface MinimapProps extends HTMLAttributes<HTMLDivElement> {
-  gridColumns?: number;
-  gridRows?: number;
+  columns?: number;
+  rows?: number;
   nodes?: MinimapNode[];
   selectedIds?: string[];
   viewport?: MinimapViewport;
-  showViewport?: boolean;
 }
 
 export function Minimap({
   className,
-  gridColumns = 12,
-  gridRows = 6,
+  columns = 12,
+  rows = 6,
   nodes = [],
   selectedIds = [],
-  showViewport = true,
   style,
   viewport,
   ...props
 }: MinimapProps) {
   const minimap = getMinimap({
-    gridColumns,
-    gridRows,
+    columns,
+    rows,
     nodes,
     selectedIds,
     viewport,
   });
-  const { safeColumns, safeRows } = minimap;
 
   return (
     <div
@@ -43,8 +40,8 @@ export function Minimap({
       style={
         {
           ...style,
-          "--gridra-minimap-columns": safeColumns.toString(),
-          "--gridra-minimap-rows": safeRows.toString(),
+          "--gridra-minimap-columns": minimap.columns.toString(),
+          "--gridra-minimap-rows": minimap.rows.toString(),
         } as CSSProperties
       }
       {...props}
@@ -66,7 +63,7 @@ export function Minimap({
             />
           );
         })}
-        {showViewport && minimap.viewport ? (
+        {minimap.viewport ? (
           <div
             className="gridra-minimap__viewport"
             style={{

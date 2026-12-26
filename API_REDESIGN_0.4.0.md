@@ -61,7 +61,7 @@
 | --- | --- | --- | --- |
 | `GridraNode` | `CanvasNode` | props は変えず、HTML の構造を変える（「動きが変わるもの」を参照） | `connectionHandles` `dragHandle` `resizeHandle` |
 | `GridraSelectionBox` | `SelectionBox` | `placement` → `cell`。`visible` は廃止し、表示しないときは描画しない | `rect` |
-| `GridraSnapGuide` | `SnapGuide` | `placement` → `cell`。`active` と `visible` は廃止 | `orientation` `position` `start` `end` |
+| `GridraSnapGuide` | `SnapGuide` | `placement` → `cell`。縦の線は `column` だけ、横の線は `row` だけでもよい（長さは1マス分。伸ばすときは `rowSpan` か `columnSpan` を指定する）。`active` と `visible` は廃止 | `orientation` `position` `start` `end` |
 | `GridraSnapGuides` | `SnapGuides` | なし | `guides` |
 | `GridraMinimap` | `Minimap` | `gridColumns` → `columns`、`gridRows` → `rows`、`nodes` の `placement` → `cell`。`showViewport` は廃止し、`viewport` を渡さなければ表示しない | `nodes` `selectedIds` `viewport` |
 | `GridraInspectorPanel` | `InspectorPanel` | `selectedNode` → `node`、`onChange` → `onPatch`。場所の `x / y / w / h` → `cell` の `column / row / columnSpan / rowSpan` | `onCommit` `disabled` |
@@ -76,6 +76,10 @@
 
 InspectorPanel と PropertiesPanel は同じ `node` を受け取る。Canvas の `state.nodes` の要素を、詰め替えずに両方へ渡せるようにするため。
 `onPatch` は、変わった部分だけを `node` と同じ形で返す（例: `{ cell: { column: 3 } }`、`{ properties: { opacity: 80 } }`）。
+PropertiesPanel が受け取る `node` の型は `PropertiesNode`。`type` か `properties` がない `node` では、編集できる項目がない表示になる。
+InspectorPanel の `onPatch` が返す `label` は必ず文字列なので、型も `string` にする。
+
+`getMinimap` も Minimap と同じ名前を受け取り、同じ名前で返す（`safeColumns` → `columns`、`safeRows` → `rows`、`nodes` の `placement` → `cell`）。
 
 ### Layer
 
@@ -203,7 +207,8 @@ Progress の `default` は、今も `accent` と同じ色なので `accent` に�
 | `GridraNodeConnection` | `CanvasConnection` | Canvas の型だと分かるようにする |
 | `GridraConnectionSegment` | `CanvasConnectionSegment` | 同上 |
 | `GridraSelectionMode` `GridraSelectionModifierKeys` | `CanvasSelectionMode` `CanvasSelectionModifierKeys` | 同上 |
-| `GridraNodePlacement` `GridraMinimapPlacement` `GridraSelectionBoxPlacement` `GridraSnapGuidePlacement` `GridraInspectorPlacement` | `Cell` | 場所を表す型を1つにする |
+| `GridraNodePlacement` `GridraMinimapPlacement` `GridraSelectionBoxPlacement` `GridraInspectorPlacement` | `Cell` | 場所を表す型を1つにする |
+| `GridraSnapGuidePlacement` | `Partial<Cell>` | 線は列か行の片方だけで位置が決まる |
 | `GridraPopoverPlacement` `GridraTooltipPlacement` `GridraHoverCardPlacement` `GridraDropdownMenuPlacement` | `Side` | 向きを表す型を1つにする |
 | `GridraSnapGuideOrientation` `GridraMenuOrientation` `GridraTabsOrientation` `GridraSplitPaneOrientation` | `Orientation` | 同じ形なので1つにする |
 | `GridraInspectorValue` | `InspectorNode` | `node` に渡す値 |
@@ -324,7 +329,7 @@ PR はまとめて 0.4.0 として公開する。途中の状態は npm に公�
 
 | 時期 | 決めること |
 | --- | --- |
-| 2番目 | SnapGuide は列か行の片方だけでも指定できる。`Cell` をそのまま使うと両方が必須になるが、それでよいか |
 | 3番目 | 公開する `Side` 型はポップアップの4方向とし、Sidebar の `left` / `right` とは分けるか |
 | 6番目 | Alert などは `tone` の一部だけに対応している。6種類すべてに増やすか、部品ごとに選べる範囲を決めるか |
 | 公開前 | CSS のクラス名が部品名と違うもの（`NavMenu` の `gridra-menu` など）を `MIGRATION.md` に載せる |
+| 公開前 | 廃止した props のうち、型エラーにならずに動きが変わるものを `MIGRATION.md` で注意する。JavaScript で InspectorPanel と PropertiesPanel に `onChange` を残した場合と、SnapGuides の `guides` に `active` か `visible` を残した場合（隠していた線が表示される） |

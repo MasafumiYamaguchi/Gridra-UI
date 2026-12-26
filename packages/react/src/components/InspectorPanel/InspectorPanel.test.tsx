@@ -10,14 +10,14 @@ describe("InspectorPanel", () => {
   const baseNode = {
     id: "node-1",
     label: "Node A",
-    placement: { x: 2, y: 3, w: 4, h: 5 },
+    cell: { column: 2, row: 3, columnSpan: 4, rowSpan: 5 },
   };
 
   it("associates every field label with its input and keeps ids unique across panels", () => {
     const { container } = render(
       <>
-        <InspectorPanel selectedNode={baseNode} />
-        <InspectorPanel selectedNode={baseNode} />
+        <InspectorPanel node={baseNode} />
+        <InspectorPanel node={baseNode} />
       </>,
     );
     for (const label of ["Label", "X", "Y", "W", "H"]) {
@@ -36,13 +36,13 @@ describe("InspectorPanel", () => {
     expect(screen.queryByTestId("inspector-label")).toBeNull();
   });
 
-  it("renders empty state when selectedNode is null", () => {
-    render(<InspectorPanel selectedNode={null} />);
+  it("renders empty state when node is null", () => {
+    render(<InspectorPanel node={null} />);
     expect(screen.getByText("No node selected")).toBeTruthy();
   });
 
   it("renders field values when a node is selected", () => {
-    render(<InspectorPanel selectedNode={baseNode} />);
+    render(<InspectorPanel node={baseNode} />);
 
     expect(screen.queryByText("No node selected")).toBeNull();
     expect((screen.getByTestId("inspector-label") as HTMLInputElement).value).toBe("Node A");
@@ -52,10 +52,17 @@ describe("InspectorPanel", () => {
     expect((screen.getByTestId("inspector-h") as HTMLInputElement).value).toBe("5");
   });
 
-  it("emits onChange with label patch when label input changes", () => {
+  it("shows 1 for omitted spans", () => {
+    render(<InspectorPanel node={{ id: "a", cell: { column: 2, row: 3 } }} />);
+
+    expect((screen.getByTestId("inspector-w") as HTMLInputElement).value).toBe("1");
+    expect((screen.getByTestId("inspector-h") as HTMLInputElement).value).toBe("1");
+  });
+
+  it("emits onPatch with label patch when label input changes", () => {
     const handleChange = vi.fn();
     render(
-      <InspectorPanel selectedNode={baseNode} onChange={handleChange} />,
+      <InspectorPanel node={baseNode} onPatch={handleChange} />,
     );
 
     fireEvent.change(screen.getByTestId("inspector-label"), {
@@ -66,10 +73,10 @@ describe("InspectorPanel", () => {
     expect(handleChange).toHaveBeenCalledWith({ label: "Renamed" });
   });
 
-  it("emits onChange with placement patch when x changes", () => {
+  it("emits onPatch with cell patch when x changes", () => {
     const handleChange = vi.fn();
     render(
-      <InspectorPanel selectedNode={baseNode} onChange={handleChange} />,
+      <InspectorPanel node={baseNode} onPatch={handleChange} />,
     );
 
     fireEvent.change(screen.getByTestId("inspector-x"), {
@@ -77,55 +84,55 @@ describe("InspectorPanel", () => {
     });
 
     expect(handleChange).toHaveBeenCalledTimes(1);
-    expect(handleChange).toHaveBeenCalledWith({ placement: { x: 10 } });
+    expect(handleChange).toHaveBeenCalledWith({ cell: { column: 10 } });
   });
 
-  it("emits onChange with placement patch when y changes", () => {
+  it("emits onPatch with cell patch when y changes", () => {
     const handleChange = vi.fn();
     render(
-      <InspectorPanel selectedNode={baseNode} onChange={handleChange} />,
+      <InspectorPanel node={baseNode} onPatch={handleChange} />,
     );
 
     fireEvent.change(screen.getByTestId("inspector-y"), {
       target: { value: "20" },
     });
 
-    expect(handleChange).toHaveBeenCalledWith({ placement: { y: 20 } });
+    expect(handleChange).toHaveBeenCalledWith({ cell: { row: 20 } });
   });
 
-  it("emits onChange with placement patch when w changes", () => {
+  it("emits onPatch with cell patch when w changes", () => {
     const handleChange = vi.fn();
     render(
-      <InspectorPanel selectedNode={baseNode} onChange={handleChange} />,
+      <InspectorPanel node={baseNode} onPatch={handleChange} />,
     );
 
     fireEvent.change(screen.getByTestId("inspector-w"), {
       target: { value: "30" },
     });
 
-    expect(handleChange).toHaveBeenCalledWith({ placement: { w: 30 } });
+    expect(handleChange).toHaveBeenCalledWith({ cell: { columnSpan: 30 } });
   });
 
-  it("emits onChange with placement patch when h changes", () => {
+  it("emits onPatch with cell patch when h changes", () => {
     const handleChange = vi.fn();
     render(
-      <InspectorPanel selectedNode={baseNode} onChange={handleChange} />,
+      <InspectorPanel node={baseNode} onPatch={handleChange} />,
     );
 
     fireEvent.change(screen.getByTestId("inspector-h"), {
       target: { value: "40" },
     });
 
-    expect(handleChange).toHaveBeenCalledWith({ placement: { h: 40 } });
+    expect(handleChange).toHaveBeenCalledWith({ cell: { rowSpan: 40 } });
   });
 
-  it("does not emit onChange when disabled", () => {
+  it("does not emit onPatch when disabled", () => {
     const handleChange = vi.fn();
     render(
       <InspectorPanel
         disabled
-        selectedNode={baseNode}
-        onChange={handleChange}
+        node={baseNode}
+        onPatch={handleChange}
       />,
     );
 
@@ -137,7 +144,7 @@ describe("InspectorPanel", () => {
   });
 
   it("disables inputs when disabled is true", () => {
-    render(<InspectorPanel disabled selectedNode={baseNode} />);
+    render(<InspectorPanel disabled node={baseNode} />);
 
     expect(
       (screen.getByTestId("inspector-label") as HTMLInputElement).disabled,
@@ -156,10 +163,10 @@ describe("InspectorPanel", () => {
     ).toBe(true);
   });
 
-  it("does not emit onChange for empty or non-numeric placement values", () => {
+  it("does not emit onPatch for empty or non-numeric cell values", () => {
     const handleChange = vi.fn();
     render(
-      <InspectorPanel selectedNode={baseNode} onChange={handleChange} />,
+      <InspectorPanel node={baseNode} onPatch={handleChange} />,
     );
 
     fireEvent.change(screen.getByTestId("inspector-x"), {
@@ -172,10 +179,10 @@ describe("InspectorPanel", () => {
     expect(handleChange).not.toHaveBeenCalled();
   });
 
-  it("does not emit onChange for Infinity placement value", () => {
+  it("does not emit onPatch for Infinity cell value", () => {
     const handleChange = vi.fn();
     render(
-      <InspectorPanel selectedNode={baseNode} onChange={handleChange} />,
+      <InspectorPanel node={baseNode} onPatch={handleChange} />,
     );
 
     fireEvent.change(screen.getByTestId("inspector-x"), {
@@ -189,7 +196,7 @@ describe("InspectorPanel", () => {
     const handleCommit = vi.fn();
     render(
       <InspectorPanel
-        selectedNode={baseNode}
+        node={baseNode}
         onCommit={handleCommit}
       />,
     );

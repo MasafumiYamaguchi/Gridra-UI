@@ -11,18 +11,17 @@ import { Panel } from "../Panel/index.js";
 
 export type {
   InspectorPatch,
-  InspectorPlacement,
   InspectorNode,
 } from "@gridra-ui/headless";
 
-// HTML属性とぶつかるため、HTMLAttributesからonChangeを除外して独自定義する
-// onChangeとonCommitに?オプションがついているのは、表示のみのときにonChangeやonCommitを指定しない場合があるため
+// onPatchとonCommitは、表示だけに使う場合は指定しないため省略できる
+// 編集の通知はonPatchだけにする。onChangeを受け取ると、古い書き方が型エラーにならずイベントを受け取ってしまう
 export interface InspectorPanelProps extends Omit<
   HTMLAttributes<HTMLElement>,
   "onChange"
 > {
-  selectedNode?: InspectorNode | null;
-  onChange?: (patch: InspectorPatch) => void;
+  node?: InspectorNode | null;
+  onPatch?: (patch: InspectorPatch) => void;
   onCommit?: () => void;
   disabled?: boolean;
 }
@@ -30,18 +29,18 @@ export interface InspectorPanelProps extends Omit<
 export function InspectorPanel({
   className,
   disabled = false,
-  onChange,
+  node: selected,
   onCommit,
-  selectedNode,
+  onPatch,
   ...props
 }: InspectorPanelProps) {
   const {
     fieldId,
-    selectedNode: node,
-    handleLabelChange,
-    handlePlacementChange,
+    node,
+    changeLabel,
+    changeCell,
     commit,
-  } = useInspectorPanel({ selectedNode, disabled, onChange, onCommit });
+  } = useInspectorPanel({ node: selected, disabled, onPatch, onCommit });
 
   // 以下data-testid属性は、テストで使用するためのものであり、UI上では表示されない
   return (
@@ -57,7 +56,7 @@ export function InspectorPanel({
               data-testid="inspector-label"
               id={`${fieldId}-label`}
               disabled={disabled}
-              onChange={(event) => handleLabelChange(event.target.value)}
+              onChange={(event) => changeLabel(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
                   commit();
@@ -73,10 +72,10 @@ export function InspectorPanel({
               id={`${fieldId}-x`}
               disabled={disabled}
               onChange={(event) =>
-                handlePlacementChange("x", event.target.value)
+                changeCell("column", event.target.value)
               }
               type="number"
-              value={node.placement.x}
+              value={node.cell.column}
             />
           </Field>
           <Field htmlFor={`${fieldId}-y`} label="Y">
@@ -85,10 +84,10 @@ export function InspectorPanel({
               id={`${fieldId}-y`}
               disabled={disabled}
               onChange={(event) =>
-                handlePlacementChange("y", event.target.value)
+                changeCell("row", event.target.value)
               }
               type="number"
-              value={node.placement.y}
+              value={node.cell.row}
             />
           </Field>
           <Field htmlFor={`${fieldId}-w`} label="W">
@@ -97,10 +96,10 @@ export function InspectorPanel({
               id={`${fieldId}-w`}
               disabled={disabled}
               onChange={(event) =>
-                handlePlacementChange("w", event.target.value)
+                changeCell("columnSpan", event.target.value)
               }
               type="number"
-              value={node.placement.w}
+              value={node.cell.columnSpan ?? 1}
             />
           </Field>
           <Field htmlFor={`${fieldId}-h`} label="H">
@@ -109,10 +108,10 @@ export function InspectorPanel({
               id={`${fieldId}-h`}
               disabled={disabled}
               onChange={(event) =>
-                handlePlacementChange("h", event.target.value)
+                changeCell("rowSpan", event.target.value)
               }
               type="number"
-              value={node.placement.h}
+              value={node.cell.rowSpan ?? 1}
             />
           </Field>
         </div>

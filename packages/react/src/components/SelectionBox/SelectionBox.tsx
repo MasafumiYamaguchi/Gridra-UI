@@ -1,35 +1,22 @@
 import type { CSSProperties, HTMLAttributes } from "react";
-import type { Rect } from "@gridra-ui/core";
+import type { Cell, Rect } from "@gridra-ui/core";
 import { normalizeGridLine, normalizeGridSpan } from "@gridra-ui/core/internal";
 import { cx } from "../../internal/classNames.js";
 
-export interface SelectionBoxPlacement {
-  column: number;
-  row: number;
-  columnSpan?: number;
-  rowSpan?: number;
-}
-
 export interface SelectionBoxProps extends HTMLAttributes<HTMLDivElement> {
-  placement?: SelectionBoxPlacement;
+  cell?: Cell;
   rect?: Rect;
-  visible?: boolean;
 }
 
 export function SelectionBox({
   className,
-  placement,
+  cell,
   rect,
   style,
-  visible = true,
   ...props
 }: SelectionBoxProps) {
-  // 非表示、または座標情報がない場合は選択枠自体をDOMへ残さない。
-  if (!visible) {
-    return null;
-  }
-
-  if (!rect && !placement) {
+  // 座標情報がない場合は選択枠自体をDOMへ残さない。
+  if (!rect && !cell) {
     return null;
   }
 
@@ -38,7 +25,7 @@ export function SelectionBox({
     rect ? "gridra-selection-box--rect" : "gridra-selection-box--placement",
     className,
   );
-  // rectは絶対座標、placementはCSS Grid座標として同じ枠へ変換する。
+  // rectは絶対座標、cellはCSS Grid座標として同じ枠へ変換する。
   const selectionBoxStyle = {
     ...style,
     ...(rect
@@ -49,10 +36,10 @@ export function SelectionBox({
           height: normalizeSize(rect.height),
         }
       : null),
-    ...(placement
+    ...(cell
       ? {
-          gridColumn: `${normalizeGridLine(placement.column)} / span ${normalizeGridSpan(placement.columnSpan)}`,
-          gridRow: `${normalizeGridLine(placement.row)} / span ${normalizeGridSpan(placement.rowSpan)}`,
+          gridColumn: `${normalizeGridLine(cell.column)} / span ${normalizeGridSpan(cell.columnSpan)}`,
+          gridRow: `${normalizeGridLine(cell.row)} / span ${normalizeGridSpan(cell.rowSpan)}`,
         }
       : null),
   } as CSSProperties;

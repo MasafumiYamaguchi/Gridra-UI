@@ -7,28 +7,28 @@ export const minimapDoc: ComponentDoc = {
   category: "Core",
   name: "Minimap",
   summary:
-    "Compact minimap overlay for node placement overview and selection context.",
+    "Compact minimap overlay for node layout overview and selection context.",
   description:
-    "Minimap renders a scaled overview of grid-based node placements. It highlights selected nodes and can display an optional viewport rectangle. In v1 it is visual-only and does not control canvas pan or zoom.",
+    "Minimap renders a scaled overview of grid-based node cells. It highlights selected nodes and can display an optional viewport rectangle. In v1 it is visual-only and does not control canvas pan or zoom.",
   importExample: 'import { Minimap } from "@gridra-ui/react";',
   props: [
     {
-      name: "gridColumns",
+      name: "columns",
       type: "number",
       default: "12",
-      description: "Grid column count used to normalize node placement.",
+      description: "Grid column count used to normalize node cells.",
     },
     {
-      name: "gridRows",
+      name: "rows",
       type: "number",
       default: "6",
-      description: "Grid row count used to normalize node placement.",
+      description: "Grid row count used to normalize node cells.",
     },
     {
       name: "nodes",
       type: "MinimapNode[]",
       default: "[]",
-      description: "Node placement data for minimap rectangles.",
+      description: "Node cell data for minimap rectangles.",
     },
     {
       name: "selectedIds",
@@ -39,13 +39,7 @@ export const minimapDoc: ComponentDoc = {
     {
       name: "viewport",
       type: "MinimapViewport",
-      description: "Optional viewport rectangle in grid coordinates.",
-    },
-    {
-      name: "showViewport",
-      type: "boolean",
-      default: "true",
-      description: "Whether to render the viewport rectangle.",
+      description: "Viewport rectangle in grid coordinates. Drawn only when given.",
     },
     {
       name: "className",
@@ -54,32 +48,31 @@ export const minimapDoc: ComponentDoc = {
     },
   ],
   options: [
-    "gridColumns / gridRows",
+    "columns / rows",
     "nodes",
     "selectedIds",
     "viewport",
-    "showViewport",
     "HTML div attributes",
   ],
   features: [
-    "Renders node placements as scaled percentage rectangles.",
+    "Renders node cells as scaled percentage rectangles.",
     "Highlights selected nodes.",
     "Supports optional viewport overlay.",
   ],
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { getMinimap } from "@gridra-ui/core";\n\nexport default function Example() {\n  const map=getMinimap({gridColumns:4,gridRows:4,nodes:[{id:"one",placement:{column:2,row:2,columnSpan:2}}],selectedIds:["one"]});\n  return <svg aria-label="Custom minimap" role="img" viewBox="0 0 100 100">{map.nodes.map(node=><rect key={node.id} x={node.rect.left} y={node.rect.top} width={node.rect.width} height={node.rect.height} fill={node.selected?"currentColor":"none"}/>)}</svg>;\n}',
+      code: 'import { getMinimap } from "@gridra-ui/core";\n\nexport default function Example() {\n  const map=getMinimap({columns:4,rows:4,nodes:[{id:"one",cell:{column:2,row:2,columnSpan:2}}],selectedIds:["one"]});\n  return <svg aria-label="Custom minimap" role="img" viewBox="0 0 100 100">{map.nodes.map(node=><rect key={node.id} x={node.rect.left} y={node.rect.top} width={node.rect.width} height={node.rect.height} fill={node.selected?"currentColor":"none"}/>)}</svg>;\n}',
     },
     ...([
       {
         title: "Minimap overview",
         code: `<Minimap
-  gridColumns={12}
-  gridRows={6}
+  columns={12}
+  rows={6}
   nodes={[
-    { id: "a", placement: { column: 2, row: 2, columnSpan: 4, rowSpan: 2 } },
-    { id: "b", placement: { column: 8, row: 1, columnSpan: 3, rowSpan: 2 } }
+    { id: "a", cell: { column: 2, row: 2, columnSpan: 4, rowSpan: 2 } },
+    { id: "b", cell: { column: 8, row: 1, columnSpan: 3, rowSpan: 2 } }
   ]}
   selectedIds={["a"]}
   viewport={{ x: 1, y: 1, width: 6, height: 3 }}
@@ -89,16 +82,16 @@ export const minimapDoc: ComponentDoc = {
   ],
   preview: (
     <Minimap
-      gridColumns={12}
-      gridRows={6}
+      columns={12}
+      rows={6}
       nodes={[
         {
           id: "a",
-          placement: { column: 2, row: 2, columnSpan: 4, rowSpan: 2 },
+          cell: { column: 2, row: 2, columnSpan: 4, rowSpan: 2 },
         },
         {
           id: "b",
-          placement: { column: 8, row: 1, columnSpan: 3, rowSpan: 2 },
+          cell: { column: 8, row: 1, columnSpan: 3, rowSpan: 2 },
         },
       ]}
       selectedIds={["a"]}

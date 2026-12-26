@@ -1,5 +1,6 @@
 import {
   usePropertiesPanel,
+  type PropertiesNode,
   type PropertiesSchema,
   type PropertiesValue,
   type PropertiesPatch,
@@ -14,32 +15,30 @@ import { Select } from "../Select/index.js";
 import { Switch } from "../Switch/index.js";
 
 export type {
+  PropertiesNode,
   PropertiesSchema,
   PropertiesValue,
   PropertiesPatch,
   PropertyField,
 };
 
+// 編集の通知はonPatchだけにする。onChangeを受け取ると、古い書き方が型エラーにならずイベントを受け取ってしまう
 export interface PropertiesPanelProps extends Omit<
   HTMLAttributes<HTMLElement>,
   "onChange"
 > {
-  selectedNodeId?: string | null;
-  selectedNodeType?: string | null;
-  value?: PropertiesValue;
+  node?: PropertiesNode | null;
   schema?: PropertiesSchema;
-  onChange?: (patch: PropertiesPatch) => void;
+  onPatch?: (patch: PropertiesPatch) => void;
   disabled?: boolean;
 }
 
 export function PropertiesPanel({
   className,
   disabled = false,
-  onChange,
+  node,
+  onPatch,
   schema,
-  selectedNodeId,
-  selectedNodeType,
-  value,
   ...props
 }: PropertiesPanelProps) {
   const {
@@ -47,16 +46,14 @@ export function PropertiesPanel({
     hasSelection,
     fields,
     hasFields,
-    handleChange,
+    changeValue,
     changeNumber,
     getFieldValue,
     getNumberFieldValue,
   } = usePropertiesPanel({
-    selectedNodeId,
-    selectedNodeType,
-    value,
+    node,
     schema,
-    onChange,
+    onPatch,
     disabled,
   });
 
@@ -83,7 +80,7 @@ export function PropertiesPanel({
                     id={`${fieldId}-${field.id}`}
                     disabled={disabled}
                     onChange={(event) =>
-                      handleChange(field.id, event.target.value)
+                      changeValue(field.id, event.target.value)
                     }
                     type="text"
                     value={String(fieldValue ?? "")}
@@ -128,7 +125,7 @@ export function PropertiesPanel({
                     id={`${fieldId}-${field.id}`}
                     disabled={disabled}
                     onChange={(event) =>
-                      handleChange(field.id, event.target.value)
+                      changeValue(field.id, event.target.value)
                     }
                     value={String(fieldValue ?? "")}
                   >
@@ -155,7 +152,7 @@ export function PropertiesPanel({
                     id={`${fieldId}-${field.id}`}
                     disabled={disabled}
                     onCheckedChange={(checked) =>
-                      handleChange(field.id, checked)
+                      changeValue(field.id, checked)
                     }
                   />
                 </Field>
