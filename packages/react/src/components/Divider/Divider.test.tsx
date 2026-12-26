@@ -18,7 +18,7 @@ describe("Divider", () => {
     expect(divider.className).toContain("gridra-divider--default");
   });
 
-  it("supports vertical orientation, spacing, tone, inset, and attributes", () => {
+  it("supports vertical orientation, spacing, emphasis, inset, and attributes", () => {
     render(
       <Divider
         aria-label="Section break"
@@ -27,7 +27,7 @@ describe("Divider", () => {
         inset
         orientation="vertical"
         spacing="lg"
-        tone="strong"
+        emphasis="strong"
       />
     );
     const divider = screen.getByTestId("divider");
@@ -42,11 +42,19 @@ describe("Divider", () => {
   });
 
   it("supports zero spacing without adding inset styling", () => {
-    render(<Divider spacing="none" tone="muted" />);
+    render(<Divider spacing="none" emphasis="muted" />);
     const divider = screen.getByRole("separator");
 
     expect(divider.className).toContain("gridra-divider--none");
     expect(divider.className).toContain("gridra-divider--muted");
     expect(divider.className).not.toContain("gridra-divider--inset");
+  });
+});
+
+describe("Divider emphasis", () => {
+  it.each(["default", "strong", "muted"] as const)("applies the %s emphasis class", (emphasis) => {
+    const { container } = render(<Divider emphasis={emphasis} />);
+
+    expect(container.firstElementChild!.className).toContain(`gridra-divider--${emphasis}`);
   });
 });

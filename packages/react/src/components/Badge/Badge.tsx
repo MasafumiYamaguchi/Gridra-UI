@@ -1,21 +1,15 @@
+import type { Tone } from "@gridra-ui/headless";
 import { forwardRef, type HTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
 
 type BadgeShape = "square" | "rounded" | "pill";
 type BadgeSize = "sm" | "md";
 type BadgeVariant = "solid" | "outline";
-type BadgeTone =
-  | "default"
-  | "accent"
-  | "muted"
-  | "success"
-  | "warning"
-  | "danger";
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   shape?: BadgeShape;
   size?: BadgeSize;
-  tone?: BadgeTone;
+  tone?: Tone;
   variant?: BadgeVariant;
 }
 
@@ -23,7 +17,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge({
   className,
   shape = "square",
   size = "md",
-  tone = "default",
+  tone = "neutral",
   variant = "solid",
   ...props
 }, ref) {

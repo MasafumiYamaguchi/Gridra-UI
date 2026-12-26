@@ -26,7 +26,7 @@ export type {
 // 編集の通知はonPatchだけにする。onChangeを受け取ると、古い書き方が型エラーにならずイベントを受け取ってしまう
 export interface PropertiesPanelProps extends Omit<
   HTMLAttributes<HTMLElement>,
-  "onChange"
+  "onChange" | "title"
 > {
   node?: PropertiesNode | null;
   schema?: PropertiesSchema;
@@ -64,8 +64,8 @@ export function PropertiesPanel({
   return (
     <Panel
       className={cx("gridra-properties-panel", className)}
-      heading={text.title}
       {...props}
+      title={text.title}
     >
       {hasSelection && hasFields ? (
         <div className="gridra-properties-panel__fields">

@@ -57,10 +57,10 @@ export const progressDoc: ComponentDoc = {
       type: '"sm" | "md" | "lg"',
     },
     {
-      default: '"default"',
+      default: '"accent"',
       description: "Fill color variant.",
       name: "tone",
-      type: '"default" | "muted" | "accent" | "success" | "warning" | "danger"',
+      type: '"neutral" | "accent" | "info" | "success" | "warning" | "danger"',
     },
     {
       description:
@@ -71,7 +71,7 @@ export const progressDoc: ComponentDoc = {
   ],
   options: [
     "sizes: sm | md | lg",
-    "tones: default | muted | accent | success | warning | danger",
+    "tones: neutral | accent | info | success | warning | danger",
     "indeterminate mode when value is omitted",
     "clamped to 0…max",
   ],
@@ -106,13 +106,24 @@ export const progressDoc: ComponentDoc = {
       },
       {
         title: "With tone and size",
-        code: `<Progress
-  label="Disk usage"
-  max={1024}
-  size="lg"
-  tone="warning"
-  value={873}
-/>`,
+        code: `<Stack fullWidth gap="sm">
+  <Progress
+    label="Disk usage"
+    max={1024}
+    size="lg"
+    tone="warning"
+    value={873}
+  />
+  {(["neutral", "accent", "info", "success", "danger"] as const).map((tone) => (
+    <Progress
+      key={tone}
+      label={\`\${tone} progress\`}
+      size="lg"
+      tone={tone}
+      value={65}
+    />
+  ))}
+</Stack>`,
       },
     ] satisfies ComponentDoc["examples"]),
   ],

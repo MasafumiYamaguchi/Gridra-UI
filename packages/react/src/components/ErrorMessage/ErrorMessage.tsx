@@ -1,11 +1,10 @@
+import type { Tone } from "@gridra-ui/headless";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
-type ErrorMessageTone = "danger" | "warning" | "muted";
-
 export interface ErrorMessageProps extends HTMLAttributes<HTMLDivElement> {
   icon?: ReactNode;
-  tone?: ErrorMessageTone;
+  tone?: Tone;
 }
 
 export function ErrorMessage({

@@ -1,16 +1,16 @@
+import type { ComponentSize, Tone } from "@gridra-ui/headless";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
 type StatAlign = "start" | "center" | "end";
-type StatSize = "sm" | "md" | "lg";
-type StatTone = "default" | "accent" | "muted";
+type StatSize = ComponentSize;
 
 export interface StatProps extends HTMLAttributes<HTMLDivElement> {
   align?: StatAlign;
   description?: ReactNode;
   label?: ReactNode;
   size?: StatSize;
-  tone?: StatTone;
+  tone?: Tone;
   value: ReactNode;
 }
 
@@ -20,7 +20,7 @@ export function Stat({
   description,
   label,
   size = "md",
-  tone = "default",
+  tone = "neutral",
   value,
   ...props
 }: StatProps) {

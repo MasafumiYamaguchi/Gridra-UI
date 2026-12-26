@@ -4,14 +4,14 @@ import {
   type KeyboardEventHandler,
   type Ref,
 } from "react";
-import { useControllableValue } from "../useControllableValue.js";
+import { useStateWithReset } from "../internal/useStateWithReset.js";
 import type { Orientation } from "@gridra-ui/core";
 import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
 import {
   clampSize,
   clampSizeInPair,
-  normalizePaneSizes,
+  normalizeSizes,
   sumBeforeIndex,
 } from "./splitPaneSizing.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
@@ -25,17 +25,21 @@ export interface UseSplitPaneOptions {
   orientation?: Orientation;
   paneCount?: number;
   onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
-  size?: number;
-  defaultSize?: number;
+  /** 各paneの割合 (%)。paneと違う数を渡した時は使わない。 */
   sizes?: number[];
   defaultSizes?: number[];
+  /** 2paneでは先頭のpane、3paneではすべてのpaneの最小の割合。maxSizeも同じ。 */
   minSize?: number;
   maxSize?: number;
-  onSizeChange?: (next: number, previous: number) => void;
   onSizesChange?: (next: number[], previous: number[]) => void;
 }
 
 const KEYBOARD_STEP = 2;
+
+const FALLBACK_SIZES: Record<number, number[]> = {
+  2: [DEFAULT_SPLIT_PANE_SIZE, 100 - DEFAULT_SPLIT_PANE_SIZE],
+  3: [30, 40, 30],
+};
 
 // 矢印キーごとの割合の増減。キー入力のたびに生成しないようモジュール定数にする。
 const KEYBOARD_DELTA_BY_KEY: Record<string, number> = {
@@ -49,13 +53,10 @@ const KEYBOARD_DELTA_BY_KEY: Record<string, number> = {
 export function useSplitPane({
   paneCount: rawPaneCount = 2,
   orientation = "horizontal",
-  size,
-  defaultSize = DEFAULT_SPLIT_PANE_SIZE,
   sizes,
   defaultSizes,
   minSize = DEFAULT_SPLIT_PANE_MIN_SIZE,
   maxSize = DEFAULT_SPLIT_PANE_MAX_SIZE,
-  onSizeChange,
   onSizesChange,
   onKeyDown,
 }: UseSplitPaneOptions = {}) {
@@ -63,67 +64,38 @@ export function useSplitPane({
   const containerRef = useRef<HTMLDivElement>(null);
   // どのseparatorをドラッグ中かを再描画なしで追跡する。
   const draggingSeparatorIndexRef = useRef<number | null>(null);
-  const [currentSize, setCurrentSize] = useControllableValue(
-    size === undefined ? undefined : clampSize(size, minSize, maxSize),
-    clampSize(defaultSize, minSize, maxSize),
-    (next, previous) =>
-      onSizeChange?.(next, clampSize(previous, minSize, maxSize)),
-  );
-
   // pane数は2〜3に制限する。不足時は空paneを描画し、超過分の切り詰めは呼び出し側(react)が行う。
   const paneCount = Number.isFinite(rawPaneCount)
     ? Math.min(Math.max(2, Math.floor(rawPaneCount)), 3)
     : 2;
-  const isThreePane = paneCount === 3;
-  // 初期比率はpane数に合わせ、合計が100%になるよう正規化する。
-  const fallbackDefaultSizes = isThreePane
-    ? [30, 40, 30]
-    : [defaultSize, 100 - defaultSize];
-  const normalizedDefaultSizes = normalizePaneSizes(
-    defaultSizes && defaultSizes.length >= paneCount
-      ? defaultSizes.slice(0, paneCount)
-      : fallbackDefaultSizes,
+  const normalize = (values: number[]) =>
+    normalizeSizes(values, paneCount, minSize, maxSize);
+  const matchesPanes = (values: number[] | undefined): values is number[] =>
+    values?.length === paneCount;
+  // pane数が変わったら、違う数のために決めた割合は使わず、既定値へ戻す。
+  const [storedSizes, setStoredSizes] = useStateWithReset(
+    matchesPanes(defaultSizes) ? defaultSizes : FALLBACK_SIZES[paneCount],
     paneCount,
-    minSize,
-    maxSize,
   );
-  // 3pane時はsizes、2pane時はsizeをそれぞれcontrolled値として扱う。
-  const [currentSizes, setCurrentSizes] = useControllableValue(
-    isThreePane && sizes && sizes.length >= paneCount
-      ? normalizePaneSizes(
-          sizes.slice(0, paneCount),
-          paneCount,
-          minSize,
-          maxSize,
-        )
-      : undefined,
-    normalizedDefaultSizes,
-    onSizesChange,
-  );
+  const isControlled = matchesPanes(sizes);
+  const currentSizes = normalize(isControlled ? sizes : storedSizes);
+
+  const clampLeftSize = (value: number, pairTotal: number) =>
+    paneCount === 2
+      ? clampSize(value, minSize, maxSize)
+      : clampSizeInPair(value, pairTotal, minSize, maxSize);
 
   // 入力経路を問わず、隣接paneの更新と同値判定を一か所で行う。
   const resizeAdjacentPanes = (separatorIndex: number, nextLeft: number) => {
-    if (!isThreePane) {
-      if (nextLeft !== clampSize(currentSize, minSize, maxSize)) {
-        setCurrentSize(nextLeft);
-      }
-
-      return;
-    }
-
     const nextSizes = [...currentSizes];
     const pairTotal =
       currentSizes[separatorIndex] + currentSizes[separatorIndex + 1];
     nextSizes[separatorIndex] = nextLeft;
     nextSizes[separatorIndex + 1] = pairTotal - nextLeft;
-    const normalized = normalizePaneSizes(
-      nextSizes,
-      paneCount,
-      minSize,
-      maxSize,
-    );
+    const normalized = normalize(nextSizes);
     if (normalized.some((value, index) => value !== currentSizes[index])) {
-      setCurrentSizes(normalized);
+      if (!isControlled) setStoredSizes(normalized);
+      onSizesChange?.(normalized, currentSizes);
     }
   };
 
@@ -147,33 +119,15 @@ export function useSplitPane({
       return;
     }
 
-    if (!isThreePane) {
-      // 2paneではseparatorの絶対位置が先頭paneの割合になる。
-      resizeAdjacentPanes(
-        separatorIndex,
-        clampSize(rawPercent, minSize, maxSize),
-      );
-
-      return;
-    }
-
-    // 3paneでは隣接する2paneの合計を保ったまま、境界の左右だけを更新する。
+    // 隣接する2paneの合計を保ったまま、境界の左右だけを更新する。
     const previousSum = sumBeforeIndex(currentSizes, separatorIndex);
     const pairTotal =
       currentSizes[separatorIndex] + currentSizes[separatorIndex + 1];
     resizeAdjacentPanes(
       separatorIndex,
-      clampSizeInPair(rawPercent - previousSum, pairTotal, minSize, maxSize),
+      clampLeftSize(rawPercent - previousSum, pairTotal),
     );
   };
-
-  // separatorのaria-valuenowには、コンテナ先頭からの累積割合を使用する。
-  const effectiveSizes = !isThreePane
-    ? [
-        clampSize(currentSize, minSize, maxSize),
-        100 - clampSize(currentSize, minSize, maxSize),
-      ]
-    : currentSizes;
 
   const beginDrag = (
     separatorIndex: number,
@@ -199,8 +153,9 @@ export function useSplitPane({
     draggingSeparatorIndexRef.current = null;
   };
 
+  // separatorのaria-valuenowには、コンテナ先頭からの累積割合を使用する。
   const getSeparatorValue = (separatorIndex: number) =>
-    Math.round(sumBeforeIndex(effectiveSizes, separatorIndex + 1));
+    Math.round(sumBeforeIndex(currentSizes, separatorIndex + 1));
 
   const getSeparatorProps = (
     separatorIndex: number,
@@ -231,12 +186,8 @@ export function useSplitPane({
           return;
         }
 
-        const current = isThreePane
-          ? currentSizes[separatorIndex]
-          : clampSize(currentSize, minSize, maxSize);
-        const pairTotal = isThreePane
-          ? currentSizes[separatorIndex] + currentSizes[separatorIndex + 1]
-          : 100;
+        const current = currentSizes[separatorIndex];
+        const pairTotal = current + currentSizes[separatorIndex + 1];
 
         const delta = KEYBOARD_DELTA_BY_KEY[event.key];
         // Home/End は端へ、矢印キーは現在値からの相対移動で目標値を決める。
@@ -254,7 +205,7 @@ export function useSplitPane({
 
         resizeAdjacentPanes(
           separatorIndex,
-          clampSizeInPair(requested, pairTotal, minSize, maxSize),
+          clampLeftSize(requested, pairTotal),
         );
         event.preventDefault();
       }),
@@ -299,10 +250,7 @@ export function useSplitPane({
 
   return {
     paneCount,
-    isThreePane,
-    currentSize,
-    currentSizes,
-    effectiveSizes,
+    sizes: currentSizes,
     getSeparatorValue,
     getSeparatorProps,
     getContainerProps,

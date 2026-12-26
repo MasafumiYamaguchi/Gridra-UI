@@ -1,31 +1,34 @@
+import type { Tone } from "@gridra-ui/headless";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
+import { getHeadingTag, type HeadingLevel } from "../../internal/heading.js";
 
-type AlertTone = "info" | "success" | "warning" | "danger";
-
-export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
-  action?: ReactNode;
-  heading?: ReactNode;
+export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
+  actions?: ReactNode;
+  headingLevel?: HeadingLevel;
   icon?: ReactNode;
-  tone?: AlertTone;
+  title?: ReactNode;
+  tone?: Tone;
 }
 
 export function Alert({
-  action,
+  actions,
   children,
   className,
-  heading,
+  headingLevel,
   icon,
   role,
+  title,
   tone = "info",
   ...props
 }: AlertProps) {
+  const Heading = getHeadingTag(headingLevel);
   // Alert本体は表示構造だけを持ち、通知の緊急度はtoneから既定roleへ変換する。
   const alertClassName = cx(
     "gridra-alert",
     `gridra-alert--${tone}`,
     icon ? "gridra-alert--with-icon" : null,
-    action ? "gridra-alert--with-action" : null,
+    actions ? "gridra-alert--with-action" : null,
     className,
   );
 
@@ -37,15 +40,15 @@ export function Alert({
         </div>
       ) : null}
       <div className="gridra-alert__content">
-        {heading ? <div className="gridra-alert__heading">{heading}</div> : null}
+        {title ? <Heading className="gridra-alert__heading">{title}</Heading> : null}
         {children ? <div className="gridra-alert__body">{children}</div> : null}
       </div>
-      {action ? <div className="gridra-alert__action">{action}</div> : null}
+      {actions ? <div className="gridra-alert__action">{actions}</div> : null}
     </div>
   );
 }
 
 // warning/dangerは即時通知、それ以外は穏やかなステータス通知として扱う。
-function getDefaultRole(tone: AlertTone): "status" | "alert" {
+function getDefaultRole(tone: Tone): "status" | "alert" {
   return tone === "warning" || tone === "danger" ? "alert" : "status";
 }

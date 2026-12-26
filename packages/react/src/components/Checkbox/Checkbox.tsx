@@ -1,10 +1,10 @@
-import { useCheckbox } from "@gridra-ui/headless";
+import { useCheckbox, type ComponentSize } from "@gridra-ui/headless";
 import { useFieldControl } from "@gridra-ui/headless/internal";
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 import { withValueChange } from "../../internal/valueChange.js";
 
-type CheckboxSize = "sm" | "md" | "lg";
+type CheckboxSize = ComponentSize;
 
 // native inputのsize/typeと衝突するpropsは、Checkbox側の見た目・意味として管理する。
 export interface CheckboxProps extends Omit<

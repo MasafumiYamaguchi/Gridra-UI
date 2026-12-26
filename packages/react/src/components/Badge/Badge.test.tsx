@@ -17,7 +17,7 @@ describe("Badge", () => {
     document.head.append(style);
     try {
       for (const size of ["sm", "md"] as const) {
-        for (const tone of ["default", "accent", "muted", "success", "warning", "danger"] as const) {
+        for (const tone of ["neutral", "accent", "info", "success", "warning", "danger"] as const) {
           const { container, unmount } = render(<Badge variant="outline" size={size} tone={tone}>Production</Badge>);
           const badge = getComputedStyle(container.firstElementChild!);
           expect(badge.textTransform).toBe("none");
@@ -26,7 +26,7 @@ describe("Badge", () => {
           expect(badge.minHeight).toBe(size === "sm" ? "18px" : "22px");
           expect(badge.fontSize).toBe(size === "sm" ? "10px" : "11px");
           expect(badge.padding).toBe(size === "sm" ? "0px 6px" : "0px 8px");
-          if (["success", "warning", "danger"].includes(tone)) {
+          if (["info", "success", "warning", "danger"].includes(tone)) {
             expect(badge.getPropertyValue("--gridra-badge-outline-border")).toBe(`var(--gridra-color-${tone})`);
             expect(badge.getPropertyValue("--gridra-badge-outline-color")).toBe(`var(--gridra-color-${tone}-text)`);
           }
@@ -56,7 +56,7 @@ describe("Badge", () => {
     const badge = screen.getByText("Draft");
 
     expect(badge.className).toContain("gridra-badge");
-    expect(badge.className).toContain("gridra-badge--default");
+    expect(badge.className).toContain("gridra-badge--neutral");
     expect(badge.className).toContain("gridra-badge--md");
     expect(badge.className).toContain("gridra-badge--square");
   });
@@ -105,5 +105,13 @@ describe("Badge", () => {
     render(<Badge data-testid="ref" ref={ref}>Ref</Badge>);
 
     expect(ref.current).toBe(screen.getByTestId("ref"));
+  });
+});
+
+describe("Badge tones", () => {
+  it.each(["neutral", "accent", "info", "success", "warning", "danger"] as const)("applies the %s tone class", (tone) => {
+    const { container } = render(<Badge tone={tone}>x</Badge>);
+
+    expect(container.firstElementChild!.className).toContain(`gridra-badge--${tone}`);
   });
 });

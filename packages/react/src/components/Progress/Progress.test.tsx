@@ -111,3 +111,17 @@ describe("Progress", () => {
     );
   });
 });
+
+describe("Progress tones", () => {
+  it.each(["neutral", "accent", "info", "success", "warning", "danger"] as const)("applies the %s tone class", (tone) => {
+    const { container } = render(<Progress tone={tone} value={50} />);
+
+    expect(container.firstElementChild!.className).toContain(`gridra-progress--${tone}`);
+  });
+
+  it("defaults to accent", () => {
+    const { container } = render(<Progress value={50} />);
+
+    expect(container.firstElementChild!.className).toContain("gridra-progress--accent");
+  });
+});

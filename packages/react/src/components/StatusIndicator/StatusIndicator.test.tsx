@@ -91,3 +91,17 @@ describe("StatusIndicator", () => {
     expect(ref.current).toBe(screen.getByTestId("ref"));
   });
 });
+
+describe("StatusIndicator tones", () => {
+  it.each(["neutral", "accent", "info", "success", "warning", "danger"] as const)("applies the %s tone class", (tone) => {
+    const { container } = render(<StatusIndicator tone={tone} />);
+
+    expect(container.firstElementChild!.className).toContain(`gridra-status-indicator--${tone}`);
+  });
+
+  it("defaults to neutral", () => {
+    const { container } = render(<StatusIndicator />);
+
+    expect(container.firstElementChild!.className).toContain("gridra-status-indicator--neutral");
+  });
+});

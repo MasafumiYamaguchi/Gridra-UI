@@ -2,6 +2,7 @@ import {
   useCommandPalette,
   type CommandPaletteCommandItem,
   type CommandPaletteItem,
+  type ComponentSize,
 } from "@gridra-ui/headless";
 import type { ThemeName } from "../../theme.js";
 import {
@@ -25,7 +26,7 @@ export type {
   MenuSeparatorItem,
 } from "@gridra-ui/headless";
 
-type CommandPaletteSize = "sm" | "md" | "lg";
+type CommandPaletteSize = ComponentSize;
 
 // HTML属性とぶつかるonChange/titleは、検索queryと見出しの意味に合わせて独自propsとして定義する。
 // HTML属性のonSelectは文字の選択で呼ばれる。項目のonSelectと取り違えないように外す。

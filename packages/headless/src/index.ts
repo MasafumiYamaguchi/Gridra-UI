@@ -1,4 +1,4 @@
-export type { Side } from "@gridra-ui/core";
+export type { ComponentSize, Side, Tone } from "@gridra-ui/core";
 export * from "./useControllableValue.js";
 export { composeHandlers } from "./internal/composeHandlers.js";
 export { mergeRefs } from "./internal/mergeRefs.js";

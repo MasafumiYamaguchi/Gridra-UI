@@ -349,7 +349,7 @@ describe("additional Gridra display primitives", () => {
     render(
       <>
         <Spinner label="Syncing" size={32} speed="fast" tone="accent" />
-        <Divider inset spacing="lg" tone="strong" />
+        <Divider inset spacing="lg" emphasis="strong" />
       </>
     );
     const spinner = screen.getByRole("status", { name: "Syncing" });

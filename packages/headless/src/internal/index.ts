@@ -11,5 +11,4 @@ export {
 export {
   DEFAULT_SPLIT_PANE_MAX_SIZE,
   DEFAULT_SPLIT_PANE_MIN_SIZE,
-  DEFAULT_SPLIT_PANE_SIZE,
 } from "../split-pane/splitPaneDefaults.js";

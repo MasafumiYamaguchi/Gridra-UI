@@ -1,12 +1,13 @@
 import {
   useBreadcrumb,
   type BreadcrumbItem,
+  type ComponentSize,
 } from "@gridra-ui/headless";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 import { useLabels } from "../../internal/labels.js";
 
-type BreadcrumbSize = "sm" | "md" | "lg";
+type BreadcrumbSize = ComponentSize;
 
 export type {
   BreadcrumbItem,

@@ -32,7 +32,27 @@ export function sumBeforeIndex(
   return values.slice(0, indexExclusive).reduce((sum, value) => sum + value, 0);
 }
 
-export function normalizePaneSizes(
+/** 各paneの割合を、合計100%で制約に収まる値へそろえる。 */
+export function normalizeSizes(
+  values: number[],
+  paneCount: number,
+  minSize: number,
+  maxSize: number,
+): number[] {
+  if (paneCount !== 2) {
+    return normalizePaneSizes(values, paneCount, minSize, maxSize);
+  }
+
+  // 2paneの制約は先頭だけに掛ける。両方に掛けると、「横のpaneは40%まで」のような指定ができない。
+  const [first, second] = values;
+  const total = first + second;
+  const ratio = total > 0 && Number.isFinite(total) ? (first / total) * 100 : first;
+  const size = clampSize(Number(ratio.toFixed(4)), minSize, maxSize);
+
+  return [size, Number((100 - size).toFixed(4))];
+}
+
+function normalizePaneSizes(
   values: number[],
   paneCount: number,
   minSize: number,

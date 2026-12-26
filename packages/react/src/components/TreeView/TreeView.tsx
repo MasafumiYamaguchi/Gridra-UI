@@ -1,10 +1,10 @@
-import { useTreeView, type TreeViewItem } from "@gridra-ui/headless";
+import { useTreeView, type TreeViewItem, type ComponentSize } from "@gridra-ui/headless";
 import { useId, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
 export type { TreeViewItem } from "@gridra-ui/headless";
 
-type TreeViewSize = "sm" | "md" | "lg";
+type TreeViewSize = ComponentSize;
 
 export interface TreeViewProps extends Omit<
   HTMLAttributes<HTMLDivElement>,

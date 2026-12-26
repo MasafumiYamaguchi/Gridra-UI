@@ -19,7 +19,7 @@ export type {
 // 編集の通知はonPatchだけにする。onChangeを受け取ると、古い書き方が型エラーにならずイベントを受け取ってしまう
 export interface InspectorPanelProps extends Omit<
   HTMLAttributes<HTMLElement>,
-  "onChange"
+  "onChange" | "title"
 > {
   node?: InspectorNode | null;
   onPatch?: (patch: InspectorPatch) => void;
@@ -50,8 +50,8 @@ export function InspectorPanel({
   return (
     <Panel
       className={cx("gridra-inspector-panel", className)}
-      heading={text.title}
       {...props}
+      title={text.title}
     >
       {node ? (
         <div className="gridra-inspector-panel__fields">

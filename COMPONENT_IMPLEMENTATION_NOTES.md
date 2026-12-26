@@ -250,9 +250,8 @@ Implemented:
 - Two-pane split layout component exported from `@gridra-ui/react`.
 - Three-pane layout mode integrated from the Resizable Panel Group requirement.
 - Supports `horizontal` and `vertical` orientations.
-- Supports controlled and uncontrolled pane size using percent (`size` / `defaultSize`).
-- Supports controlled and uncontrolled three-pane sizes (`sizes` / `defaultSizes`).
-- Supports `minSize` and `maxSize` constraints in percent.
+- Supports controlled and uncontrolled pane sizes using percent (`sizes` / `defaultSizes`), with one entry per pane for both two and three panes.
+- Supports `minSize` and `maxSize` constraints in percent. With two panes they limit the first pane only.
 - Resizes via pointer drag using pointer capture to continue tracking outside the handle bounds.
 - Exposes keyboard resizing on separator (`Arrow` keys, `Home`, `End`).
 - Playground includes an orientation toggle and live size readout demo.
@@ -271,7 +270,7 @@ Current data flow:
 pointer drag or keyboard input on separator
   -> derive next percent size
   -> clamp with min/max and 0-100 bounds
-  -> update internal state (or controlled value via onSizeChange)
+  -> update internal state (or controlled value via onSizesChange)
   -> CSS variable --gridra-split-pane-size updates
   -> pane layout reflows
 ```

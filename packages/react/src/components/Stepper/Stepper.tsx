@@ -1,4 +1,4 @@
-import { useStepper, type StepperItem } from "@gridra-ui/headless";
+import { useStepper, type StepperItem, type ComponentSize } from "@gridra-ui/headless";
 import { useId, type CSSProperties, type HTMLAttributes } from "react";
 import { cx } from "../../internal/classNames.js";
 import { mergeLabels, useLabels, type StepperLabels } from "../../internal/labels.js";
@@ -8,7 +8,7 @@ export type { StepperLabels } from "../../internal/labels.js";
 
 type StepperOrientation = "horizontal" | "vertical";
 
-type StepperSize = "sm" | "md" | "lg";
+type StepperSize = ComponentSize;
 
 type StepperVariant = "cards" | "ruler" | "line" | "boxes";
 

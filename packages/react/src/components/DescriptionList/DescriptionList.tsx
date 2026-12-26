@@ -1,11 +1,11 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
-type DescriptionListDensity = "compact" | "normal";
+type DescriptionListDensity = "compact" | "normal" | "relaxed";
 
 export interface DescriptionListItem {
   description: ReactNode;
-  key?: string;
+  id?: string;
   term: ReactNode;
 }
 
@@ -34,7 +34,7 @@ export function DescriptionList({
         ? items.map((item, index) => (
             <div
               className="gridra-description-list__item"
-              key={item.key ?? index}
+              key={item.id ?? index}
             >
               <dt className="gridra-description-list__term">{item.term}</dt>
               <dd className="gridra-description-list__description">

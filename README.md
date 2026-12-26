@@ -90,7 +90,7 @@ export default function App() {
 }
 ```
 
-This example is also compiled as [QuickStart.tsx](apps/playground/src/QuickStart.tsx). `base.css` is required for component styles and default tokens; `themes.css` adds the five theme classes. A theme class alone does not load CSS. For uncontrolled sizing, replace `sizes` and `onSizesChange` with `defaultSizes={[30, 40, 30]}`. Two-pane layouts use `size` / `defaultSize` / `onSizeChange` instead. Defaults initialize state once; controlled values must be updated by the owner.
+This example is also compiled as [QuickStart.tsx](apps/playground/src/QuickStart.tsx). `base.css` is required for component styles and default tokens; `themes.css` adds the five theme classes. A theme class alone does not load CSS. For uncontrolled sizing, replace `sizes` and `onSizesChange` with `defaultSizes={[30, 40, 30]}`. Two-pane layouts use the same props, with one entry per pane (for example `defaultSizes={[60, 40]}`). Defaults initialize state once; controlled values must be updated by the owner.
 
 ## Forms and translation
 

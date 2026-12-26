@@ -84,7 +84,7 @@ when there is only native semantics or decorative markup.
 | CanvasNode, DragHandle, ResizeHandle, ConnectionHandle | Visual elements and slots; canvas selection, pointer capture, dragging, resizing and connection behavior live in `useCanvas`. |
 | SelectionBox, SnapGuide, SnapGuides | Render supplied rectangle/guide geometry; CSS conversion and decorative visibility remain presentation work. Snap detection is in the canvas hook. |
 | Box, GridLayout, Stack, StackItem | Layout element selection, CSS properties and separator composition; no owned interaction state. |
-| Panel, Card, EmptyState | Content/header/action slots and visual framing; applications own actions and visibility. |
+| Panel, Card, EmptyState | Content/title/actions slots and visual framing; applications own actions and visibility. |
 | List, DescriptionList, Timeline | Native list/time markup and content composition; no filtering, editing or selection state. |
 | Alert | Visual notification surface with a default role inferred from its design tone; applications may override the role. Queue and dismissal live in headless Toast. |
 | Badge, Divider, Kbd, ErrorMessage, Skeleton, Spinner, Stat, StatusIndicator | Native/static semantics and decoration. CSS animations, sizes, labels and content formatting do not need independent state hooks. |

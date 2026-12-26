@@ -130,7 +130,7 @@ export const hoverCardDoc: ComponentDoc = {
     <Label>User Profile</Label>
     <Stack gap="xs">
       <Badge>Premium</Badge>
-      <Badge tone="muted">Member since 2024</Badge>
+      <Badge>Member since 2024</Badge>
     </Stack>
   </Stack>
 </HoverCard>`,
@@ -171,7 +171,7 @@ export const hoverCardDoc: ComponentDoc = {
           </Stack>
           <Stack gap="xs">
             <Badge size="sm">Admin</Badge>
-            <Badge size="sm" tone="muted">
+            <Badge size="sm">
               jane@gridra.dev
             </Badge>
           </Stack>

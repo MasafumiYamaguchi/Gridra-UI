@@ -1,29 +1,32 @@
+import type { ComponentSize } from "@gridra-ui/headless";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
+import { getHeadingTag, type HeadingLevel } from "../../internal/heading.js";
 
-type EmptyStateSize = "sm" | "md" | "lg";
+type EmptyStateSize = ComponentSize;
 
-export interface EmptyStateProps extends HTMLAttributes<HTMLDivElement> {
+export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
+  actions?: ReactNode;
   children?: ReactNode;
   description?: ReactNode;
-  heading?: ReactNode;
+  headingLevel?: HeadingLevel;
   icon?: ReactNode;
-  primaryAction?: ReactNode;
-  secondaryAction?: ReactNode;
   size?: EmptyStateSize;
+  title?: ReactNode;
 }
 
 export function EmptyState({
+  actions,
   children,
   className,
   description,
-  heading,
+  headingLevel,
   icon,
-  primaryAction,
-  secondaryAction,
   size = "md",
+  title,
   ...props
 }: EmptyStateProps) {
+  const Heading = getHeadingTag(headingLevel);
   // EmptyStateは空状態の意味づけよりも、icon/content/actionsの配置slotを提供する責務に絞る。
   const rootClassName = cx(
     "gridra-empty-state",
@@ -39,8 +42,8 @@ export function EmptyState({
         </div>
       ) : null}
       <div className="gridra-empty-state__content">
-        {heading ? (
-          <div className="gridra-empty-state__heading">{heading}</div>
+        {title ? (
+          <Heading className="gridra-empty-state__heading">{title}</Heading>
         ) : null}
         {description ? (
           <div className="gridra-empty-state__description">{description}</div>
@@ -49,11 +52,8 @@ export function EmptyState({
           <div className="gridra-empty-state__body">{children}</div>
         ) : null}
       </div>
-      {primaryAction || secondaryAction ? (
-        <div className="gridra-empty-state__actions">
-          {primaryAction}
-          {secondaryAction}
-        </div>
+      {actions ? (
+        <div className="gridra-empty-state__actions">{actions}</div>
       ) : null}
     </div>
   );

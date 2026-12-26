@@ -1,4 +1,4 @@
-import { useTooltip, type Side } from "@gridra-ui/headless";
+import { useTooltip, type Side, type ComponentSize } from "@gridra-ui/headless";
 import {
   cloneElement,
   isValidElement,
@@ -13,7 +13,7 @@ import { getLayerStyle } from "../../internal/layerStyle.js";
 import { getPortalTarget } from "../../internal/theme.js";
 import { usePortalTheme } from "../../internal/portalTheme.js";
 
-type TooltipSize = "sm" | "md" | "lg";
+type TooltipSize = ComponentSize;
 
 export interface TooltipProps extends Omit<
   HTMLAttributes<HTMLDivElement>,

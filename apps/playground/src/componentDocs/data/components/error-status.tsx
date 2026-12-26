@@ -5,7 +5,7 @@ export const errorMessageDoc: ComponentDoc = {
   category: "Feedback",
   name: "ErrorMessage",
   summary:
-    "Lightweight inline error description with danger, warning, and muted tones. Not form-specific.",
+    "Lightweight inline error description with six tones. Not form-specific.",
   description:
     "ErrorMessage renders a compact inline error or warning message. Unlike Alert it is intentionally light — no heading, no border panel, no action slot. It is designed for use below inputs, inside panels, or next to controls that need a short explanation. Use Alert for prominent multi-line feedback blocks.",
   importExample:
@@ -15,7 +15,7 @@ export const errorMessageDoc: ComponentDoc = {
       default: '"danger"',
       description: "Tone variant controlling text color and icon accent.",
       name: "tone",
-      type: '"danger" | "warning" | "muted"',
+      type: '"neutral" | "accent" | "info" | "success" | "warning" | "danger"',
     },
     {
       description:
@@ -30,7 +30,7 @@ export const errorMessageDoc: ComponentDoc = {
     },
   ],
   options: [
-    "tones: danger | warning | muted",
+    "tones: neutral | accent | info | success | warning | danger",
     "optional icon slot",
     "no auto-assigned ARIA role — consumer controls it",
   ],
@@ -60,6 +60,14 @@ export const errorMessageDoc: ComponentDoc = {
       title: "With alert role",
       code: '<ErrorMessage role="alert">Connection failed</ErrorMessage>',
     },
+    {
+      title: "All tones",
+      code: `{(["neutral", "accent", "info", "success", "warning", "danger"] as const).map((tone) => (
+  <ErrorMessage key={tone} tone={tone}>
+    {tone} message
+  </ErrorMessage>
+))}`,
+    },
   ],
   preview: (
     <Stack gap="xs" style={{ maxWidth: 320 }}>
@@ -67,9 +75,12 @@ export const errorMessageDoc: ComponentDoc = {
       <ErrorMessage tone="warning">
         Password strength is moderate
       </ErrorMessage>
-      <ErrorMessage tone="muted">
+      <ErrorMessage tone="neutral">
         Username must be at least 3 characters
       </ErrorMessage>
+      <ErrorMessage tone="accent">Suggested value applied</ErrorMessage>
+      <ErrorMessage tone="info">Changes apply after reload</ErrorMessage>
+      <ErrorMessage tone="success">Username is available</ErrorMessage>
     </Stack>
   ),
   accessibility:
@@ -90,7 +101,7 @@ export const statusIndicatorDoc: ComponentDoc = {
       default: '"neutral"',
       description: "Dot color variant.",
       name: "tone",
-      type: '"neutral" | "success" | "warning" | "danger" | "info" | "accent"',
+      type: '"neutral" | "accent" | "info" | "success" | "warning" | "danger"',
     },
     {
       default: '"md"',
@@ -111,7 +122,7 @@ export const statusIndicatorDoc: ComponentDoc = {
     },
   ],
   options: [
-    "tones: neutral | success | warning | danger | info | accent",
+    "tones: neutral | accent | info | success | warning | danger",
     "sizes: sm | md",
     "pulse: expanding ring for in-progress states",
     "label optional — dot-only mode supported",

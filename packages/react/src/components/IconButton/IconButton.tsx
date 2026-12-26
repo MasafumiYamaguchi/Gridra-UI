@@ -1,9 +1,9 @@
-import { getIconButtonProps } from "@gridra-ui/headless";
+import { getIconButtonProps, type ComponentSize } from "@gridra-ui/headless";
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 import { Spinner } from "../Spinner/index.js";
 
-type IconButtonSize = "sm" | "md" | "lg";
+type IconButtonSize = ComponentSize;
 
 type IconButtonVariant = "default" | "primary" | "ghost";
 

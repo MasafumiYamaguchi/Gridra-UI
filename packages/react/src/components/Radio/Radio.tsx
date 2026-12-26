@@ -1,9 +1,9 @@
-import { useRadio } from "@gridra-ui/headless";
+import { useRadio, type ComponentSize } from "@gridra-ui/headless";
 import { useFieldControl } from "@gridra-ui/headless/internal";
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/classNames.js";
 
-type RadioSize = "sm" | "md" | "lg";
+type RadioSize = ComponentSize;
 
 export interface RadioProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
