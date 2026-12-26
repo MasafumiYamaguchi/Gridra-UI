@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -68,13 +69,13 @@ describe("useTabs without Gridra CSS or components", () => {
   });
 
   it("uses the focused tab in manual mode and leaves controlled selection to the caller", () => {
-    const onSelectionChange = vi.fn();
+    const onValueChange = vi.fn();
     render(
       <Fixture
         options={{
           activationMode: "manual",
-          selectedId: "a",
-          onSelectionChange,
+          value: "a",
+          onValueChange,
         }}
       />,
     );
@@ -83,7 +84,7 @@ describe("useTabs without Gridra CSS or components", () => {
     fireEvent.focus(tab);
     fireEvent.keyDown(tab, { key: "Enter" });
 
-    expect(onSelectionChange).toHaveBeenCalledWith("b", "a");
+    expect(onValueChange).toHaveBeenCalledWith("b", "a");
     expect(screen.getByRole("tabpanel").textContent).toBe("a content");
   });
 
@@ -160,49 +161,62 @@ describe("useTabs without Gridra CSS or components", () => {
   });
 
   it("uses the resolved selection as previous after removal of an uncontrolled tab", () => {
-    const onSelectionChange = vi.fn();
+    const onValueChange = vi.fn();
     const { rerender } = render(
-      <Fixture options={{ defaultSelectedId: "b", onSelectionChange }} />,
+      <Fixture options={{ defaultValue: "b", onValueChange }} />,
     );
 
     rerender(
       <Fixture
-        options={{ items: [{ id: "a" }, { id: "c" }], onSelectionChange }}
+        options={{ items: [{ id: "a" }, { id: "c" }], onValueChange }}
       />,
     );
 
     fireEvent.click(screen.getByRole("tab", { name: "c" }));
 
-    expect(onSelectionChange).toHaveBeenCalledWith("c", "a");
+    expect(onValueChange).toHaveBeenCalledWith("c", "a");
   });
 
   it("does not notify when the fallback selected tab is selected again", () => {
-    const onSelectionChange = vi.fn();
+    const onValueChange = vi.fn();
 
-    render(<Fixture options={{ selectedId: "missing", onSelectionChange }} />);
+    render(<Fixture options={{ value: "missing", onValueChange }} />);
 
     fireEvent.click(screen.getByRole("tab", { name: "a" }));
 
-    expect(onSelectionChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("keeps empty, disabled, duplicate and missing ids inert", () => {
-    const onSelectionChange = vi.fn();
+    const onValueChange = vi.fn();
     const { result } = renderHook(() =>
       useTabs({
         items: [{ id: "a", disabled: true }, { id: "a" }],
-        onSelectionChange,
+        onValueChange,
       }),
     );
 
     expect(result.current.items).toHaveLength(1);
     expect(result.current.selectedItem).toBeUndefined();
 
-    result.current.select("missing");
+    result.current.setValue("missing");
 
-    result.current.select("a");
+    result.current.setValue("a");
 
-    expect(onSelectionChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
     expect(result.current.getTabProps("missing").disabled).toBe(true);
   });
+});
+
+it("selects a tab through setValue and reports the new value", () => {
+  const onValueChange = vi.fn();
+  const { result } = renderHook(() => useTabs({ items, onValueChange }));
+
+  expect(result.current.value).toBe("a");
+
+  act(() => result.current.setValue("b"));
+
+  expect(result.current.value).toBe("b");
+  expect(result.current.selectedItem?.id).toBe("b");
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith("b", "a");
 });

@@ -110,7 +110,7 @@ created by this migration.
   `getButtonProps`, `getSwitchProps`) returns props to spread onto a
   single element. `getXxx` / `useXxx` (for example `getProgress`,
   `getToolbar`, `useTabs`) returns a model that holds `rootProps`
-  and/or getters such as `getActionProps`, plus the derived state.
+  and/or getters such as `getItemProps`, plus the derived state.
 - Stateful hooks always run unconditionally. Render returned state; do not copy
   it into a competing local state source.
 

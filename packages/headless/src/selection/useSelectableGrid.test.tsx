@@ -31,25 +31,25 @@ it("selects and deselects caller-owned buttons without theme CSS", () => {
 });
 
 it("sanitizes removed ids, ignores missing ids and preserves controlled state", () => {
-  const onSelectionChange = vi.fn();
+  const onValueChange = vi.fn();
   const { result } = renderHook(() =>
     useSelectableGrid({
       items: [{ id: "a" }],
-      selectedId: "missing",
-      onSelectionChange,
+      value: "missing",
+      onValueChange,
     }),
   );
 
-  expect(result.current.selectedId).toBeNull();
+  expect(result.current.value).toBeNull();
 
-  act(() => result.current.select("missing"));
+  act(() => result.current.setValue("missing"));
 
-  expect(onSelectionChange).not.toHaveBeenCalled();
+  expect(onValueChange).not.toHaveBeenCalled();
 
-  act(() => result.current.select("a"));
+  act(() => result.current.setValue("a"));
 
-  expect(onSelectionChange).toHaveBeenCalledWith("a", null);
-  expect(result.current.selectedId).toBeNull();
+  expect(onValueChange).toHaveBeenCalledWith("a", null);
+  expect(result.current.value).toBeNull();
 });
 
 it("composes consumer onClick and respects preventDefault", () => {
@@ -84,4 +84,25 @@ it("composes consumer onClick and respects preventDefault", () => {
   expect(onPreventedClick).toHaveBeenCalledTimes(1);
   expect(b.getAttribute("aria-selected")).toBe("false");
   expect(a.getAttribute("aria-selected")).toBe("true");
+});
+
+it("sets and clears an uncontrolled value through setValue", () => {
+  const onValueChange = vi.fn();
+  const { result } = renderHook(() =>
+    useSelectableGrid({ items: [{ id: "a" }], onValueChange }),
+  );
+
+  act(() => result.current.setValue("a"));
+
+  expect(result.current.value).toBe("a");
+  expect(onValueChange).toHaveBeenLastCalledWith("a", null);
+
+  act(() => result.current.setValue("a"));
+
+  expect(onValueChange).toHaveBeenCalledOnce();
+
+  act(() => result.current.setValue(null));
+
+  expect(result.current.value).toBeNull();
+  expect(onValueChange).toHaveBeenLastCalledWith(null, "a");
 });

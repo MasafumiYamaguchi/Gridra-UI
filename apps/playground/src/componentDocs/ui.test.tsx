@@ -214,6 +214,18 @@ describe("mobile documentation drawer", () => {
     expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("splitpane");
   });
 
+  it.each(["click", "Enter"])("closes the drawer when the current page is selected again via %s", (method) => {
+    renderMobileDocs();
+    openNavigation();
+    const nav = screen.getByRole("navigation", { name: "Component documentation" });
+    const row = nav.querySelector('[aria-current="page"]')!.closest<HTMLElement>(".gridra-tree-view__row")!;
+    if (method === "click") fireEvent.click(row);
+    else fireEvent.keyDown(row, { key: "Enter" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(window.location.hash).toBe("#docs-Button");
+    expect(document.activeElement).toBe(within(screen.getByRole("article")).getByRole("heading", { level: 2 }));
+  });
+
   it("unlocks scrolling on unmount", () => {
     const { unmount } = renderMobileDocs();
     openNavigation();

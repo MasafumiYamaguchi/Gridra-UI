@@ -7,9 +7,9 @@ export const breadcrumbDoc: ComponentDoc = {
   category: "Navigation",
   name: "Breadcrumb",
   summary:
-    "Hierarchical path indicator using items with href, supporting current/disabled states and optional parentId validation.",
+    "Hierarchical path indicator using items with href, supporting current/disabled states and collapsing.",
   description:
-    "Breadcrumb renders a breadcrumb trail as an ordered list inside a navigation landmark. Items can be links (href), current page indicators, or disabled entries. An optional maxItems prop collapses long trails with an ellipsis. When items carry parentId, the component validates that each item chains from the previous one and reports issues via onHierarchyInvalid.",
+    "Breadcrumb renders a breadcrumb trail as an ordered list inside a navigation landmark. Items can be links (href), current page indicators, or disabled entries. An optional maxItems prop collapses long trails with an ellipsis. The order of the items is the hierarchy.",
   importExample: 'import { Breadcrumb } from "@gridra-ui/react";',
   props: [
     {
@@ -17,7 +17,7 @@ export const breadcrumbDoc: ComponentDoc = {
       type: "BreadcrumbItem[]",
       required: true,
       description:
-        "Array of { id, label, href?, current?, disabled?, parentId? }.",
+        "Array of { id, label, href?, current?, disabled? }.",
     },
     {
       name: "size",
@@ -38,12 +38,6 @@ export const breadcrumbDoc: ComponentDoc = {
         "Maximum visible items before collapsing middle with ellipsis. Clamped to minimum 3.",
     },
     {
-      name: "onHierarchyInvalid",
-      type: "(issues: BreadcrumbHierarchyIssue[]) => void",
-      description:
-        "Called when parentId validation detects broken or missing parent references.",
-    },
-    {
       name: "aria-label",
       type: "string",
       default: '"Breadcrumb"',
@@ -54,7 +48,6 @@ export const breadcrumbDoc: ComponentDoc = {
     "sizes: sm | md | lg",
     "custom separator via ReactNode",
     "maxItems collapse with ellipsis",
-    "optional parentId hierarchy validation",
   ],
   features: [
     "Rendered as nav with aria-label and ol/li structure.",
@@ -63,16 +56,15 @@ export const breadcrumbDoc: ComponentDoc = {
     "disabled items get a disabled class and no link.",
     "Separator is aria-hidden and only rendered between items.",
     "maxItems collapses excess items: first item + ellipsis + tail items.",
-    "Hierarchy validation triggers onHierarchyInvalid and sets data-gridra-invalid-hierarchy on the nav.",
   ],
   usage:
-    "Use Breadcrumb to show the user's location within a hierarchical structure. Pass an array of trail items in order from root to leaf. For simple flat trails, omit parentId. For validated hierarchy, include parentId on each non-root item pointing to the previous item's id.",
+    "Use Breadcrumb to show the user's location within a hierarchical structure. Pass an array of trail items in order from root to leaf.",
   avoid:
     "Breadcrumb does not compute paths from a tree structure automatically. Pass the trail in display order. It does not integrate with client-side routers (use href for plain links, or wrap with your router's Link component).",
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useBreadcrumb } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const path=useBreadcrumb({items:[{id:"home",label:"Home",href:"#home"},{id:"page",label:"Current page",current:true,parentId:"home"}]});\n  return <nav aria-label="Custom path"><ol>{path.visibleItems.map(entry=>entry.type==="item"?<li key={entry.item.id}>{path.getItemState(entry.item).canNavigate?<a {...path.getItemState(entry.item).linkProps}>{entry.item.label}</a>:<span {...path.getItemState(entry.item).currentProps}>{entry.item.label}</span>}</li>:<li key="ellipsis">…</li>)}</ol></nav>;\n}',
+      code: 'import { useBreadcrumb } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const path=useBreadcrumb({items:[{id:"home",label:"Home",href:"#home"},{id:"page",label:"Current page",current:true}]});\n  return <nav aria-label="Custom path"><ol>{path.visibleItems.map(entry=>entry.type==="item"?<li key={entry.item.id}>{path.getItemState(entry.item).canNavigate?<a {...path.getItemState(entry.item).linkProps}>{entry.item.label}</a>:<span {...path.getItemState(entry.item).currentProps}>{entry.item.label}</span>}</li>:<li key="ellipsis">…</li>)}</ol></nav>;\n}',
     },
     ...([
       {
@@ -100,14 +92,13 @@ export const breadcrumbDoc: ComponentDoc = {
 />`,
       },
       {
-        title: "Validated parentId chain",
+        title: "Three-level trail",
         code: `<Breadcrumb
   items={[
     { id: "home", label: "Home", href: "/" },
-    { id: "projects", label: "Projects", href: "/projects", parentId: "home" },
-    { id: "detail", label: "Detail", href: "/projects/1", current: true, parentId: "projects" },
+    { id: "projects", label: "Projects", href: "/projects" },
+    { id: "detail", label: "Detail", href: "/projects/1", current: true },
   ]}
-  onHierarchyInvalid={(issues) => console.warn(issues)}
 />`,
       },
     ] satisfies ComponentDoc["examples"]),
@@ -118,17 +109,16 @@ export const breadcrumbDoc: ComponentDoc = {
         items={[
           { id: "home", label: "Home", href: "#" },
           { id: "projects", label: "Projects", href: "#" },
-          { id: "nested", label: "Nested", href: "#", parentId: "projects" },
+          { id: "nested", label: "Nested", href: "#" },
           {
             id: "current",
             label: "Current Page",
             current: true,
-            parentId: "nested",
           },
         ]}
       />
     </Box>
   ),
   accessibility:
-    "Root element is a nav with aria-label='Breadcrumb' (customizable). Items are ol > li. Current page has aria-current='page'. Separators have aria-hidden='true'. When hierarchy is invalid, data-gridra-invalid-hierarchy='true' is set on the nav. Links are standard anchor elements.",
+    "Root element is a nav with aria-label='Breadcrumb' (customizable). Items are ol > li. Current page has aria-current='page'. Separators have aria-hidden='true'. Links are standard anchor elements.",
 };

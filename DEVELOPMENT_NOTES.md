@@ -79,7 +79,7 @@ Visual nodes take ordinary button props and `aria-pressed`; getters supply the i
 Use controlled and uncontrolled APIs consistently when a component owns user-editable state.
 
 - Prefer `value` / `defaultValue` / `onValueChange` for generic values.
-- Prefer domain-specific names when they make the API clearer, such as `open` / `defaultOpen` / `onOpenChange`, `selectedId` / `defaultSelectedId` / `onSelectionChange`, or `expandedIds` / `defaultExpandedIds` / `onExpandedIdsChange`.
+- Prefer domain-specific names when they make the API clearer, such as `open` / `defaultOpen` / `onOpenChange`, `page` / `defaultPage` / `onPageChange`, or `expandedIds` / `defaultExpandedIds` / `onExpandedIdsChange`.
 - Change callbacks should receive `(next, previous)` when the previous value is meaningful to consumers.
 - Controlled props should be treated as the source of truth. Internal state should only update when the controlling prop is `undefined`.
 - Do not fire change callbacks when the requested next value is equivalent to the current resolved value.

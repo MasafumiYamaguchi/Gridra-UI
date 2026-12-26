@@ -8,24 +8,26 @@ import { Button, type ButtonProps } from "../Button/index.js";
 
 export type { ToolbarItem };
 
-export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
-  actions?: ToolbarItem[];
-  onAction?: (id: string) => void;
-  renderAction?: (
-    action: ToolbarItem,
+// HTML属性のonSelectは文字の選択で呼ばれる。項目のonSelectと取り違えないように外す。
+export interface ToolbarProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "onSelect"
+> {
+  items?: ToolbarItem[];
+  renderItem?: (
+    item: ToolbarItem,
     context: { key: string },
   ) => ReactNode;
 }
 
 export function Toolbar({
-  actions = [],
   children,
   className,
-  onAction,
-  renderAction,
+  items = [],
+  renderItem,
   ...props
 }: ToolbarProps) {
-  const toolbar = getToolbar({ actions, onAction });
+  const toolbar = getToolbar({ items });
 
   return (
     <div
@@ -33,14 +35,14 @@ export function Toolbar({
       {...toolbar.rootProps}
       {...props}
     >
-      {/* actionsを既定ButtonまたはrenderActionへ変換し、追加のchildrenも同じ列へ合成する。 */}
-      {actions.map((action) => (
-        <Fragment key={action.id}>
-          {renderAction ? (
-            renderAction(action, { key: action.id })
+      {/* itemsを既定ButtonまたはrenderItemへ変換し、追加のchildrenも同じ列へ合成する。 */}
+      {items.map((item) => (
+        <Fragment key={item.id}>
+          {renderItem ? (
+            renderItem(item, { key: item.id })
           ) : (
-            <ToolbarButton {...toolbar.getActionProps(action.id)}>
-              {action.label}
+            <ToolbarButton {...toolbar.getItemProps(item.id)}>
+              {item.label}
             </ToolbarButton>
           )}
         </Fragment>

@@ -3150,6 +3150,20 @@
   background: var(--gridra-color-selected);
 }
 
+/* hoverやfocusと見分けられるように、選んだ行だけ左に線を引く。 */
+.gridra-tree-view__row--selected {
+  background: var(--gridra-color-selected);
+  box-shadow: inset 2px 0 0 var(--gridra-color-accent);
+}
+
+/* 強制カラーでは影と背景色が消えるため、枠で選んだ行を示す。 */
+@media (forced-colors: active) {
+  .gridra-tree-view__row--selected {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
 .gridra-tree-view__item--disabled .gridra-tree-view__row {
   opacity: 0.45;
   cursor: default;

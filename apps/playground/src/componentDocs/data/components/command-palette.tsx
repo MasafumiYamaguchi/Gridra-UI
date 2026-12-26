@@ -17,18 +17,13 @@ export const commandPaletteDoc: ComponentDoc = {
       type: "CommandPaletteItem[]",
       required: true,
       description:
-        "Array of command items (id, label, description?, group?, keywords?, disabled?, destructive?) and optional separator items.",
+        "Array of command items (id, label, description?, group?, keywords?, disabled?, destructive?, onSelect?) and optional separator items.",
     },
     {
       name: "trigger",
       type: "ReactElement",
       description:
         "Optional element that opens the palette. The palette inherits its theme and returns focus to it.",
-    },
-    {
-      name: "onAction",
-      type: "(id: string) => void",
-      description: "Called with the item id when a command is activated.",
     },
     { name: "open", type: "boolean", description: "Controlled open state." },
     {
@@ -143,14 +138,13 @@ export const commandPaletteDoc: ComponentDoc = {
         title: "Basic command palette",
         code: `<CommandPalette
   items={[
-    { id: "new", label: "New File", description: "Create", group: "File" },
-    { id: "open", label: "Open", description: "Browse", group: "File" },
-    { id: "save", label: "Save", group: "File" },
-    { type: "separator" as const },
-    { id: "undo", label: "Undo", group: "Edit" },
-    { id: "redo", label: "Redo", group: "Edit" },
+    { id: "new", label: "New File", description: "Create", group: "File", onSelect: createFile },
+    { id: "open", label: "Open", description: "Browse", group: "File", onSelect: openFile },
+    { id: "save", label: "Save", group: "File", onSelect: saveFile },
+    { type: "separator" },
+    { id: "undo", label: "Undo", group: "Edit", onSelect: undo },
+    { id: "redo", label: "Redo", group: "Edit", onSelect: redo },
   ]}
-  onAction={(id) => console.log(id)}
 />`,
       },
       {
@@ -165,7 +159,6 @@ export const commandPaletteDoc: ComponentDoc = {
     items={items}
     open={open}
     onOpenChange={(next) => setOpen(next)}
-    onAction={(id) => { handle(id); setOpen(false); }}
   />
 </>`,
       },
@@ -174,10 +167,9 @@ export const commandPaletteDoc: ComponentDoc = {
         code: `<CommandPalette
   trigger={<Button>Open commands</Button>}
   items={[
-    { id: "new", label: "New File" },
-    { id: "save", label: "Save" },
+    { id: "new", label: "New File", onSelect: () => console.log("new") },
+    { id: "save", label: "Save", onSelect: () => console.log("save") },
   ]}
-  onAction={(id) => console.log(id)}
 />`,
       },
     ] satisfies ComponentDoc["examples"]),

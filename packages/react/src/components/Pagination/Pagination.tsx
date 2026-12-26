@@ -37,14 +37,14 @@ export function Pagination({
   ...props
 }: PaginationProps) {
   const {
-    currentPage,
-    currentPageSize,
+    page,
+    pageSize,
     totalItems,
     pageCount,
     isFirstPage,
     isLastPage,
-    handlePageSizeChange,
-    goToPage,
+    setPageSize,
+    setPage,
     pages,
     startItem,
     endItem,
@@ -78,7 +78,7 @@ export function Pagination({
             aria-label="First page"
             className={cx("gridra-pagination__button", isPrevDisabled && "gridra-pagination__button--disabled")}
             disabled={isPrevDisabled}
-            onClick={() => goToPage(1)}
+            onClick={() => setPage(1)}
             type="button"
           >
             {"\u00AB"}
@@ -89,7 +89,7 @@ export function Pagination({
           aria-label="Previous page"
           className={cx("gridra-pagination__button", isPrevDisabled && "gridra-pagination__button--disabled")}
           disabled={isPrevDisabled}
-          onClick={() => goToPage(currentPage - 1)}
+          onClick={() => setPage(page - 1)}
           type="button"
         >
           {"\u2039"}
@@ -108,7 +108,7 @@ export function Pagination({
             );
           }
 
-          const isCurrent = item === currentPage;
+          const isCurrent = item === page;
 
           return (
             <button
@@ -117,7 +117,7 @@ export function Pagination({
               aria-label={`Page ${item}`}
               className={cx("gridra-pagination__button", isCurrent && "gridra-pagination__button--active", disabled && "gridra-pagination__button--disabled")}
               disabled={disabled}
-              onClick={() => goToPage(item)}
+              onClick={() => setPage(item)}
               type="button"
             >
               {item}
@@ -129,7 +129,7 @@ export function Pagination({
           aria-label="Next page"
           className={cx("gridra-pagination__button", isNextDisabled && "gridra-pagination__button--disabled")}
           disabled={isNextDisabled}
-          onClick={() => goToPage(currentPage + 1)}
+          onClick={() => setPage(page + 1)}
           type="button"
         >
           {"\u203A"}
@@ -140,7 +140,7 @@ export function Pagination({
             aria-label="Last page"
             className={cx("gridra-pagination__button", isNextDisabled && "gridra-pagination__button--disabled")}
             disabled={isNextDisabled}
-            onClick={() => goToPage(pageCount)}
+            onClick={() => setPage(pageCount)}
             type="button"
           >
             {"\u00BB"}
@@ -155,9 +155,9 @@ export function Pagination({
               <Select
                 className="gridra-pagination__select"
                 disabled={disabled}
-                onChange={handlePageSizeChange}
+                onChange={(event) => setPageSize(Number(event.target.value))}
                 size={size}
-                value={currentPageSize}
+                value={pageSize}
               >
                 {pageSizeOptionValues.map((opt) => (
                   <option key={opt} value={opt}>

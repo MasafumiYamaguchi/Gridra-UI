@@ -4,6 +4,11 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CommandPalette } from "./CommandPalette";
 
+const withSelect = (items: CommandPaletteItem[], onSelect: (id: string) => void): CommandPaletteItem[] =>
+  items.map((item) =>
+    "type" in item ? item : { ...item, onSelect: () => onSelect(item.id) },
+  );
+
 afterEach(() => {
   cleanup();
 });
@@ -101,24 +106,24 @@ describe("CommandPalette", () => {
     expect(screen.getByText("No commands found.")).toBeDefined();
   });
 
-  it("calls onAction on Enter and closes", () => {
-    const onAction = vi.fn();
+  it("calls onSelect on Enter and closes", () => {
+    const onSelect = vi.fn();
     render(
-      <CommandPalette items={basicItems} onAction={onAction} defaultOpen query="new" />,
+      <CommandPalette items={withSelect(basicItems, onSelect)} defaultOpen query="new" />,
     );
     const dialog = screen.getByRole("dialog");
     fireEvent.keyDown(dialog, { key: "Enter" });
-    expect(onAction).toHaveBeenCalledWith("new");
+    expect(onSelect).toHaveBeenCalledWith("new");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("calls onAction on click and closes", () => {
-    const onAction = vi.fn();
+  it("calls onSelect on click and closes", () => {
+    const onSelect = vi.fn();
     render(
-      <CommandPalette items={basicItems} onAction={onAction} defaultOpen query="copy" />,
+      <CommandPalette items={withSelect(basicItems, onSelect)} defaultOpen query="copy" />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Copy/ }));
-    expect(onAction).toHaveBeenCalledWith("copy");
+    expect(onSelect).toHaveBeenCalledWith("copy");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
@@ -172,13 +177,13 @@ describe("CommandPalette", () => {
     expect(copy.tabIndex).toBe(0);
   });
 
-  it("disabled items do not call onAction", () => {
-    const onAction = vi.fn();
+  it("disabled items do not call onSelect", () => {
+    const onSelect = vi.fn();
     render(
-      <CommandPalette items={basicItems} onAction={onAction} defaultOpen query="lock" />,
+      <CommandPalette items={withSelect(basicItems, onSelect)} defaultOpen query="lock" />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Locked/ }));
-    expect(onAction).not.toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
     expect(screen.getByRole("dialog")).toBeDefined();
   });
 
@@ -302,5 +307,24 @@ describe("CommandPalette", () => {
     expect(screen.getByText("My Commands")).toBeDefined();
     expect(screen.getByPlaceholderText("Find...")).toBeDefined();
     expect(screen.getByText("Nothing to see")).toBeDefined();
+  });
+
+  it("calls the latest onSelect once, before closing", () => {
+    const first = vi.fn();
+    const calls: string[] = [];
+    const element = (onSelect: () => void) => (
+      <CommandPalette
+        items={[{ id: "a", label: "Run", onSelect }]}
+        defaultOpen
+        onOpenChange={() => calls.push("close")}
+      />
+    );
+    const { rerender } = render(element(first));
+    rerender(element(() => calls.push("select")));
+
+    fireEvent.click(screen.getByRole("button", { name: /Run/ }));
+
+    expect(first).not.toHaveBeenCalled();
+    expect(calls).toEqual(["select", "close"]);
   });
 });

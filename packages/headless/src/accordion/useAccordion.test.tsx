@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -54,7 +55,7 @@ describe("useAccordion without Gridra CSS or components", () => {
     render(
       <Fixture
         options={{
-          type: "multiple",
+          multiple: true,
           value: ["missing", "a", "a", "disabled"],
           onValueChange,
         }}
@@ -83,7 +84,7 @@ describe("useAccordion without Gridra CSS or components", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "a" }));
 
-    expect(onValueChange).toHaveBeenCalledWith("", "a");
+    expect(onValueChange).toHaveBeenCalledWith([], ["a"]);
     expect(screen.queryByRole("region")).toBeNull();
   });
 
@@ -154,7 +155,7 @@ describe("useAccordion without Gridra CSS or components", () => {
     );
 
     expect(result.current.items).toHaveLength(1);
-    expect(result.current.expandedIds).toEqual([]);
+    expect(result.current.value).toEqual([]);
 
     result.current.toggle("missing");
     result.current.toggle("a");
@@ -163,7 +164,7 @@ describe("useAccordion without Gridra CSS or components", () => {
 
     rerender({ items: [] });
 
-    expect(result.current.expandedIds).toEqual([]);
+    expect(result.current.value).toEqual([]);
     expect(result.current.getTriggerProps("a").disabled).toBe(true);
   });
 
@@ -172,6 +173,43 @@ describe("useAccordion without Gridra CSS or components", () => {
       useAccordion({ items, defaultValue: null as never }),
     );
 
-    expect(result.current.expandedIds).toEqual([]);
+    expect(result.current.value).toEqual([]);
   });
+});
+
+it("uses string arrays in single mode and only the first of several ids", () => {
+  const onValueChange = vi.fn();
+  const { result, rerender } = renderHook(
+    ({ value }) =>
+      useAccordion({ items, value, onValueChange, collapsible: true }),
+    { initialProps: { value: [] as string[] } },
+  );
+
+  expect(result.current.value).toEqual([]);
+
+  act(() => result.current.toggle("a"));
+
+  expect(onValueChange).toHaveBeenLastCalledWith(["a"], []);
+  expect(result.current.value).toEqual([]);
+
+  rerender({ value: ["b", "a"] });
+
+  expect(result.current.value).toEqual(["b"]);
+
+  act(() => result.current.toggle("a"));
+
+  expect(onValueChange).toHaveBeenLastCalledWith(["a"], ["b"]);
+});
+
+it("keeps the initial rules for array default values", () => {
+  const initial = (options: Partial<UseAccordionOptions>) =>
+    renderHook(() => useAccordion({ items, ...options })).result.current.value;
+
+  expect(initial({})).toEqual(["a"]);
+  expect(initial({ defaultValue: [] })).toEqual([]);
+  expect(initial({ defaultValue: ["b"] })).toEqual(["b"]);
+  expect(initial({ defaultValue: ["missing"] })).toEqual(["a"]);
+  // 型を通らないJavaScriptの文字列は、何も開いていない扱いにする。
+  expect(initial({ defaultValue: "b" as never })).toEqual([]);
+  expect(initial({ value: "a" as never })).toEqual([]);
 });

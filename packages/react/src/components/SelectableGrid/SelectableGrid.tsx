@@ -11,15 +11,12 @@ export interface SelectableGridProps<
   TItem extends SelectableGridItem = SelectableGridItem,
 > {
   items: TItem[];
-  selectedId?: string | null;
-  defaultSelectedId?: string | null;
+  value?: string | null;
+  defaultValue?: string | null;
   columns?: number | string;
   className?: string;
-  emptyState?: ReactNode;
-  onSelectionChange?: (
-    selectedId: string | null,
-    previousSelectedId: string | null,
-  ) => void;
+  empty?: ReactNode;
+  onValueChange?: (next: string | null, previous: string | null) => void;
   renderItem?: (item: TItem, state: { selected: boolean }) => ReactNode;
 }
 
@@ -28,18 +25,18 @@ export function SelectableGrid<
 >({
   className,
   columns = "repeat(auto-fill, minmax(160px, 1fr))",
-  defaultSelectedId = null,
-  emptyState = "No items",
+  defaultValue = null,
+  empty = "No items",
   items,
-  onSelectionChange,
+  onValueChange,
   renderItem,
-  selectedId,
+  value,
 }: SelectableGridProps<TItem>) {
   const grid = useSelectableGrid({
     items,
-    selectedId,
-    defaultSelectedId,
-    onSelectionChange,
+    value,
+    defaultValue,
+    onValueChange,
   });
   // 数値は等分列へ変換し、文字列なら利用側が指定したCSS Grid定義をそのまま使う。
   const gridTemplateColumns =
@@ -51,7 +48,7 @@ export function SelectableGrid<
   if (items.length === 0) {
     return (
       <div className={gridClassName} style={{ gridTemplateColumns }}>
-        <div className="gridra-grid__empty">{emptyState}</div>
+        <div className="gridra-grid__empty">{empty}</div>
       </div>
     );
   }
@@ -59,7 +56,7 @@ export function SelectableGrid<
   return (
     <div className={gridClassName} style={{ gridTemplateColumns }}>
       {items.map((item) => {
-        const selected = item.id === grid.selectedId;
+        const selected = item.id === grid.value;
 
         return (
           <button

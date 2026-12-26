@@ -436,14 +436,14 @@ Implemented:
 - Renders via a portal with inherited Gridra theme context.
 
 - Command dropdown menu component exported from `@gridra-ui/react`.
-- Items-based API with command items (`id`, `label`, `disabled?`, `destructive?`) and separator items (`{ type: "separator" }`).
+- Items-based API with command items (`id`, `label`, `disabled?`, `destructive?`, `onSelect?`) and separator items (`{ type: "separator" }`).
 - Trigger receives `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls`.
 - Menu root uses `role="menu"`; items use `role="menuitem"`; separators use `role="separator"`.
 - Supports controlled/uncontrolled open state (`open` / `defaultOpen` / `onOpenChange`).
 - Fixed positioning engine shared with `Popover` with viewport collision flip.
 - Full keyboard navigation: `ArrowDown`/`ArrowUp` cycle enabled items, `Home`/`End` jump to first/last, `Enter`/`Space` activate, `Escape` closes, `Tab` closes.
 - Trigger keyboard: `ArrowDown`/`Enter`/`Space` open menu, `ArrowUp` opens and focuses last item.
-- Disabled items are rendered, skipped by keyboard, and never invoke `onAction`.
+- Disabled items are rendered, skipped by keyboard, and never invoke `onSelect`.
 - Destructive items receive visual accent treatment.
 - Supports `size` tokens (`sm`/`md`/`lg`); custom sizes come from `style`.
 - Outside pointer-down and Escape close (configurable). `closeOnSelect` controls auto-close on activation.
@@ -463,7 +463,7 @@ trigger click / ArrowDown
   -> focus first enabled menuitem
   -> arrow keys move active item
   -> Enter/Space/click selects item
-  -> onAction(id)
+  -> item.onSelect()
   -> close (or stay open if closeOnSelect=false)
 ```
 
@@ -489,7 +489,7 @@ Implemented:
 Not implemented yet:
 
 - Coordinate-controlled API (no `position` prop).
-- Arbitrary context payload (v1 returns only action `id`).
+- Arbitrary context payload (`onSelect` receives no payload).
 - Checkbox, radio, or submenu items.
 
 Current data flow:
@@ -501,7 +501,7 @@ pointer contextmenu / ContextMenu key / Shift+F10
   -> open menu with viewport-clamped fixed position
   -> focus first enabled menuitem
   -> keyboard/click activates command
-  -> onAction(id)
+  -> item.onSelect()
   -> close (or stay open if closeOnSelect=false)
 ```
 
@@ -518,7 +518,7 @@ Implemented:
 - Item type extends DropdownMenu's command model with `description?`, `group?`, and `keywords?`.
 - Supports controlled/uncontrolled `open` and `query` state (`open`/`defaultOpen`/`onOpenChange`, `query`/`defaultQuery`/`onQueryChange`).
 - Full keyboard navigation: `ArrowDown`/`ArrowUp`, `Home`/`End`, `Enter` to activate, `Escape` to close, and modal `Tab` focus trapping.
-- Disabled commands are rendered, skipped by keyboard, and never invoke `onAction`.
+- Disabled commands are rendered, skipped by keyboard, and never invoke `onSelect`.
 - `closeOnSelect` (default true), `closeOnEscape`, `closeOnOutsidePress`, close button.
 - Optional `trigger`, which provides the theme and receives focus on close.
 - Size variants: `sm` (400px), `md` (560px), `lg` (720px).
@@ -543,7 +543,7 @@ open
   -> query filters commands (plain label/desc text, group, keywords)
   -> arrow keys move active result through enabled matches
   -> Enter/click activates command
-  -> onAction(id)
+  -> item.onSelect()
    -> close by default
 ```
 
@@ -594,7 +594,7 @@ Implemented:
 
 - Tabbed content switching component exported from `@gridra-ui/react`.
 - Items-based API: `{ id, label, content, disabled? }`.
-- Controlled/uncontrolled selection via `selectedId` / `defaultSelectedId` / `onSelectionChange`.
+- Controlled/uncontrolled selection via `value` / `defaultValue` / `onValueChange`.
 - Default selection falls back to the first enabled item.
 - Disabled tabs are non-interactive (`disabled`, `aria-disabled="true"`), skipped by keyboard and click.
 - ARIA tab pattern: `role="tablist"` with `aria-orientation`, `role="tab"` with `aria-controls`/`aria-selected`, `role="tabpanel"` with `aria-labelledby`.
@@ -618,7 +618,7 @@ click / keyboard arrow / Home / End
   -> roving tabindex moves focus within enabled tabs
   -> automatic mode: selection updates on focus move
   -> manual mode: Enter/Space triggers selection
-  -> onSelectionChange(nextId, previousId)
+  -> onValueChange(next, previous)
   -> panel content swaps to selected tab
 ```
 
@@ -652,13 +652,13 @@ Current data flow:
 ```text
 totalItems + pageSize
   -> pageCount = Math.max(1, ceil(totalItems / pageSize))
-  -> currentPage clamped to [1, pageCount]
-  -> generatePages(currentPage, pageCount, siblingCount, boundaryCount)
+  -> page clamped to [1, pageCount]
+  -> generatePages(page, pageCount, siblingCount, boundaryCount)
   -> buttons + ellipsis rendered
 
 user click page button
-  -> goToPage(nextPage)
-  -> setPage(clamped)
+  -> setPage(nextPage)
+  -> clamp to [1, pageCount]
   -> onPageChange(clamped, previousPage)
 
 user change pageSize select
@@ -675,7 +675,7 @@ Implemented:
 
 - Linear step indicator component exported from `@gridra-ui/react`.
 - Items-based API: `{ id, label, description?, disabled? }`.
-- Controlled/uncontrolled currentId via `currentId` / `defaultCurrentId` / `onStepChange`.
+- Controlled/uncontrolled current step via `value` / `defaultValue` / `onValueChange`.
 - Variants: cards, ruler, line, and boxes (default). The previous rounded design is removed; see MIGRATION.md.
 - Step states: completed (enabled and before current), current, pending (enabled and after current), locked (explicit disabled).
 - Completed steps are clickable buttons for backtracking; current step has `aria-current="step"`. Unavailable steps use aria-disabled without native disabled, stay focusable, and have no activation handler.
@@ -691,9 +691,9 @@ Implemented:
 - Traversed item classes color line intervals across locked steps without marking those items completed.
 - All generated labels and ruler formatters are customizable through Partial<StepperLabels>.
 - Cards and line preserve minimum horizontal column widths in a local scroll area.
-- Docs renders StepperExample directly, switches checkout panels via currentId, and generates code examples from that same source module.
+- Docs renders StepperExample directly, switches checkout panels via value, and generates code examples from that same source module.
 - Horizontal and vertical orientations, three sizes (sm/md/lg).
-- Unknown, empty, or disabled currentId falls back to the first enabled step.
+- Unknown, empty, or disabled value falls back to the first enabled step.
 - If no enabled step exists, no step receives `aria-current` and all step buttons are disabled.
 
 Not implemented yet:
@@ -706,9 +706,9 @@ Not implemented yet:
 Current data flow:
 
 ```text
-items + currentId
-  -> currentId falls back to the first enabled step
-  -> currentIndex = findIndex(items, currentId), or -1 when no enabled step exists
+items + value
+  -> value falls back to the first enabled step
+  -> currentIndex = findIndex(items, value), or -1 when no enabled step exists
   -> for each item at index i:
        item.disabled    -> locked (disabled, never completed)
        i < currentIndex -> completed (clickable unless globally disabled)
@@ -718,9 +718,9 @@ items + currentId
 
 user click completed step
   -> canGoBack computed with render state; handler attached only when true
-  -> handleStepClick(id)
-  -> if controlled: onStepChange(id, currentId)
-  -> if uncontrolled: setInternalCurrentId(id) + onStepChange(id, currentId)
+  -> setValue(id)
+  -> if controlled: onValueChange(id, previous)
+  -> if uncontrolled: update internal value + onValueChange(id, previous)
 ```
 
 ### Minimap

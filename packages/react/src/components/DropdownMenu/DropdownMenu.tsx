@@ -27,13 +27,13 @@ export type {
 type DropdownMenuSize = "sm" | "md" | "lg";
 
 // HTML属性のonChangeはmenu状態と紛らわしいため外す。中身はitemsで決まるためchildrenは受け取らない。
+// HTML属性のonSelectは文字の選択で呼ばれる。項目のonSelectと取り違えないように外す。
 export interface DropdownMenuProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
-  "children" | "onChange"
+  "children" | "onChange" | "onSelect"
 > {
   trigger: ReactElement<Record<string, unknown>>;
   items: MenuItem[];
-  onAction?: (id: string) => void;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
@@ -55,7 +55,6 @@ export function DropdownMenu({
   defaultOpen = false,
   disabled = false,
   items,
-  onAction,
   onOpenChange,
   open,
   side = "bottom",
@@ -76,7 +75,6 @@ export function DropdownMenu({
     getItemProps,
   } = useDropdownMenu({
     items,
-    onAction,
     open,
     defaultOpen,
     onOpenChange,

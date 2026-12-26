@@ -5,18 +5,13 @@ import {
 } from "@gridra-ui/headless";
 import { cx } from "../../internal/classNames.js";
 
-export type {
-  AccordionType,
-  AccordionValue,
-} from "@gridra-ui/headless";
-
 type AccordionSize = "sm" | "md" | "lg";
 
 type AccordionVariant = "default" | "divided";
 
 export interface AccordionItem {
   id: string;
-  title: ReactNode;
+  label: ReactNode;
   content: ReactNode;
   disabled?: boolean;
 }
@@ -36,16 +31,16 @@ export function Accordion({
   collapsible,
   defaultValue,
   items,
+  multiple,
   onValueChange,
   size = "md",
-  type = "single",
   value,
   variant = "default",
   ...props
 }: AccordionProps) {
   const accordion = useAccordion({
     items,
-    type,
+    multiple,
     value,
     defaultValue,
     onValueChange,
@@ -79,7 +74,7 @@ export function Accordion({
                 className: "gridra-accordion__header",
               })}
             >
-              <span className="gridra-accordion__title">{item.title}</span>
+              <span className="gridra-accordion__title">{item.label}</span>
               <span aria-hidden="true" className="gridra-accordion__icon" />
             </button>
             {isOpen ? (

@@ -5,19 +5,23 @@ import { useContextMenu } from "./useContextMenu";
 afterEach(cleanup);
 
 function Menu({
-  onAction = () => {},
+  onSelect = () => {},
   cancel = false,
 }: {
-  onAction?: (id: string) => void;
+  onSelect?: (id: string) => void;
   cancel?: boolean;
 }) {
   const m = useContextMenu({
     items: [
-      { id: "a", label: "A" },
-      { id: "off", label: "Off", disabled: true },
-      { id: "b", label: "B" },
+      { id: "a", label: "A", onSelect: () => onSelect("a") },
+      {
+        id: "off",
+        label: "Off",
+        disabled: true,
+        onSelect: () => onSelect("off"),
+      },
+      { id: "b", label: "B", onSelect: () => onSelect("b") },
     ],
-    onAction,
   });
 
   return (
@@ -44,7 +48,7 @@ function Menu({
 
 it("supports keyboard invocation and navigation with inline items", () => {
   const action = vi.fn();
-  render(<Menu onAction={action} />);
+  render(<Menu onSelect={action} />);
   const trigger = screen.getByText("Target");
 
   fireEvent.keyDown(trigger, { key: "F10", shiftKey: true });

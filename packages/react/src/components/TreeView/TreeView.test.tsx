@@ -122,12 +122,12 @@ describe("TreeView", () => {
     expect(screen.queryByText("Item A1")).toBeNull();
   });
 
-  it("renders emptyState when items is empty", () => {
-    render(<TreeView items={[]} emptyState="No items" />);
+  it("renders empty when items is empty", () => {
+    render(<TreeView items={[]} empty="No items" />);
     expect(screen.getByText("No items")).toBeTruthy();
   });
 
-  it("renders nothing when emptyState is not provided and items is empty", () => {
+  it("renders nothing when empty is not provided and items is empty", () => {
     const { container } = render(<TreeView items={[]} />);
     expect(container.querySelector(".gridra-tree-view__empty")).toBeNull();
   });
@@ -274,26 +274,115 @@ describe("TreeView", () => {
     expect(rowB.querySelector(".gridra-tree-view__chevron-spacer")).toBeTruthy();
   });
 
-  it("calls onItemClick when row is clicked", () => {
-    const onClick = vi.fn();
-    render(<TreeView items={makeItems()} defaultExpandedIds={["a"]} onItemClick={onClick} />);
+  it("calls onValueChange when row is clicked", () => {
+    const onChange = vi.fn();
+    render(<TreeView items={makeItems()} defaultExpandedIds={["a"]} onValueChange={onChange} />);
     fireEvent.click(screen.getByText("Item B").closest(".gridra-tree-view__row")!);
-    expect(onClick).toHaveBeenCalledWith("b");
+    expect(onChange).toHaveBeenCalledWith("b", null);
   });
 
-  it("calls onItemClick on branch click too", () => {
-    const onClick = vi.fn();
-    render(<TreeView items={makeItems()} onItemClick={onClick} />);
+  it("calls onValueChange on branch click too", () => {
+    const onChange = vi.fn();
+    render(<TreeView items={makeItems()} onValueChange={onChange} />);
     fireEvent.click(screen.getByText("Item A").closest(".gridra-tree-view__row")!);
-    expect(onClick).toHaveBeenCalledWith("a");
+    expect(onChange).toHaveBeenCalledWith("a", null);
   });
 
-  it("does not call onItemClick for disabled item", () => {
+  it("does not call onValueChange for disabled item", () => {
     const items = makeItems();
     items[0].disabled = true;
-    const onClick = vi.fn();
-    render(<TreeView items={items} onItemClick={onClick} />);
+    const onChange = vi.fn();
+    render(<TreeView items={items} onValueChange={onChange} />);
     fireEvent.click(screen.getByText("Item A").closest(".gridra-tree-view__row")!);
-    expect(onClick).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  const row = (name: string) =>
+    screen.getByText(name).closest<HTMLElement>(".gridra-tree-view__row")!;
+  const treeitem = (name: string) => row(name).closest('[role="treeitem"]')!;
+
+  it("remembers the clicked row and does not notify when it is pressed again", () => {
+    const onValueChange = vi.fn();
+    render(<TreeView items={makeItems()} onValueChange={onValueChange} />);
+
+    expect(treeitem("Item B").getAttribute("aria-selected")).toBe("false");
+
+    fireEvent.click(row("Item B"));
+    fireEvent.click(row("Item B"));
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith("b", null);
+    expect(treeitem("Item B").getAttribute("aria-selected")).toBe("true");
+    expect(row("Item B").className).toContain("gridra-tree-view__row--selected");
+
+    fireEvent.click(row("Item C"));
+
+    expect(onValueChange).toHaveBeenLastCalledWith("c", "b");
+    expect(treeitem("Item B").getAttribute("aria-selected")).toBe("false");
+    expect(row("Item B").className).not.toContain("gridra-tree-view__row--selected");
+  });
+
+  it("starts from defaultValue and keeps it while its branch is collapsed", () => {
+    const onValueChange = vi.fn();
+    render(
+      <TreeView
+        items={makeItems()}
+        defaultExpandedIds={["a"]}
+        defaultValue="a1"
+        onValueChange={onValueChange}
+      />,
+    );
+
+    expect(treeitem("Item A1").getAttribute("aria-selected")).toBe("true");
+
+    fireEvent.keyDown(row("Item A"), { key: "ArrowLeft" });
+    expect(screen.queryByText("Item A1")).toBeNull();
+    fireEvent.keyDown(row("Item A"), { key: "ArrowRight" });
+
+    expect(treeitem("Item A1").getAttribute("aria-selected")).toBe("true");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("leaves a controlled value to the owner", () => {
+    const onValueChange = vi.fn();
+    const { rerender } = render(
+      <TreeView items={makeItems()} value="b" onValueChange={onValueChange} />,
+    );
+
+    fireEvent.click(row("Item C"));
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith("c", "b");
+    expect(treeitem("Item B").getAttribute("aria-selected")).toBe("true");
+
+    rerender(<TreeView items={makeItems()} value="c" onValueChange={onValueChange} />);
+
+    expect(treeitem("Item C").getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("never selects disabled items", () => {
+    const items = makeItems();
+    items[1].disabled = true;
+    render(<TreeView items={items} value="b" />);
+
+    expect(treeitem("Item B").hasAttribute("aria-selected")).toBe(false);
+    expect(row("Item B").className).not.toContain("gridra-tree-view__row--selected");
+  });
+
+  it("passes selected to renderItem", () => {
+    render(
+      <TreeView
+        items={makeItems()}
+        renderItem={(item, state) => (
+          <span>
+            {item.label}
+            {state.selected ? " (selected)" : ""}
+          </span>
+        )}
+      />,
+    );
+
+    fireEvent.click(screen.getByText("Item B"));
+
+    expect(screen.getByText("Item B (selected)")).toBeTruthy();
+    expect(screen.queryByText("Item C (selected)")).toBeNull();
   });
 });

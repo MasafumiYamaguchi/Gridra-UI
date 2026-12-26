@@ -36,8 +36,8 @@ describe("SelectableGrid", () => {
     render(
       <SelectableGrid
         items={[{ id: "a", label: "Alpha" }]}
-        onSelectionChange={(selectedId) => changes.push(selectedId)}
-        selectedId={null}
+        onValueChange={(next) => changes.push(next)}
+        value={null}
       />
     );
 
@@ -46,14 +46,14 @@ describe("SelectableGrid", () => {
     expect(changes).toEqual(["a"]);
   });
 
-  it("does not mutate controlled selection until selectedId changes", () => {
+  it("does not mutate controlled selection until value changes", () => {
     const handleSelectionChange = vi.fn();
 
     render(
       <SelectableGrid
         items={[{ id: "a", label: "Alpha" }]}
-        onSelectionChange={handleSelectionChange}
-        selectedId={null}
+        onValueChange={handleSelectionChange}
+        value={null}
       />
     );
 
@@ -69,9 +69,9 @@ describe("SelectableGrid", () => {
 
     render(
       <SelectableGrid
-        defaultSelectedId="a"
+        defaultValue="a"
         items={[{ id: "a", label: "Alpha" }]}
-        onSelectionChange={handleSelectionChange}
+        onValueChange={handleSelectionChange}
       />
     );
 
@@ -97,7 +97,7 @@ describe("SelectableGrid", () => {
 
     render(
       <SelectableGrid
-        defaultSelectedId="a"
+        defaultValue="a"
         items={[{ id: "a", label: "Alpha" }]}
         renderItem={(item, state) => {
           states.push(state.selected);

@@ -10,24 +10,24 @@ export interface StepperItem {
 
 export interface UseStepperOptions {
   items: StepperItem[];
-  currentId?: string;
-  defaultCurrentId?: string;
+  value?: string;
+  defaultValue?: string;
   disabled?: boolean;
-  onStepChange?: (nextId: string, previousId: string) => void;
+  onValueChange?: (next: string, previous: string) => void;
 }
 
 /** 手順の状態と前後への移動を共有し、表示・進捗文言・入力検証は利用側が担当する。 */
 export function useStepper({
   items,
-  currentId: currentIdProp,
-  defaultCurrentId,
+  value,
+  defaultValue,
   disabled = false,
-  onStepChange,
+  onValueChange,
 }: UseStepperOptions) {
-  const [internalCurrentId, setInternalCurrentId] = useState(
-    () => defaultCurrentId ?? "",
+  const [internalValue, setInternalValue] = useState(
+    () => defaultValue ?? "",
   );
-  const rawCurrentId = currentIdProp ?? internalCurrentId;
+  const rawCurrentId = value ?? internalValue;
   // 現在のstepは有効な手順だけが対象。指定が無効なら先頭の有効な手順へ寄せる。
   const isRawCurrentEnabled = items.some(
     (item) => item.id === rawCurrentId && !item.disabled,
@@ -70,7 +70,7 @@ export function useStepper({
     };
   });
 
-  const handleStepClick = (id: string) => {
+  const setValue = (id: string) => {
     if (
       currentId == null ||
       id === currentId ||
@@ -79,9 +79,9 @@ export function useStepper({
       return;
 
     // uncontrolledでは内部状態を更新し、controlledでは親への通知だけを行う。
-    if (currentIdProp === undefined) setInternalCurrentId(id);
+    if (value === undefined) setInternalValue(id);
 
-    onStepChange?.(id, currentId);
+    onValueChange?.(id, currentId);
   };
 
   const getStepProps = (
@@ -95,17 +95,17 @@ export function useStepper({
       type: "button",
       "aria-current": step?.current ? "step" : undefined,
       "aria-disabled": !step || step.buttonDisabled || undefined,
-      onClick: composeHandlers(props.onClick, () => handleStepClick(id)),
+      onClick: composeHandlers(props.onClick, () => setValue(id)),
     };
   };
 
   return {
-    currentId,
+    value: currentId,
     currentIndex,
     progress,
     steps,
     positionOf,
-    handleStepClick,
+    setValue,
     getStepProps,
   };
 }

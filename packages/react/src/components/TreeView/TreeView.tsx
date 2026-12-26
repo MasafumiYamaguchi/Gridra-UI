@@ -6,12 +6,18 @@ export type { TreeViewItem } from "@gridra-ui/headless";
 
 type TreeViewSize = "sm" | "md" | "lg";
 
-export interface TreeViewProps extends HTMLAttributes<HTMLDivElement> {
+export interface TreeViewProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "defaultValue"
+> {
   items: TreeViewItem[];
   expandedIds?: string[];
   defaultExpandedIds?: string[];
   onExpandedIdsChange?: (nextIds: string[], previousIds: string[]) => void;
-  onItemClick?: (id: string) => void;
+  /** 選んでいる項目のid。nullは未選択。 */
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (next: string | null, previous: string | null) => void;
   renderItem?: (
     item: TreeViewItem,
     state: {
@@ -20,42 +26,54 @@ export interface TreeViewProps extends HTMLAttributes<HTMLDivElement> {
       expanded: boolean;
       focused: boolean;
       hasChildren: boolean;
+      selected: boolean;
     },
   ) => ReactNode;
   size?: TreeViewSize;
-  emptyState?: ReactNode;
+  empty?: ReactNode;
 }
 
 export function TreeView({
   className,
   defaultExpandedIds,
-  emptyState,
+  defaultValue,
+  empty,
   expandedIds: expandedIdsProp,
   items,
   onExpandedIdsChange,
-  onItemClick,
+  onValueChange,
   renderItem,
   size = "md",
+  value,
   ...props
 }: TreeViewProps) {
-  const { flatItems, isExpanded, isFocused, getRowProps } = useTreeView({
+  const {
+    value: selectedValue,
+    flatItems,
+    isExpanded,
+    isFocused,
+    getRootProps,
+    getRowProps,
+  } = useTreeView({
     items,
     expandedIds: expandedIdsProp,
     defaultExpandedIds,
     onExpandedIdsChange,
-    onItemClick,
+    value,
+    defaultValue,
+    onValueChange,
   });
   // groupのidを他のtreeと衝突させないための基点。
   const baseId = useId();
   if (items.length === 0) {
-    // 空の場合はtree roleを作らず、任意のemptyStateだけを表示する。
+    // 空の場合はtree roleを作らず、任意のemptyだけを表示する。
     return (
       <div
         {...props}
         className={cx("gridra-tree-view", className)}
       >
-        {emptyState != null ? (
-          <div className="gridra-tree-view__empty">{emptyState}</div>
+        {empty != null ? (
+          <div className="gridra-tree-view__empty">{empty}</div>
         ) : null}
       </div>
     );
@@ -65,12 +83,13 @@ export function TreeView({
 
   return (
     <div {...props} className={rootClassName}>
-      <ul className="gridra-tree-view__list" role="tree">
+      <ul {...getRootProps({ className: "gridra-tree-view__list" })}>
         {flatItems.map(({ item, depth, hasChildren, key }) => {
           // disabled項目は表示に残すが、フォーカス・クリック・展開の対象外にする。
           const isDisabled = item.disabled ?? false;
           const expanded = !isDisabled && hasChildren && isExpanded(item.id);
           const focused = isFocused(item.id);
+          const selected = !isDisabled && item.id === selectedValue;
           const groupId = `${baseId}-group-${key}`;
           const itemContent = renderItem ? (
             renderItem(item, {
@@ -79,6 +98,7 @@ export function TreeView({
               expanded,
               focused,
               hasChildren,
+              selected,
             })
           ) : (
             <span className="gridra-tree-view__label-text">{item.label}</span>
@@ -89,12 +109,17 @@ export function TreeView({
               key={key}
               aria-expanded={hasChildren ? expanded : undefined}
               aria-level={depth + 1}
+              aria-selected={isDisabled ? undefined : selected}
               className={cx("gridra-tree-view__item", isDisabled && "gridra-tree-view__item--disabled")}
               role="treeitem"
             >
               <div
                 {...getRowProps(item)}
-                className={cx("gridra-tree-view__row", focused && "gridra-tree-view__row--focused")}
+                className={cx(
+                  "gridra-tree-view__row",
+                  focused && "gridra-tree-view__row--focused",
+                  selected && "gridra-tree-view__row--selected",
+                )}
               >
                 <span
                   className="gridra-tree-view__indent"

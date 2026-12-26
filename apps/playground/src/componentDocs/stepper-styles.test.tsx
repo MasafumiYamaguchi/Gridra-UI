@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 it.each(["cards", "ruler", "line", "boxes"] as const)("keeps disabled %s states distinct without compounding opacity", (variant) => {
-  render(<Stepper variant={variant} disabled currentId="current" items={[
+  render(<Stepper variant={variant} disabled value="current" items={[
     { id: "done", label: "Done" }, { id: "current", label: "Current" },
     { id: "pending", label: "Pending" }, { id: "locked", label: "Locked", disabled: true },
   ]} />);

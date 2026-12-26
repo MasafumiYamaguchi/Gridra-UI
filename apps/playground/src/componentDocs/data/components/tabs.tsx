@@ -26,18 +26,18 @@ export const tabsDoc: ComponentDoc = {
       description: "Array of { id, label, content, disabled? }.",
     },
     {
-      name: "selectedId",
+      name: "value",
       type: "string",
       description: "Controlled selected tab id.",
     },
     {
-      name: "defaultSelectedId",
+      name: "defaultValue",
       type: "string",
       description: "Initial selected tab id when uncontrolled.",
     },
     {
-      name: "onSelectionChange",
-      type: "(nextId, previousId) => void",
+      name: "onValueChange",
+      type: "(next, previous) => void",
       description: "Callback when selection changes.",
     },
     {
@@ -128,8 +128,8 @@ export default function Example() {
 
 <Tabs
   items={items}
-  selectedId={tab}
-  onSelectionChange={(next) => setTab(next)}
+  value={tab}
+  onValueChange={(next) => setTab(next)}
 />`,
     },
     {

@@ -13,11 +13,10 @@ describe("Toolbar", () => {
 
     render(
       <Toolbar
-        actions={[
-          { id: "select", label: "Select", pressed: true },
-          { id: "pan", label: "Pan" }
+        items={[
+          { id: "select", label: "Select", pressed: true, onSelect: () => actions.push("select") },
+          { id: "pan", label: "Pan", onSelect: () => actions.push("pan") }
         ]}
-        onAction={(id) => actions.push(id)}
       />
     );
 
@@ -29,18 +28,18 @@ describe("Toolbar", () => {
     expect(actions).toEqual(["pan"]);
   });
 
-  it("passes key context to renderAction and avoids key warnings", () => {
+  it("passes key context to renderItem and avoids key warnings", () => {
     const contexts: Array<{ key: string }> = [];
 
     render(
       <Toolbar
-        actions={[
+        items={[
           { id: "select", label: "Select" },
           { id: "pan", label: "Pan" }
         ]}
-        renderAction={(action, context) => {
+        renderItem={(item, context) => {
           contexts.push(context);
-          return <button type="button">{action.label}</button>;
+          return <button type="button">{item.label}</button>;
         }}
       />
     );
@@ -53,8 +52,7 @@ describe("Toolbar", () => {
 
     render(
       <Toolbar
-        actions={[{ disabled: true, id: "delete", label: "Delete" }]}
-        onAction={(id) => actions.push(id)}
+        items={[{ disabled: true, id: "delete", label: "Delete", onSelect: () => actions.push("delete") }]}
       />
     );
 
@@ -65,10 +63,10 @@ describe("Toolbar", () => {
     expect(actions).toEqual([]);
   });
 
-  it("forwards toolbar attributes and renders custom children after actions", () => {
+  it("forwards toolbar attributes and renders custom children after items", () => {
     render(
       <Toolbar
-        actions={[{ id: "select", label: "Select" }]}
+        items={[{ id: "select", label: "Select" }]}
         aria-label="Canvas tools"
         className="custom-toolbar"
         data-testid="toolbar"
@@ -84,20 +82,19 @@ describe("Toolbar", () => {
     expect(Array.from(toolbar.children).map((child) => child.textContent)).toEqual(["Select", "Extra"]);
   });
 
-  it("does not call onAction while rendering custom actions", () => {
-    const onAction = vi.fn();
+  it("does not call onSelect while rendering custom items", () => {
+    const onSelect = vi.fn();
 
     render(
       <Toolbar
-        actions={[{ id: "select", label: "Select" }]}
-        onAction={onAction}
-        renderAction={(action) => <button type="button">{action.label}</button>}
+        items={[{ id: "select", label: "Select", onSelect }]}
+        renderItem={(item) => <button type="button">{item.label}</button>}
       />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
 
-    expect(onAction).not.toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it("forwards ref from ToolbarButton to the button element", () => {
@@ -105,5 +102,19 @@ describe("Toolbar", () => {
     render(<ToolbarButton ref={ref}>Ref</ToolbarButton>);
 
     expect(ref.current).toBe(screen.getByRole("button", { name: "Ref" }));
+  });
+
+  it("calls the latest onSelect of an item once", () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerender } = render(
+      <Toolbar items={[{ id: "save", label: "Save", onSelect: first }]} />,
+    );
+    rerender(<Toolbar items={[{ id: "save", label: "Save", onSelect: second }]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledOnce();
   });
 });

@@ -20,10 +20,10 @@ import { useOverlayLayer } from "../internal/useOverlayLayer.js";
 import { usePortalMounted } from "../internal/usePortalMounted.js";
 import { useStateWithReset } from "../internal/useStateWithReset.js";
 import { clampIndex } from "@gridra-ui/core/internal";
-import type { MenuSeparatorItem } from "../menu/menuItems.js";
+import { isCommand, type MenuSeparatorItem } from "../menu/menuItems.js";
 import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
-// idは選択状態・action通知・ref管理をつなぐ安定したコマンド識別子として使う。
+// idは選択状態・項目の実行・ref管理をつなぐ安定したコマンド識別子として使う。
 export interface CommandPaletteCommandItem {
   id: string;
   label: ReactNode;
@@ -32,6 +32,8 @@ export interface CommandPaletteCommandItem {
   keywords?: string[];
   disabled?: boolean;
   destructive?: boolean;
+  /** 項目を実行した時の処理。 */
+  onSelect?: () => void;
 }
 
 export type CommandPaletteItem =
@@ -39,7 +41,6 @@ export type CommandPaletteItem =
 
 export interface UseCommandPaletteOptions {
   items: CommandPaletteItem[];
-  onAction?: (id: string) => void;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
@@ -51,12 +52,6 @@ export interface UseCommandPaletteOptions {
   closeOnOutsidePress?: boolean;
   /** dialog要素のid。省略時は自動生成し、triggerのaria-controlsも同じidを指す。 */
   id?: string;
-}
-
-function isCommand(
-  item: CommandPaletteItem,
-): item is CommandPaletteCommandItem {
-  return !("type" in item) || item.type !== "separator";
 }
 
 function itemMatchesQuery(
@@ -90,7 +85,6 @@ function getPlainSearchText(value: ReactNode): string {
 /** 検索・選択・モーダルのフォーカス制御を独自DOMでも利用できる。 */
 export function useCommandPalette({
   items,
-  onAction,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -156,14 +150,14 @@ export function useCommandPalette({
     }
   };
 
-  // action実行前に現在のitemsから再解決し、disabled化されたコマンドを実行しない。
+  // onSelectの実行前に現在のitemsから再解決し、disabled化されたコマンドを実行しない。
   const activateItem = (id: string) => {
     const item = commandItems.find((c) => c.id === id);
     if (!item || item.disabled) {
       return;
     }
 
-    onAction?.(id);
+    item.onSelect?.();
     if (closeOnSelect) {
       close();
     }

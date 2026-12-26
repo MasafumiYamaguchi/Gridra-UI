@@ -24,12 +24,7 @@ export const contextMenuDoc: ComponentDoc = {
       type: "MenuItem[]",
       required: true,
       description:
-        "Array of command and separator items — same type as DropdownMenu.",
-    },
-    {
-      name: "onAction",
-      type: "(id: string) => void",
-      description: "Called with the item id when a command is activated.",
+        "Array of command and separator items — same type as DropdownMenu. Put the handler for a command in its onSelect.",
     },
     {
       name: "size",
@@ -115,12 +110,11 @@ export const contextMenuDoc: ComponentDoc = {
         title: "Basic context menu",
         code: `<ContextMenu
   items={[
-    { id: "new", label: "New" },
-    { id: "open", label: "Open" },
+    { id: "new", label: "New", onSelect: () => console.log("new") },
+    { id: "open", label: "Open", onSelect: () => console.log("open") },
     { type: "separator" as const },
-    { id: "delete", label: "Delete", destructive: true },
+    { id: "delete", label: "Delete", destructive: true, onSelect: () => console.log("delete") },
   ]}
-  onAction={(id) => console.log(id)}
 >
   <Box border="default" padding="md" surface="input">
     <Label>Right-click here</Label>

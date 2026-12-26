@@ -16,7 +16,9 @@ export interface TabsItem {
 }
 
 export interface TabsProps
-  extends HTMLAttributes<HTMLDivElement>, UseTabsOptions<TabsItem> {
+  extends
+    Omit<HTMLAttributes<HTMLDivElement>, "defaultValue">,
+    UseTabsOptions<TabsItem> {
   items: TabsItem[];
   size?: TabsSize;
   variant?: TabsVariant;
@@ -26,20 +28,20 @@ export interface TabsProps
 export function Tabs({
   className,
   activationMode,
-  defaultSelectedId,
+  defaultValue,
   items,
-  onSelectionChange,
+  onValueChange,
   orientation = "horizontal",
-  selectedId,
   size = "md",
+  value,
   variant = "line",
   ...props
 }: TabsProps) {
   const tabs = useTabs({
     items,
-    selectedId,
-    defaultSelectedId,
-    onSelectionChange,
+    value,
+    defaultValue,
+    onValueChange,
     orientation,
     activationMode,
   });
@@ -63,7 +65,7 @@ export function Tabs({
               className: cx(
                 "gridra-tabs__tab",
                 item.disabled && "gridra-tabs__tab--disabled",
-                item.id === tabs.selectedId && "gridra-tabs__tab--selected",
+                item.id === tabs.value && "gridra-tabs__tab--selected",
               ),
             })}
           >

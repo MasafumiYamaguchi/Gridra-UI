@@ -23,7 +23,6 @@ import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export interface UseDropdownMenuOptions {
   items: MenuItem[];
-  onAction?: (id: string) => void;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
@@ -38,7 +37,6 @@ export interface UseDropdownMenuOptions {
 /** メニューの開閉・項目操作とキーボードフォーカスを共有する。 */
 export function useDropdownMenu({
   items,
-  onAction,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -78,7 +76,6 @@ export function useDropdownMenu({
     items,
     open: visible,
     disabled,
-    onAction,
     closeOnSelect,
     close,
   });

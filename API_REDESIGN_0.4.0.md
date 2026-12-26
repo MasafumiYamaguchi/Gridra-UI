@@ -338,4 +338,4 @@ PR はまとめて 0.4.0 として公開する。途中の状態は npm に公�
 | --- | --- |
 | 6番目 | Alert などは `tone` の一部だけに対応している。6種類すべてに増やすか、部品ごとに選べる範囲を決めるか |
 | 公開前 | CSS のクラス名が部品名と違うもの（`NavMenu` の `gridra-menu` など）を `MIGRATION.md` に載せる |
-| 公開前 | 廃止した props のうち、型エラーにならずに動きが変わるものを `MIGRATION.md` で注意する。JavaScript で InspectorPanel と PropertiesPanel に `onChange` を残した場合と、SnapGuides の `guides` に `active` か `visible` を残した場合（隠していた線が表示される）。Dialog で `children` に開くボタンを残した場合も、ボタンが本文の中に入ってしまう |
+| 公開前 | 廃止した props のうち、型エラーにならずに動きが変わるものを `MIGRATION.md` で注意する。JavaScript で InspectorPanel と PropertiesPanel に `onChange` を残した場合と、SnapGuides の `guides` に `active` か `visible` を残した場合（隠していた線が表示される）。Dialog で `children` に開くボタンを残した場合も、ボタンが本文の中に入ってしまう。メニューに `onAction` を残した場合（何も実行されない）と、Accordion の `value` に文字列を渡した場合（何も開かない） |

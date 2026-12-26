@@ -2,6 +2,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ContextMenu } from "./ContextMenu";
 
+const withSelect = (items: MenuItem[], onSelect: (id: string) => void): MenuItem[] =>
+  items.map((item) =>
+    "type" in item ? item : { ...item, onSelect: () => onSelect(item.id) },
+  );
+
 afterEach(() => {
   cleanup();
 });
@@ -64,48 +69,47 @@ describe("ContextMenu", () => {
     expect(screen.getByRole("separator")).toBeDefined();
   });
 
-  it("calls onAction with item id on click and closes", () => {
-    const onAction = vi.fn();
+  it("calls onSelect with item id on click and closes", () => {
+    const onSelect = vi.fn();
     render(
-      <ContextMenu items={basicItems} onAction={onAction} defaultOpen>
+      <ContextMenu items={withSelect(basicItems, onSelect)} defaultOpen>
         <div data-testid="target">Target</div>
       </ContextMenu>,
     );
     fireEvent.click(screen.getByRole("menuitem", { name: "New" }));
-    expect(onAction).toHaveBeenCalledWith("new");
+    expect(onSelect).toHaveBeenCalledWith("new");
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("does not call onAction for disabled items", () => {
-    const onAction = vi.fn();
+  it("does not call onSelect for disabled items", () => {
+    const onSelect = vi.fn();
     const disabledItems = [
       { id: "a", label: "A" },
       { id: "b", label: "B", disabled: true },
     ];
     render(
-      <ContextMenu items={disabledItems} onAction={onAction} defaultOpen>
+      <ContextMenu items={withSelect(disabledItems, onSelect)} defaultOpen>
         <div data-testid="target">Target</div>
       </ContextMenu>,
     );
     fireEvent.click(screen.getByRole("menuitem", { name: "B" }));
-    expect(onAction).not.toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
     expect(screen.getByRole("menu")).toBeDefined();
   });
 
   it("does not close on action when closeOnSelect is false", () => {
-    const onAction = vi.fn();
+    const onSelect = vi.fn();
     render(
       <ContextMenu
         closeOnSelect={false}
-        items={basicItems}
-        onAction={onAction}
+        items={withSelect(basicItems, onSelect)}
         defaultOpen
       >
         <div data-testid="target">Target</div>
       </ContextMenu>,
     );
     fireEvent.click(screen.getByRole("menuitem", { name: "New" }));
-    expect(onAction).toHaveBeenCalledWith("new");
+    expect(onSelect).toHaveBeenCalledWith("new");
     expect(screen.getByRole("menu")).toBeDefined();
   });
 
@@ -185,15 +189,15 @@ describe("ContextMenu", () => {
   });
 
   it("activates item with Enter", () => {
-    const onAction = vi.fn();
+    const onSelect = vi.fn();
     render(
-      <ContextMenu items={basicItems} onAction={onAction} defaultOpen>
+      <ContextMenu items={withSelect(basicItems, onSelect)} defaultOpen>
         <div data-testid="target">Target</div>
       </ContextMenu>,
     );
     const menu = screen.getByRole("menu");
     fireEvent.keyDown(menu, { key: "Enter" });
-    expect(onAction).toHaveBeenCalledWith("new");
+    expect(onSelect).toHaveBeenCalledWith("new");
   });
 
   it("skips disabled items during keyboard navigation", () => {
@@ -252,5 +256,26 @@ describe("ContextMenu", () => {
     );
     fireEvent.contextMenu(screen.getByTestId("target"));
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("calls the latest onSelect once, before closing", () => {
+    const first = vi.fn();
+    const calls: string[] = [];
+    const element = (onSelect: () => void) => (
+      <ContextMenu
+        items={[{ id: "a", label: "Run", onSelect }]}
+        defaultOpen
+        onOpenChange={() => calls.push("close")}
+      >
+        <div>Target</div>
+      </ContextMenu>
+    );
+    const { rerender } = render(element(first));
+    rerender(element(() => calls.push("select")));
+
+    fireEvent.click(screen.getByRole("menuitem", { name: /Run/ }));
+
+    expect(first).not.toHaveBeenCalled();
+    expect(calls).toEqual(["select", "close"]);
   });
 });

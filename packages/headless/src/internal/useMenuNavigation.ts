@@ -28,7 +28,6 @@ export interface UseMenuNavigationOptions {
   open: boolean;
   /** trueの間はitemを実行しない。 */
   disabled?: boolean;
-  onAction?: (id: string) => void;
   closeOnSelect?: boolean;
   /**
    * item実行後とTabでmenuを閉じる時に呼ぶ。
@@ -60,7 +59,6 @@ export function useMenuNavigation({
   items,
   open,
   disabled = false,
-  onAction,
   closeOnSelect = true,
   close,
 }: UseMenuNavigationOptions): UseMenuNavigationResult {
@@ -112,7 +110,7 @@ export function useMenuNavigation({
       return;
     }
 
-    onAction?.(id);
+    item.onSelect?.();
     if (closeOnSelect) {
       close();
     }

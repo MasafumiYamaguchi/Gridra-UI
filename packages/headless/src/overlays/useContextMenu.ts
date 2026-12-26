@@ -21,7 +21,6 @@ import type { MergeProps, MergedRef } from "../internal/getterProps.js";
 
 export interface UseContextMenuOptions {
   items: MenuItem[];
-  onAction?: (id: string) => void;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (next: boolean, previous: boolean) => void;
@@ -34,7 +33,6 @@ export interface UseContextMenuOptions {
 /** 右クリック・キーボード起動とメニュー内の操作を管理する。 */
 export function useContextMenu({
   items,
-  onAction,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -76,7 +74,6 @@ export function useContextMenu({
     items,
     open: visible,
     disabled,
-    onAction,
     closeOnSelect,
     close,
   });

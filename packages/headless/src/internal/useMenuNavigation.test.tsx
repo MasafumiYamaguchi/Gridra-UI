@@ -20,22 +20,25 @@ function Menu({
   open = true,
   disabled = false,
   closeOnSelect = true,
-  onAction,
+  onSelect,
   close = () => {},
 }: {
   items?: MenuItem[];
   open?: boolean;
   disabled?: boolean;
   closeOnSelect?: boolean;
-  onAction?: (id: string) => void;
+  onSelect?: (id: string) => void;
   close?: () => void;
 }) {
   const navigation = useMenuNavigation({
-    items,
+    items: items.map((item) =>
+      isCommand(item)
+        ? { ...item, onSelect: () => onSelect?.(item.id) }
+        : item,
+    ),
     open,
     disabled,
     closeOnSelect,
-    onAction,
     close,
   });
 
@@ -111,36 +114,36 @@ describe("useMenuNavigation", () => {
   });
 
   it("activates the active item with Enter and Space and closes when requested", () => {
-    const onAction = vi.fn();
+    const onSelect = vi.fn();
     const close = vi.fn();
-    render(<Menu onAction={onAction} close={close} />);
+    render(<Menu onSelect={onSelect} close={close} />);
 
     press("Enter");
 
-    expect(onAction).toHaveBeenLastCalledWith("a");
+    expect(onSelect).toHaveBeenLastCalledWith("a");
     expect(close).toHaveBeenCalledTimes(1);
 
     press("ArrowDown");
     press(" ");
 
-    expect(onAction).toHaveBeenLastCalledWith("b");
+    expect(onSelect).toHaveBeenLastCalledWith("b");
     expect(close).toHaveBeenCalledTimes(2);
   });
 
   it("keeps the menu open after an action when closeOnSelect is false", () => {
-    const onAction = vi.fn();
+    const onSelect = vi.fn();
     const close = vi.fn();
-    render(<Menu closeOnSelect={false} onAction={onAction} close={close} />);
+    render(<Menu closeOnSelect={false} onSelect={onSelect} close={close} />);
 
     fireEvent.click(screen.getByText("B"));
 
-    expect(onAction).toHaveBeenCalledWith("b");
+    expect(onSelect).toHaveBeenCalledWith("b");
     expect(close).not.toHaveBeenCalled();
   });
 
   it("ignores disabled items and a disabled menu", () => {
-    const onAction = vi.fn();
-    const { rerender } = render(<Menu onAction={onAction} />);
+    const onSelect = vi.fn();
+    const { rerender } = render(<Menu onSelect={onSelect} />);
     const off = screen.getByText("Off") as HTMLButtonElement;
 
     expect(off.disabled).toBe(true);
@@ -149,10 +152,10 @@ describe("useMenuNavigation", () => {
 
     expect(screen.getByTestId("active").textContent).toBe("a");
 
-    rerender(<Menu disabled onAction={onAction} />);
+    rerender(<Menu disabled onSelect={onSelect} />);
     fireEvent.click(screen.getByText("A"));
 
-    expect(onAction).not.toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it("closes on Tab without preventing the browser's focus move", () => {
@@ -267,4 +270,37 @@ describe("isCommand", () => {
       "c",
     ]);
   });
+});
+
+it("runs the latest onSelect of the activated item before closing", () => {
+  const calls: string[] = [];
+  const itemsWith = (version: string): MenuItem[] => [
+    { id: "a", label: "A", onSelect: () => calls.push(version) },
+    { id: "off", label: "Off", disabled: true, onSelect: () => calls.push("off") },
+  ];
+  const close = () => calls.push("close");
+  function Fixture({ version }: { version: string }) {
+    const navigation = useMenuNavigation({
+      items: itemsWith(version),
+      open: true,
+      close,
+    });
+
+    return (
+      <div role="menu">
+        <button {...navigation.getItemProps("a")}>A</button>
+        <button onClick={() => navigation.activateItem("off")}>Force</button>
+      </div>
+    );
+  }
+  const { rerender } = render(<Fixture version="first" />);
+  rerender(<Fixture version="second" />);
+
+  fireEvent.click(screen.getByText("Force"));
+
+  expect(calls).toEqual([]);
+
+  fireEvent.click(screen.getByText("A"));
+
+  expect(calls).toEqual(["second", "close"]);
 });

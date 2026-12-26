@@ -14,7 +14,7 @@ export const treeViewDoc: ComponentDoc = {
   summary:
     "Hierarchical tree with nested items API, expand/collapse, keyboard navigation, and ARIA tree pattern.",
   description:
-    "TreeView renders a tree structure from nested items. Branches expand/collapse on row click or keyboard. Full keyboard navigation follows the ARIA tree pattern with Arrow keys, Home/End. Disabled items are excluded from interaction and keyboard navigation.",
+    "TreeView renders a tree structure from nested items. Clicking a row selects it, and branches also expand/collapse on row click or keyboard. Arrow keys and Home/End move focus as in the ARIA tree pattern. Selecting with the keyboard is not supported yet. Disabled items are excluded from interaction and keyboard navigation.",
   importExample: 'import { TreeView } from "@gridra-ui/react";',
   props: [
     {
@@ -22,7 +22,7 @@ export const treeViewDoc: ComponentDoc = {
       type: "TreeViewItem[]",
       required: true,
       description:
-        "Nested tree items with { id, label, children?, disabled? }.",
+        "Nested tree items with { id, label, children?, disabled? }. Each id must be unique in the whole tree.",
     },
     {
       name: "expandedIds",
@@ -41,9 +41,27 @@ export const treeViewDoc: ComponentDoc = {
       description: "Callback when expanded state changes.",
     },
     {
+      name: "value",
+      type: "string | null",
+      description:
+        "Controlled selected item id. Unknown or disabled ids select nothing.",
+    },
+    {
+      name: "defaultValue",
+      type: "string | null",
+      default: "null",
+      description: "Initial selected item id when uncontrolled.",
+    },
+    {
+      name: "onValueChange",
+      type: "(next, previous) => void",
+      description:
+        "Callback when another row is clicked. Clicking the selected row again does not notify.",
+    },
+    {
       name: "renderItem",
       type: "(item, state) => ReactNode",
-      description: "Custom row content renderer for richer tree item bodies.",
+      description: "Custom row content renderer for richer tree item bodies. state includes selected.",
     },
     {
       name: "size",
@@ -52,7 +70,7 @@ export const treeViewDoc: ComponentDoc = {
       description: "Row padding and font size.",
     },
     {
-      name: "emptyState",
+      name: "empty",
       type: "ReactNode",
       description: "Content shown when items is empty.",
     },
@@ -60,14 +78,16 @@ export const treeViewDoc: ComponentDoc = {
   options: [
     "nested items with children for branches",
     "controlled or uncontrolled expand",
+    "controlled or uncontrolled selection",
     "custom item content via renderItem",
     "disabled items excluded from all interactions",
     "sizes: sm | md | lg",
-    "empty state for empty items",
+    "empty content for empty items",
   ],
   features: [
-    "ARIA tree pattern: role=tree/treeitem/group, aria-level, aria-expanded.",
-    "Row click toggles expand/collapse on branches.",
+    "ARIA tree pattern: role=tree/treeitem/group, aria-level, aria-expanded, aria-selected.",
+    "Row click selects the item and toggles expand/collapse on branches.",
+    "A selected item stays selected while its branch is collapsed.",
     "Keyboard navigation: ArrowUp/Down traverse visible items, ArrowRight/Left expand/collapse and navigate hierarchy, Home/End jump to extremes.",
     "renderItem receives item state so rows can include badges, counts, metadata, or compact controls.",
     "Disabled items are skipped in keyboard navigation and cannot be expanded.",
@@ -79,7 +99,7 @@ export const treeViewDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useTreeView } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const tree=useTreeView({items:[{id:"parent",label:"Parent",children:[{id:"child",label:"Child"}]}]});\n  return <div role="tree">{tree.flatItems.map(row=><div key={row.key} role="treeitem" aria-expanded={row.hasChildren?tree.isExpanded(row.item.id):undefined}><div {...tree.getRowProps(row.item)}>{row.item.label}</div></div>)}</div>;\n}',
+      code: 'import { useTreeView } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const tree=useTreeView({items:[{id:"parent",label:"Parent",children:[{id:"child",label:"Child"}]}]});\n  return <div {...tree.getRootProps()}>{tree.flatItems.map(row=><div key={row.key} role="treeitem" aria-selected={tree.value===row.item.id} aria-expanded={row.hasChildren?tree.isExpanded(row.item.id):undefined}><div {...tree.getRowProps(row.item)}>{row.item.label}</div></div>)}</div>;\n}',
     },
     ...([
       {
@@ -173,5 +193,5 @@ export const treeViewDoc: ComponentDoc = {
     </Box>
   ),
   accessibility:
-    "Root uses role='tree' on a ul element. Each item is role='treeitem' with aria-level for depth and aria-expanded for branch state. Child groups use role='group'. Keyboard navigation follows the tree pattern: ArrowDown/Up for focus movement, ArrowRight/Left for expand/collapse and hierarchy navigation, Home/End for extremes. Focused items use tabindex=0, others use tabindex=-1.",
+    "Root uses role='tree' on a ul element. Each item is role='treeitem' with aria-level for depth, aria-expanded for branch state and aria-selected for the selected item. Child groups use role='group'. Enter and Space do not select an item yet. Keyboard navigation follows the tree pattern: ArrowDown/Up for focus movement, ArrowRight/Left for expand/collapse and hierarchy navigation, Home/End for extremes. Focused items use tabindex=0, others use tabindex=-1.",
 };

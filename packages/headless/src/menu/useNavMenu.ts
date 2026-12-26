@@ -12,7 +12,7 @@ import { composeHandlers } from "../internal/composeHandlers.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
 import type { Orientation } from "@gridra-ui/core";
 import { clampIndex } from "@gridra-ui/core/internal";
-import type { MenuSeparatorItem } from "./menuItems.js";
+import { isCommand, type MenuSeparatorItem } from "./menuItems.js";
 
 export interface NavMenuCommandItem {
   id: string;
@@ -20,6 +20,8 @@ export interface NavMenuCommandItem {
   href?: string;
   disabled?: boolean;
   destructive?: boolean;
+  /** 項目を実行した時の処理。hrefのある項目では、移動をリンクに任せるため呼ばれない。 */
+  onSelect?: () => void;
 }
 
 export type NavMenuItem = NavMenuCommandItem | MenuSeparatorItem;
@@ -42,22 +44,17 @@ export type NavMenuItemProps<TElement extends HTMLElement> =
 
 export interface UseNavMenuOptions {
   items: NavMenuItem[];
-  activeId?: string;
-  defaultActiveId?: string;
-  onActiveIdChange?: (
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (
     next: string | undefined,
     previous: string | undefined,
   ) => void;
-  onAction?: (id: string) => void;
   orientation?: Orientation;
 }
 
-function isCommand(item: NavMenuItem): item is NavMenuCommandItem {
-  return !("type" in item) || item.type !== "separator";
-}
-
-// activeIdが有効なidかどうかを判定する
-function normalizeActiveId(
+// valueが有効なidかどうかを判定する
+function normalizeValue(
   requestedId: string | undefined,
   commandItems: NavMenuCommandItem[],
 ): string | undefined {
@@ -72,10 +69,9 @@ function normalizeActiveId(
 /** ナビゲーション項目の選択とフォーカスを管理する。 */
 export function useNavMenu({
   items,
-  activeId,
-  defaultActiveId,
-  onActiveIdChange,
-  onAction,
+  value,
+  defaultValue,
+  onValueChange,
   orientation = "vertical",
 }: UseNavMenuOptions) {
   // itemをidで参照するため、itemのidをキーにしたMapを保持する
@@ -94,44 +90,44 @@ export function useNavMenu({
   );
 
   // 初期値が存在しないitemやdisabled itemを指している場合は未選択として扱う。
-  const safeDefaultActiveId = useMemo(
-    () => normalizeActiveId(defaultActiveId, commandItems),
-    [defaultActiveId, commandItems],
+  const safeDefaultValue = useMemo(
+    () => normalizeValue(defaultValue, commandItems),
+    [defaultValue, commandItems],
   );
 
-  const [currentActiveId, setActiveId] = useControllableValue(
-    activeId,
-    safeDefaultActiveId,
+  const [rawValue, setRawValue] = useControllableValue(
+    value,
+    safeDefaultValue,
     (next, previous) =>
-      onActiveIdChange?.(next, normalizeActiveId(previous, commandItems)),
+      onValueChange?.(next, normalizeValue(previous, commandItems)),
   );
 
-  // controlledなactiveIdも、items変更で無効になったactiveIdも、描画直前に正規化して
+  // controlledなvalueも、items変更で無効になったvalueも、描画直前に正規化して
   // 有効なcommand itemだけを選択状態として受け入れる。
-  const safeActiveId = useMemo(
-    () => normalizeActiveId(currentActiveId, commandItems),
-    [currentActiveId, commandItems],
+  const currentValue = useMemo(
+    () => normalizeValue(rawValue, commandItems),
+    [rawValue, commandItems],
   );
 
   const activeIndex = useMemo(
-    () => (safeActiveId ? enabledIds.indexOf(safeActiveId) : -1),
-    [safeActiveId, enabledIds],
+    () => (currentValue ? enabledIds.indexOf(currentValue) : -1),
+    [currentValue, enabledIds],
   );
 
   const safeActiveIndex = activeIndex === -1 ? 0 : activeIndex;
 
   const focusedIndexRef = useRef(safeActiveIndex);
 
-  // 外部からactiveIdが変更された場合、focusedIndexも更新する。
+  // 外部からvalueが変更された場合、focusedIndexも更新する。
   focusedIndexRef.current = safeActiveIndex;
 
-  const handleActivate = (id: string) => {
+  const activate = (id: string) => {
     const item = commandItems.find((c) => c.id === id);
     if (!item || item.disabled) return;
 
-    if (id !== safeActiveId) setActiveId(id);
+    if (id !== currentValue) setRawValue(id);
 
-    onAction?.(id);
+    item.onSelect?.();
   };
 
   const focusItemById = (id: string) => {
@@ -203,12 +199,12 @@ export function useNavMenu({
 
     return {
       ...props,
-      "aria-current": id === safeActiveId ? ("page" as const) : undefined,
+      "aria-current": id === currentValue ? ("page" as const) : undefined,
       "aria-disabled": disabled || undefined,
-      tabIndex: id === safeActiveId ? 0 : -1,
+      tabIndex: id === currentValue ? 0 : -1,
       disabled,
       onClick: composeHandlers(props.onClick, () => {
-        if (!item?.href) handleActivate(id);
+        if (!item?.href) activate(id);
       }),
       ref: mergeRefs(props.ref, (element: TElement | null) => {
         if (element) itemRefs.current.set(id, element);
@@ -219,10 +215,9 @@ export function useNavMenu({
 
   return {
     items,
-    safeActiveId,
-    handleActivate,
+    value: currentValue,
+    activate,
     getRootProps,
     getItemProps,
-    isCommand,
   };
 }

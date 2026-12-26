@@ -26,8 +26,8 @@ describe("Tabs", () => {
     expect(screen.getByRole("tabpanel").textContent).toContain("Content A");
   });
 
-  it("respects defaultSelectedId", () => {
-    render(<Tabs items={basicItems} defaultSelectedId="b" />);
+  it("respects defaultValue", () => {
+    render(<Tabs items={basicItems} defaultValue="b" />);
     expect(screen.getByRole("tab", { name: "Tab B" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getByRole("tabpanel").textContent).toContain("Content B");
   });
@@ -70,17 +70,17 @@ describe("Tabs", () => {
   it("supports controlled selection", () => {
     const onChange = vi.fn();
     render(
-      <Tabs items={basicItems} selectedId="a" onSelectionChange={onChange} />,
+      <Tabs items={basicItems} value="a" onValueChange={onChange} />,
     );
     fireEvent.click(screen.getByRole("tab", { name: "Tab C" }));
     expect(onChange).toHaveBeenCalledWith("c", "a");
     expect(screen.getByRole("tabpanel").textContent).toContain("Content A");
   });
 
-  it("uses the fallback selected tab as previous when controlled selectedId is invalid", () => {
+  it("uses the fallback selected tab as previous when controlled value is invalid", () => {
     const onChange = vi.fn();
     render(
-      <Tabs items={basicItems} selectedId="missing" onSelectionChange={onChange} />,
+      <Tabs items={basicItems} value="missing" onValueChange={onChange} />,
     );
 
     expect(screen.getByRole("tab", { name: "Tab A" }).getAttribute("aria-selected")).toBe("true");
@@ -90,10 +90,10 @@ describe("Tabs", () => {
     expect(onChange).toHaveBeenCalledWith("b", "a");
   });
 
-  it("does not fire onSelectionChange when clicking the fallback selected tab", () => {
+  it("does not fire onValueChange when clicking the fallback selected tab", () => {
     const onChange = vi.fn();
     render(
-      <Tabs items={basicItems} selectedId="missing" onSelectionChange={onChange} />,
+      <Tabs items={basicItems} value="missing" onValueChange={onChange} />,
     );
 
     fireEvent.click(screen.getByRole("tab", { name: "Tab A" }));
@@ -111,7 +111,7 @@ describe("Tabs", () => {
   });
 
   it("navigates with ArrowLeft in horizontal mode", () => {
-    render(<Tabs items={basicItems} defaultSelectedId="b" />);
+    render(<Tabs items={basicItems} defaultValue="b" />);
     const list = screen.getByRole("tablist");
 
     fireEvent.keyDown(list, { key: "ArrowLeft" });
@@ -119,7 +119,7 @@ describe("Tabs", () => {
   });
 
   it("navigates with ArrowUp in vertical mode", () => {
-    render(<Tabs items={basicItems} orientation="vertical" defaultSelectedId="b" />);
+    render(<Tabs items={basicItems} orientation="vertical" defaultValue="b" />);
     const list = screen.getByRole("tablist");
 
     fireEvent.keyDown(list, { key: "ArrowUp" });
@@ -135,7 +135,7 @@ describe("Tabs", () => {
   });
 
   it("Home and End jump to first/last enabled tab", () => {
-    render(<Tabs items={basicItems} defaultSelectedId="b" />);
+    render(<Tabs items={basicItems} defaultValue="b" />);
     const list = screen.getByRole("tablist");
 
     fireEvent.keyDown(list, { key: "End" });
@@ -190,7 +190,7 @@ describe("Tabs", () => {
   });
 
   it("wires aria-controls and aria-labelledby between tab and panel", () => {
-    render(<Tabs items={basicItems} defaultSelectedId="b" />);
+    render(<Tabs items={basicItems} defaultValue="b" />);
     const tab = screen.getByRole("tab", { name: "Tab B" });
     const panel = screen.getByRole("tabpanel");
     expect(tab.getAttribute("aria-controls")).toBe(panel.id);

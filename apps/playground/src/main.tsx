@@ -123,6 +123,29 @@ function Playground({
   const setSelectedId = (id: string | null) => setCanvasState((current) => ({
     ...current, selectedIds: id ? [id] : [], selectedConnections: [],
   }));
+  const selectTool = (id: string) => {
+    if (id === "select") {
+      setViewMode("canvas");
+    }
+    if (id === "selection-box") {
+      setSelectionPreviewVisible((current) => !current);
+    }
+    if (id === "connect") {
+      setNodeConnectingEnabled((current) => !current);
+    }
+    if (id === "drag") {
+      setNodeDraggingEnabled((current) => !current);
+    }
+    if (id === "resize") {
+      setNodeResizingEnabled((current) => !current);
+    }
+    if (id === "components") {
+      setViewMode((current) => (current === "components" ? "canvas" : "components"));
+    }
+    if (id === "docs") {
+      window.location.href = "/docs";
+    }
+  };
   const [selectionPreviewVisible, setSelectionPreviewVisible] = useState(true);
   const [nodeConnectingEnabled, setNodeConnectingEnabled] = useState(true);
   const [nodeDraggingEnabled, setNodeDraggingEnabled] = useState(true);
@@ -240,10 +263,10 @@ function Playground({
               <SelectableGrid
                 columns={1}
                 items={items}
-                onSelectionChange={(nextSelectedId) => {
-                  setSelectedId(nextSelectedId);
+                onValueChange={(next) => {
+                  setSelectedId(next);
                 }}
-                selectedId={selectedId}
+                value={selectedId}
               />
               <Divider />
               <InspectorPanel
@@ -280,7 +303,7 @@ function Playground({
         </Sidebar>
       <main className="playground-main">
       <Toolbar
-        actions={[
+        items={[
           { id: "select", label: "Select", pressed: true },
           { id: "selection-box", label: "Box", pressed: selectionPreviewVisible },
           { id: "connect", label: "Connect", pressed: nodeConnectingEnabled },
@@ -290,30 +313,7 @@ function Playground({
           { id: "docs", label: "Docs" },
           { id: "pan", label: "Pan" },
           { id: "inspect", label: "Inspect" }
-        ]}
-        onAction={(id) => {
-          if (id === "select") {
-            setViewMode("canvas");
-          }
-          if (id === "selection-box") {
-            setSelectionPreviewVisible((current) => !current);
-          }
-          if (id === "connect") {
-            setNodeConnectingEnabled((current) => !current);
-          }
-          if (id === "drag") {
-            setNodeDraggingEnabled((current) => !current);
-          }
-          if (id === "resize") {
-            setNodeResizingEnabled((current) => !current);
-          }
-          if (id === "components") {
-            setViewMode((current) => (current === "components" ? "canvas" : "components"));
-          }
-          if (id === "docs") {
-            window.location.href = "/docs";
-          }
-        }}
+        ].map((item) => ({ ...item, onSelect: () => selectTool(item.id) }))}
       />
       {viewMode === "components" ? (
         <Box

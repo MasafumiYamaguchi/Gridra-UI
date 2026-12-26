@@ -14,7 +14,7 @@ export const menuDoc: ComponentDoc = {
   summary:
     "Permanent navigation menu with item links, active state, and keyboard navigation.",
   description:
-    "NavMenu renders a persistent navigation menu as a nav landmark. Command items with href render as anchor links; items without href render as buttons that fire onAction. The activeId prop tracks the current page and applies aria-current='page'. Supports vertical and horizontal orientation, controlled/uncontrolled active state, and full keyboard navigation with Arrow keys and Home/End.",
+    "NavMenu renders a persistent navigation menu as a nav landmark. Command items with href render as anchor links; items without href render as buttons that call their onSelect. The value prop tracks the current page and applies aria-current='page'. Supports vertical and horizontal orientation, controlled/uncontrolled selection, and full keyboard navigation with Arrow keys and Home/End.",
   importExample: 'import { NavMenu } from "@gridra-ui/react";',
   props: [
     {
@@ -22,28 +22,22 @@ export const menuDoc: ComponentDoc = {
       type: "NavMenuItem[]",
       required: true,
       description:
-        "Array of command items ({ id, label, href?, disabled?, destructive? }) and separator items ({ type: 'separator' }).",
+        "Array of command items ({ id, label, href?, disabled?, destructive?, onSelect? }) and separator items ({ type: 'separator' }). onSelect runs when a non-href item is activated; items with href leave navigation to the link and do not call it.",
     },
     {
-      name: "activeId",
+      name: "value",
       type: "string",
       description: "Controlled active item id.",
     },
     {
-      name: "defaultActiveId",
+      name: "defaultValue",
       type: "string",
       description: "Initial active item id when uncontrolled.",
     },
     {
-      name: "onActiveIdChange",
-      type: "(nextId, previousId) => void",
-      description: "Callback when activeId changes.",
-    },
-    {
-      name: "onAction",
-      type: "(id: string) => void",
-      description:
-        "Called with the item id when a non-href command item is clicked.",
+      name: "onValueChange",
+      type: "(next, previous) => void",
+      description: "Callback when value changes.",
     },
     {
       name: "renderItem",
@@ -67,8 +61,8 @@ export const menuDoc: ComponentDoc = {
   options: [
     "vertical or horizontal orientation",
     "href items render as anchor links",
-    "non-href items render as buttons with onAction",
-    "controlled or uncontrolled activeId",
+    "non-href items render as buttons that call onSelect",
+    "controlled or uncontrolled value",
     "custom row content via renderItem",
     "sizes: sm | md | lg",
     "separators between groups of items",
@@ -78,11 +72,11 @@ export const menuDoc: ComponentDoc = {
     "Rendered as nav landmark with aria-label.",
     "Active item gets aria-current='page' and a selected visual style.",
     "href items are native anchor elements with standard link behavior.",
-    "Non-href items are buttons that call onAction and update activeId.",
+    "Non-href items are buttons that call their onSelect and update value. Items with href do not call onSelect.",
     "Keyboard: ArrowDown/ArrowUp (vertical) or ArrowRight/ArrowLeft (horizontal) move focus between enabled items.",
     "Home/End jump to first/last enabled item.",
     "Disabled items are skipped by keyboard and clicks, and cannot be active.",
-    "Invalid activeId values (non-existent, disabled) are silently ignored.",
+    "Invalid value ids (non-existent, disabled) are silently ignored.",
     "Empty items array renders an empty nav without crashing.",
   ],
   usage:
@@ -104,7 +98,7 @@ export const menuDoc: ComponentDoc = {
     { id: "settings", label: "Settings" },
     { id: "logout", label: "Logout", destructive: true },
   ]}
-  activeId="projects"
+  value="projects"
 />`,
     },
     {
@@ -133,7 +127,7 @@ export const menuDoc: ComponentDoc = {
   examples: [
     {
       title: "Custom markup with headless hook",
-      code: 'import { useNavMenu } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const menu=useNavMenu({items:[{id:"a",label:"A"},{id:"b",label:"B"}]});\n  return <nav {...menu.getRootProps()} aria-label="Custom navigation">{menu.items.filter(menu.isCommand).map(item=><button key={item.id} {...menu.getItemProps(item.id)}>{item.label}</button>)}</nav>;\n}',
+      code: 'import { isCommand, useNavMenu } from "@gridra-ui/headless";\n\nexport default function Example() {\n  const menu=useNavMenu({items:[{id:"a",label:"A"},{id:"b",label:"B"}]});\n  return <nav {...menu.getRootProps()} aria-label="Custom navigation">{menu.items.filter(isCommand).map(item=><button key={item.id} {...menu.getItemProps(item.id)}>{item.label}</button>)}</nav>;\n}',
     },
     ...([
       {
@@ -141,7 +135,7 @@ export const menuDoc: ComponentDoc = {
         description: "A typical vertical sidebar menu inside a box panel.",
         code: `<Box border="default" padding="md" surface="input" style={{ width: 200 }}>
   <NavMenu
-    defaultActiveId="nodes"
+    defaultValue="nodes"
     items={[
       { id: "nodes", label: "Nodes" },
       { id: "connections", label: "Connections" },
@@ -168,12 +162,12 @@ export const menuDoc: ComponentDoc = {
       },
       {
         title: "Controlled active state",
-        code: `const [active, setActive] = useState("dashboard");
+        code: `const [active, setActive] = useState<string | undefined>("dashboard");
 
 <NavMenu
   items={items}
-  activeId={active}
-  onActiveIdChange={(next) => setActive(next)}
+  value={active}
+  onValueChange={(next) => setActive(next)}
 />`,
       },
     ] satisfies ComponentDoc["examples"]),
@@ -186,7 +180,7 @@ export const menuDoc: ComponentDoc = {
       style={{ width: 200 }}
     >
       <NavMenu
-        defaultActiveId="projects"
+        defaultValue="projects"
         items={[
           { id: "dashboard", label: "Dashboard" },
           { id: "projects", label: "Projects" },

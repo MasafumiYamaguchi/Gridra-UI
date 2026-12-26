@@ -76,7 +76,10 @@ export interface UseTreeViewOptions {
   expandedIds?: string[];
   defaultExpandedIds?: string[];
   onExpandedIdsChange?: (next: string[], previous: string[]) => void;
-  onItemClick?: (id: string) => void;
+  /** 選んでいる項目のid。nullは未選択。 */
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (next: string | null, previous: string | null) => void;
 }
 
 /** ツリーの展開・可視行・フォーカス操作を描画から独立させる。 */
@@ -85,7 +88,9 @@ export function useTreeView({
   expandedIds: expandedIdsProp,
   defaultExpandedIds,
   onExpandedIdsChange,
-  onItemClick,
+  value,
+  defaultValue = null,
+  onValueChange,
 }: UseTreeViewOptions) {
   // roving tabIndexで移動先の行を直接focusするため、idとDOMを対応付ける。
   const rowRefs = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -102,6 +107,29 @@ export function useTreeView({
       }),
     [validMap],
   );
+
+  // 存在しないidやdisabled項目は、選択していない状態として扱う。
+  const resolveValue = (id: string | null) => {
+    const item = id === null ? undefined : validMap.get(id);
+
+    return item && !item.disabled ? id : null;
+  };
+
+  const [rawValue, setRawValue] = useControllableValue<string | null>(
+    value === undefined ? undefined : resolveValue(value),
+    resolveValue(defaultValue),
+    (next, previous) => onValueChange?.(next, resolveValue(previous)),
+  );
+  // 折りたたまれた枝の中の項目も、選んだまま保つ。
+  const currentValue = resolveValue(rawValue);
+
+  const setValue = (id: string | null) => {
+    const next = resolveValue(id);
+    // 存在しないidとdisabled項目は無視する。null（選択解除）だけは許可する。
+    if (id !== null && next === null) return;
+
+    if (next !== currentValue) setRawValue(next);
+  };
 
   const [rawExpandedIds, setRawExpandedIds] = useControllableValue<string[]>(
     expandedIdsProp,
@@ -282,9 +310,7 @@ export function useTreeView({
       }),
       "tabIndex": isFocused(item.id) ? 0 : -1,
       "onClick": composeHandlers(props.onClick, () => {
-        if (!isDisabled) {
-          onItemClick?.(item.id);
-        }
+        if (!isDisabled) setValue(item.id);
 
         if (!isDisabled && hasChildren) toggleExpand(item.id);
       }),
@@ -294,7 +320,14 @@ export function useTreeView({
     };
   };
 
+  const getRootProps = (
+    props: HTMLAttributes<HTMLElement> = {},
+  ): HTMLAttributes<HTMLElement> => ({ ...props, role: "tree" });
+
   return {
+    value: currentValue,
+    setValue,
+    getRootProps,
     flatItems,
     isExpanded,
     isFocused,

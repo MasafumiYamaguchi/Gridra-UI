@@ -2,6 +2,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NavMenu } from "./NavMenu";
 
+const withSelect = (items: NavMenuItem[], onSelect: (id: string) => void): NavMenuItem[] =>
+  items.map((item) =>
+    "type" in item ? item : { ...item, onSelect: () => onSelect(item.id) },
+  );
+
 afterEach(() => cleanup());
 
 describe("NavMenu", () => {
@@ -40,35 +45,35 @@ describe("NavMenu", () => {
     expect(button.tagName).toBe("BUTTON");
   });
 
-  it("applies default activeId", () => {
-    render(<NavMenu items={basicItems} defaultActiveId="projects" />);
+  it("applies default value", () => {
+    render(<NavMenu items={basicItems} defaultValue="projects" />);
     const item = screen.getByRole("button", { name: "Projects" });
     expect(item.getAttribute("aria-current")).toBe("page");
     expect(item.className).toContain("gridra-menu__item--active");
   });
 
   it("sets aria-current on active item", () => {
-    render(<NavMenu items={basicItems} defaultActiveId="settings" />);
+    render(<NavMenu items={basicItems} defaultValue="settings" />);
     const link = screen.getByRole("link", { name: "Settings" });
     expect(link.getAttribute("aria-current")).toBe("page");
   });
 
-  it("calls onAction on button click", () => {
-    const onAction = vi.fn();
-    render(<NavMenu items={basicItems} onAction={onAction} />);
+  it("calls onSelect on button click", () => {
+    const onSelect = vi.fn();
+    render(<NavMenu items={withSelect(basicItems, onSelect)} />);
     fireEvent.click(screen.getByRole("button", { name: "Dashboard" }));
-    expect(onAction).toHaveBeenCalledWith("dashboard");
+    expect(onSelect).toHaveBeenCalledWith("dashboard");
   });
 
-  it("does not call onAction for disabled items", () => {
-    const onAction = vi.fn();
+  it("does not call onSelect for disabled items", () => {
+    const onSelect = vi.fn();
     const items = [
       { id: "a", label: "A" },
       { id: "b", label: "B", disabled: true },
     ];
-    render(<NavMenu items={items} onAction={onAction} />);
+    render(<NavMenu items={withSelect(items, onSelect)} />);
     fireEvent.click(screen.getByRole("button", { name: "B" }));
-    expect(onAction).not.toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it("disabled item button is actually disabled", () => {
@@ -93,20 +98,20 @@ describe("NavMenu", () => {
     expect(logout.className).toContain("gridra-menu__item--destructive");
   });
 
-  it("supports controlled activeId", () => {
+  it("supports controlled value", () => {
     const onChange = vi.fn();
     render(
-      <NavMenu items={basicItems} activeId="dashboard" onActiveIdChange={onChange} />,
+      <NavMenu items={basicItems} value="dashboard" onValueChange={onChange} />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Projects" }));
     expect(onChange).toHaveBeenCalledWith("projects", "dashboard");
     expect(screen.getByRole("button", { name: "Dashboard" }).getAttribute("aria-current")).toBe("page");
   });
 
-  it("uses undefined as previous activeId when controlled activeId is invalid", () => {
+  it("uses undefined as previous value when controlled value is invalid", () => {
     const onChange = vi.fn();
     render(
-      <NavMenu items={basicItems} activeId="missing" onActiveIdChange={onChange} />,
+      <NavMenu items={basicItems} value="missing" onValueChange={onChange} />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Projects" }));
@@ -114,20 +119,20 @@ describe("NavMenu", () => {
     expect(onChange).toHaveBeenCalledWith("projects", undefined);
   });
 
-  it("ignores non-existent defaultActiveId", () => {
-    render(<NavMenu items={basicItems} defaultActiveId="nonexistent" />);
+  it("ignores non-existent defaultValue", () => {
+    render(<NavMenu items={basicItems} defaultValue="nonexistent" />);
     const items = screen.getAllByRole("button");
     items.forEach((item) => {
       expect(item.getAttribute("aria-current")).toBeNull();
     });
   });
 
-  it("ignores disabled item as defaultActiveId", () => {
+  it("ignores disabled item as defaultValue", () => {
     const items = [
       { id: "a", label: "A", disabled: true },
       { id: "b", label: "B" },
     ];
-    render(<NavMenu items={items} defaultActiveId="a" />);
+    render(<NavMenu items={items} defaultValue="a" />);
     expect(screen.getByRole("button", { name: "A" }).getAttribute("aria-current")).toBeNull();
     expect(screen.getByRole("button", { name: "B" }).getAttribute("aria-current")).toBeNull();
   });
@@ -156,15 +161,15 @@ describe("NavMenu", () => {
     expect(nav.className).toContain("gridra-menu--md");
   });
 
-  it("calls onAction with activeId update on button click", () => {
-    const onAction = vi.fn();
-    render(<NavMenu items={basicItems} onAction={onAction} />);
+  it("calls onSelect with value update on button click", () => {
+    const onSelect = vi.fn();
+    render(<NavMenu items={withSelect(basicItems, onSelect)} />);
     fireEvent.click(screen.getByRole("button", { name: "Projects" }));
-    expect(onAction).toHaveBeenCalledWith("projects");
+    expect(onSelect).toHaveBeenCalledWith("projects");
     expect(screen.getByRole("button", { name: "Projects" }).getAttribute("aria-current")).toBe("page");
   });
 
-  it("does not update activeId for href items (links)", () => {
+  it("does not update value for href items (links)", () => {
     render(<NavMenu items={basicItems} />);
     const link = screen.getByRole("link", { name: "Settings" });
     fireEvent.click(link);
@@ -172,7 +177,7 @@ describe("NavMenu", () => {
   });
 
   it("has roving tabindex pattern", () => {
-    render(<NavMenu items={basicItems} defaultActiveId="dashboard" />);
+    render(<NavMenu items={basicItems} defaultValue="dashboard" />);
     expect(screen.getByRole("button", { name: "Dashboard" }).tabIndex).toBe(0);
     const others = [screen.getByRole("button", { name: "Projects" }), screen.getByRole("button", { name: "Logout" })];
     others.forEach((el) => {
@@ -181,7 +186,7 @@ describe("NavMenu", () => {
   });
 
   it("navigates with ArrowDown in vertical mode", () => {
-    render(<NavMenu items={basicItems} defaultActiveId="dashboard" />);
+    render(<NavMenu items={basicItems} defaultValue="dashboard" />);
     const nav = screen.getByRole("navigation");
 
     fireEvent.keyDown(nav, { key: "ArrowDown" });
@@ -198,7 +203,7 @@ describe("NavMenu", () => {
   });
 
   it("navigates with ArrowUp in vertical mode", () => {
-    render(<NavMenu items={basicItems} defaultActiveId="projects" />);
+    render(<NavMenu items={basicItems} defaultValue="projects" />);
     const nav = screen.getByRole("navigation");
 
     fireEvent.keyDown(nav, { key: "ArrowUp" });
@@ -214,7 +219,7 @@ describe("NavMenu", () => {
   });
 
   it("navigates with ArrowLeft in horizontal mode", () => {
-    render(<NavMenu items={basicItems} orientation="horizontal" defaultActiveId="projects" />);
+    render(<NavMenu items={basicItems} orientation="horizontal" defaultValue="projects" />);
     const nav = screen.getByRole("navigation");
 
     fireEvent.keyDown(nav, { key: "ArrowLeft" });
@@ -222,7 +227,7 @@ describe("NavMenu", () => {
   });
 
   it("Home jumps to first enabled item", () => {
-    render(<NavMenu items={basicItems} defaultActiveId="logout" />);
+    render(<NavMenu items={basicItems} defaultValue="logout" />);
     const nav = screen.getByRole("navigation");
 
     fireEvent.keyDown(nav, { key: "Home" });
@@ -230,7 +235,7 @@ describe("NavMenu", () => {
   });
 
   it("End jumps to last enabled item", () => {
-    render(<NavMenu items={basicItems} defaultActiveId="dashboard" />);
+    render(<NavMenu items={basicItems} defaultValue="dashboard" />);
     const nav = screen.getByRole("navigation");
 
     fireEvent.keyDown(nav, { key: "End" });
@@ -243,7 +248,7 @@ describe("NavMenu", () => {
       { id: "b", label: "B", disabled: true },
       { id: "c", label: "C" },
     ];
-    render(<NavMenu items={items} defaultActiveId="a" />);
+    render(<NavMenu items={items} defaultValue="a" />);
     const nav = screen.getByRole("navigation");
 
     fireEvent.keyDown(nav, { key: "ArrowDown" });
@@ -263,7 +268,7 @@ describe("NavMenu", () => {
             {state.active ? "✓ " : ""}{item.label}
           </span>
         )}
-        defaultActiveId="a"
+        defaultValue="a"
       />,
     );
     expect(screen.getByTestId("custom-a").textContent).toBe("✓ Alpha");
@@ -283,7 +288,7 @@ describe("NavMenu", () => {
           stateCaptured.push(state);
           return <span>{item.label}</span>;
         }}
-        defaultActiveId="a"
+        defaultValue="a"
         orientation="horizontal"
       />,
     );
@@ -300,5 +305,28 @@ describe("NavMenu", () => {
       destructive: false,
       hasHref: true,
     });
+  });
+
+  it("calls the latest onSelect once, and not for href items", () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const linked = vi.fn();
+    const element = (onSelect: () => void) => (
+      <NavMenu
+        items={[
+          { id: "a", label: "Run", onSelect },
+          { id: "b", label: "Docs", href: "#docs", onSelect: linked },
+        ]}
+      />
+    );
+    const { rerender } = render(element(first));
+    rerender(element(second));
+
+    fireEvent.click(screen.getByRole("button", { name: "Run" }));
+    fireEvent.click(screen.getByRole("link", { name: "Docs" }));
+
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledOnce();
+    expect(linked).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,5 @@
 import {
+  isCommand,
   useNavMenu,
   type NavMenuCommandItem,
   type NavMenuItem,
@@ -18,15 +19,18 @@ export type {
 
 type MenuSize = "sm" | "md" | "lg";
 
-export interface NavMenuProps extends HTMLAttributes<HTMLElement> {
+// HTML属性のonSelectは文字の選択で呼ばれる。項目のonSelectと取り違えないように外す。
+export interface NavMenuProps extends Omit<
+  HTMLAttributes<HTMLElement>,
+  "defaultValue" | "onSelect"
+> {
   items: NavMenuItem[];
-  activeId?: string;
-  defaultActiveId?: string;
-  onActiveIdChange?: (
-    nextId: string | undefined,
-    previousId: string | undefined,
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (
+    next: string | undefined,
+    previous: string | undefined,
   ) => void;
-  onAction?: (id: string) => void;
   renderItem?: (
     item: NavMenuCommandItem,
     state: NavMenuItemState,
@@ -36,28 +40,24 @@ export interface NavMenuProps extends HTMLAttributes<HTMLElement> {
 }
 
 export function NavMenu({
-  activeId,
   "aria-label": ariaLabel = "Menu",
   className,
-  defaultActiveId,
+  defaultValue,
   items,
-  onAction,
-  onActiveIdChange,
+  onValueChange,
   orientation = "vertical",
   renderItem,
   size = "md",
+  value,
   ...props
 }: NavMenuProps) {
-  const { safeActiveId, getRootProps, getItemProps, isCommand } = useNavMenu(
-    {
-      items,
-      activeId,
-      defaultActiveId,
-      onActiveIdChange,
-      onAction,
-      orientation,
-    },
-  );
+  const { value: activeValue, getRootProps, getItemProps } = useNavMenu({
+    items,
+    value,
+    defaultValue,
+    onValueChange,
+    orientation,
+  });
   const rootClassName = cx(
     "gridra-menu",
     `gridra-menu--${orientation}`,
@@ -91,7 +91,7 @@ export function NavMenu({
             );
           }
 
-          const isActive = item.id === safeActiveId;
+          const isActive = item.id === activeValue;
           const tagClassName = cx(
             "gridra-menu__item",
             item.disabled ? "gridra-menu__item--disabled" : null,
