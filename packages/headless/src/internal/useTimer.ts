@@ -5,6 +5,7 @@ export interface Timer {
   /** 予約済みの処理があれば取り消してから、新しく予約する。 */
   start: (callback: () => void, delay: number) => void;
   clear: () => void;
+  isPending: () => boolean;
 }
 
 export function useTimer(): Timer {
@@ -28,7 +29,9 @@ export function useTimer(): Timer {
     [clear],
   );
 
+  const isPending = useCallback(() => idRef.current !== null, []);
+
   useEffect(() => clear, [clear]);
 
-  return useMemo(() => ({ start, clear }), [start, clear]);
+  return useMemo(() => ({ start, clear, isPending }), [start, clear, isPending]);
 }

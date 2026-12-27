@@ -1,0 +1,51 @@
+name: VRT
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  vrt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # PR のマージコミットを取り出し、1 つ目の親（取り込み先）を基準にする。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Compare screenshots
+        id: vrt
+        run: |
+          code=0
+          npm run vrt -- --base 'HEAD^1' || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # 10 だけが見た目の差分で、ほかは仕組みの失敗。
+          if [ "$code" -eq 10 ]; then
+            echo "::warning::見た目の差分があります。ジョブの概要とレポートを確認してください。"
+            exit 0
+          fi
+          exit "$code"
+      - name: Upload report
+        if: ${{ !cancelled() && steps.vrt.outputs.code != '0' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vrt-report
+          path: |
+            .vrt/report
+            .vrt/report-base
+            .vrt/logs
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14

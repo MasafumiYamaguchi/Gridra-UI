@@ -126,6 +126,7 @@
 :is(.docs-sidebar, .docs-drawer) .gridra-tree-view { overflow: visible; }
 :is(.docs-sidebar, .docs-drawer) .gridra-tree-view__row { border: 1px solid transparent; padding: 6px 8px; color: var(--gridra-color-muted-text); font-size: 12px; line-height: 1.5; }
 :is(.docs-sidebar, .docs-drawer) .gridra-tree-view__row--focused { background: transparent; }
+:is(.docs-sidebar, .docs-drawer) .gridra-tree-view__row--selected { background: transparent; box-shadow: none; }
 :is(.docs-sidebar, .docs-drawer) .gridra-tree-view__row:hover { color: var(--gridra-color-text); background: var(--gridra-color-surface-raised); }
 :is(.docs-sidebar, .docs-drawer) .gridra-tree-view__row:focus-visible { border-color: var(--gridra-color-focus); }
 :is(.docs-sidebar, .docs-drawer) .gridra-tree-view__row:has([aria-current="page"]) { border-color: var(--gridra-color-border); background: var(--gridra-color-surface-input); color: var(--gridra-color-text); }

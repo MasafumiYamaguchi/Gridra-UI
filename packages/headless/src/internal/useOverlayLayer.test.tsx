@@ -8,7 +8,7 @@ afterEach(cleanup);
 function Layer({
   children,
   closeOnEscape = true,
-  closeOnOutsidePointerDown,
+  closeOnOutsidePress,
   disabled,
   modal,
   name,
@@ -17,7 +17,7 @@ function Layer({
 }: {
   children?: ReactNode;
   closeOnEscape?: boolean;
-  closeOnOutsidePointerDown?: boolean;
+  closeOnOutsidePress?: boolean;
   disabled?: boolean;
   modal?: boolean;
   name?: string;
@@ -30,7 +30,7 @@ function Layer({
     disabled,
     modal,
     closeOnEscape,
-    closeOnOutsidePointerDown,
+    closeOnOutsidePress,
     contentRef,
     close,
   });
@@ -137,9 +137,9 @@ it("does not treat a press on a modal layer as outside the layers behind it", ()
   const front = vi.fn();
   render(
     <>
-      <Layer closeOnOutsidePointerDown close={behind} />
+      <Layer closeOnOutsidePress close={behind} />
       <Layer modal close={() => {}} name="modal" />
-      <Layer closeOnOutsidePointerDown close={front} />
+      <Layer closeOnOutsidePress close={front} />
       <button>Page</button>
     </>,
   );
@@ -161,11 +161,11 @@ it("ignores presses outside a layer that did not opt in", () => {
 
 function OverlayWithTrigger({
   closeOnEscape = true,
-  closeOnOutsidePointerDown = true,
+  closeOnOutsidePress = true,
   close,
 }: {
   closeOnEscape?: boolean;
-  closeOnOutsidePointerDown?: boolean;
+  closeOnOutsidePress?: boolean;
   close: () => void;
 }) {
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -173,7 +173,7 @@ function OverlayWithTrigger({
   useOverlayLayer({
     open: true,
     closeOnEscape,
-    closeOnOutsidePointerDown,
+    closeOnOutsidePress,
     contentRef,
     triggerRef,
     close,
@@ -217,7 +217,7 @@ describe("useOverlayLayer with a trigger", () => {
       <OverlayWithTrigger
         close={close}
         closeOnEscape={false}
-        closeOnOutsidePointerDown={false}
+        closeOnOutsidePress={false}
       />,
     );
 

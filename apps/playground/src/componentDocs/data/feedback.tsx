@@ -1,9 +1,9 @@
 import type { ComponentDoc } from "../types";
-import { alertDoc } from "./components/gridra-alert";
-import { errorMessageDoc, statusIndicatorDoc } from "./components/gridra-error-status";
-import { emptyStateDoc, skeletonDoc } from "./components/gridra-skeleton-empty";
-import { progressDoc } from "./components/gridra-progress";
-import { toastDoc } from "./components/gridra-toast";
+import { alertDoc } from "./components/alert";
+import { errorMessageDoc, statusIndicatorDoc } from "./components/error-status";
+import { emptyStateDoc, skeletonDoc } from "./components/skeleton-empty";
+import { progressDoc } from "./components/progress";
+import { toastDoc } from "./components/toast";
 
 export const feedbackDocs: ComponentDoc[] = [
   alertDoc,

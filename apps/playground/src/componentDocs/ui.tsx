@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { GRIDRA_BUILT_IN_THEME_NAMES, GridraSidebarToggle, GridraTreeView } from "@gridra-ui/react";
-import type { GridraBuiltInThemeName, GridraTreeItem } from "@gridra-ui/react";
+import { BUILT_IN_THEME_NAMES, SidebarToggle, TreeView } from "@gridra-ui/react";
+import type { BuiltInThemeName, TreeViewItem } from "@gridra-ui/react";
 import { version } from "../../../../package.json";
 import { CodeBlock } from "./code-block";
 import { CopyButton } from "./copy-button";
 import { componentDocs } from "./data";
+import { getDocFile } from "./doc-file";
 import { DocsPreview, ExampleCard } from "./preview";
 import { PropsTable } from "./props-table";
 import { MobileNavigation, useMobileDocs } from "./mobile-navigation";
@@ -13,8 +14,8 @@ const repoUrl = "https://github.com/MasafumiYamaguchi/Gridra-UI";
 const categories = Array.from(new Set(componentDocs.map((doc) => doc.category)));
 
 export function ComponentDocsPage({ onThemeChange, theme }: {
-  onThemeChange: (theme: GridraBuiltInThemeName) => void;
-  theme: GridraBuiltInThemeName;
+  onThemeChange: (theme: BuiltInThemeName) => void;
+  theme: BuiltInThemeName;
 }) {
   const isMobile = useMobileDocs();
   const menuRef = useRef<HTMLButtonElement>(null);
@@ -39,7 +40,7 @@ export function ComponentDocsPage({ onThemeChange, theme }: {
   const filteredDocs = componentDocs.filter((doc) =>
     `${doc.name} ${doc.category}`.toLowerCase().includes(normalizedQuery)
   );
-  const treeItems: GridraTreeItem[] = categories
+  const treeItems: TreeViewItem[] = categories
     .filter((category) => filteredDocs.some((doc) => doc.category === category))
     .map((category) => ({
       id: category,
@@ -51,9 +52,7 @@ export function ComponentDocsPage({ onThemeChange, theme }: {
   const allExpanded = treeItems.every((item) => expandedIds.includes(item.id));
   const activeDoc = componentDocs.find((doc) => doc.name === activeDocName) ?? componentDocs[0];
   const activeIndex = componentDocs.indexOf(activeDoc);
-  const docFile = ({ GridraSkeleton: "gridra-skeleton-empty", GridraEmptyState: "gridra-skeleton-empty",
-    GridraErrorMessage: "gridra-error-status", GridraStatusIndicator: "gridra-error-status" } as Record<string, string>)[activeDoc.name]
-    ?? activeDoc.name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+  const docFile = getDocFile(activeDoc.name);
   const hasNotes = Boolean(activeDoc.notes || activeDoc.features.length || activeDoc.options.length ||
     (!activeDoc.usage && (activeDoc.avoid || activeDoc.compositions?.length)));
   const sections = [
@@ -165,14 +164,18 @@ export function ComponentDocsPage({ onThemeChange, theme }: {
   </div>;
 
   const navigation = <nav id="docs-component-nav" aria-label="Component documentation" onClick={(event) => {
-      if ((event.target as HTMLElement).closest("a[href]")) setMobileNavOpen(false);
+      const target = event.target as HTMLElement;
+      if (target.closest("a[href]")) setMobileNavOpen(false);
+      // 表示中の項目はTreeViewが通知しないため、ここで選び直してドロワーを閉じる。
+      const row = target.closest(".gridra-tree-view__row");
+      if (row?.querySelector('[aria-current="page"]')) selectDoc(activeDoc.name);
     }}
     className="docs-sidebar__nav">
     <div className="docs-sidebar__intro">
       <h2 className="docs-eyebrow">Getting started</h2>
       <a href={`${repoUrl}/blob/main/README.md#installation`}>Installation</a>
       <a href={`${repoUrl}/blob/main/THEMING.md`}>Theming</a>
-      <button type="button" onClick={() => selectDoc("useGridraCanvas")}>Canvas interactions</button>
+      <button type="button" onClick={() => selectDoc("useCanvas")}>Canvas interactions</button>
     </div>
     <div className="docs-sidebar__tree-heading">
       <span className="docs-eyebrow">Components</span>
@@ -184,14 +187,16 @@ export function ComponentDocsPage({ onThemeChange, theme }: {
         }}>{allExpanded ? "−" : "+"}</button>
     </div>
     {filteredDocs.length === 0 ? <p className="docs-sidebar__empty">No matches</p> :
-      <GridraTreeView items={treeItems} expandedIds={expandedIds}
+      <TreeView aria-label="Components" items={treeItems} expandedIds={expandedIds} value={activeDoc.name}
         onExpandedIdsChange={(next) => {
           if (normalizedQuery) setSearchExpandedCategories(next);
           else setExpandedCategories(next);
-        }} onItemClick={selectDoc} onKeyDown={(event) => {
-          if (event.key !== "Enter" && event.key !== " ") return;
-          const row = (event.target as HTMLElement).closest<HTMLElement>(".gridra-tree-view__row");
-          if (row) { event.preventDefault(); row.click(); }
+        }} onValueChange={(next) => { if (next) selectDoc(next); }} onKeyDownCapture={(event) => {
+          // SpaceもEnterと同じく開閉・移動する。先にpreventDefaultして、TreeViewの選択と二重にしない。
+          const row = event.target as HTMLElement;
+          if (event.key !== " " || !row.matches(".gridra-tree-view__row")) return;
+          event.preventDefault();
+          if (!event.repeat) row.click();
         }} renderItem={(item, state) => (
           <span aria-current={!state.hasChildren && item.id === activeDoc.name ? "page" : undefined}
             className={state.hasChildren ? "docs-tree-category" : "docs-tree-component"}>
@@ -206,7 +211,7 @@ export function ComponentDocsPage({ onThemeChange, theme }: {
     <div className={`docs-root gridra-theme-${theme}`}>
       <div className="docs-page">
         <header className="docs-header">
-          {isMobile && <GridraSidebarToggle ref={menuRef}
+          {isMobile && <SidebarToggle ref={menuRef}
             aria-label="Open navigation" open={mobileNavOpen} aria-controls="docs-mobile-navigation"
             onOpenChange={(next) => {
               returnFocusRef.current = menuRef.current;
@@ -228,8 +233,8 @@ export function ComponentDocsPage({ onThemeChange, theme }: {
             <label className="docs-theme-select">
               <span>Theme</span>
               <select aria-label="Documentation theme" value={theme}
-                onChange={(event) => onThemeChange(event.target.value as GridraBuiltInThemeName)}>
-                {GRIDRA_BUILT_IN_THEME_NAMES.map((name) =>
+                onChange={(event) => onThemeChange(event.target.value as BuiltInThemeName)}>
+                {BUILT_IN_THEME_NAMES.map((name) =>
                   <option key={name} value={name}>{name[0].toUpperCase() + name.slice(1)}</option>
                 )}
               </select>
@@ -349,7 +354,7 @@ export function ComponentDocsPage({ onThemeChange, theme }: {
                 <nav className="docs-pagination" aria-label="Previous and next components">
                   {activeIndex > 0 ? <button type="button" onClick={() => selectDoc(componentDocs[activeIndex - 1].name)}>
                     <span>← Previous</span><strong>{componentDocs[activeIndex - 1].name}</strong>
-                  </button> : <button type="button" onClick={() => selectDoc("useGridraCanvas")}>
+                  </button> : <button type="button" onClick={() => selectDoc("useCanvas")}>
                     <span>← Previous</span><strong>Canvas interactions</strong>
                   </button>}
                   {activeIndex < componentDocs.length - 1 && <button type="button"

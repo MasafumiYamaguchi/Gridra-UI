@@ -58,7 +58,7 @@ Custom theme names must use lowercase kebab-case. Define a class using the
 Anchored portals copy inherited Gridra tokens and the nearest theme class from their anchor.
 Changes to ancestor classes or inline styles update already-open portals.
 Themes in unrelated subtrees do not affect the portal.
-Anchorless `GridraToastProvider` and `GridraCommandPalette` accept an optional `theme` name;
+Anchorless `CueProvider` and `CommandPalette` accept an optional `theme` name;
 when omitted, they use the document (body/html) theme.
 Explicit names choose the palette; inherited non-color tokens still apply.
 

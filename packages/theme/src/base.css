@@ -118,14 +118,6 @@
   padding: var(--gridra-space-md);
 }
 
-.gridra-panel--left {
-  border-width: 1px;
-}
-
-.gridra-panel--right {
-  border-width: 1px;
-}
-
 .gridra-panel__header {
   display: flex;
   align-items: center;
@@ -143,6 +135,12 @@
   letter-spacing: 0.22em;
   line-height: 1.25;
   text-transform: uppercase;
+}
+
+.gridra-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gridra-space-xs);
 }
 
 .gridra-panel__body {
@@ -749,8 +747,9 @@
   box-shadow: var(--gridra-shadow-selected);
 }
 
-.gridra-badge--muted {
-  color: var(--gridra-color-muted-text);
+.gridra-badge--info {
+  border-color: var(--gridra-color-info);
+  color: var(--gridra-color-info-text);
 }
 
 .gridra-badge--success {
@@ -844,6 +843,7 @@
 }
 
 .gridra-card__heading {
+  margin: 0;
   color: var(--gridra-color-text);
   font-size: 12px;
   font-weight: 600;
@@ -950,6 +950,10 @@
   gap: var(--gridra-space-xs);
 }
 
+.gridra-description-list--relaxed {
+  gap: var(--gridra-space-md);
+}
+
 .gridra-description-list__item {
   display: grid;
   min-width: 0;
@@ -1034,8 +1038,20 @@
   --gridra-stat-value-color: var(--gridra-color-accent);
 }
 
-.gridra-stat--muted {
-  --gridra-stat-value-color: var(--gridra-color-muted-text);
+.gridra-stat--info {
+  --gridra-stat-value-color: var(--gridra-color-info-text);
+}
+
+.gridra-stat--success {
+  --gridra-stat-value-color: var(--gridra-color-success-text);
+}
+
+.gridra-stat--warning {
+  --gridra-stat-value-color: var(--gridra-color-warning-text);
+}
+
+.gridra-stat--danger {
+  --gridra-stat-value-color: var(--gridra-color-danger-text);
 }
 
 .gridra-badge--outline {
@@ -1069,8 +1085,9 @@
   --gridra-badge-outline-background: var(--gridra-color-selected);
 }
 
-.gridra-badge--outline.gridra-badge--muted {
-  --gridra-badge-outline-color: var(--gridra-color-muted-text);
+.gridra-badge--outline.gridra-badge--info {
+  --gridra-badge-outline-border: var(--gridra-color-info);
+  --gridra-badge-outline-color: var(--gridra-color-info-text);
 }
 
 .gridra-badge--outline.gridra-badge--success {
@@ -1139,6 +1156,20 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
+.gridra-alert--neutral {
+  --gridra-alert-border: var(--gridra-color-border);
+  --gridra-alert-background: var(--gridra-color-surface);
+  --gridra-alert-color: var(--gridra-color-text);
+  --gridra-alert-accent: var(--gridra-color-text);
+}
+
+.gridra-alert--accent {
+  --gridra-alert-border: var(--gridra-color-accent);
+  --gridra-alert-background: var(--gridra-color-selected);
+  --gridra-alert-color: var(--gridra-color-text);
+  --gridra-alert-accent: var(--gridra-color-text);
+}
+
 .gridra-alert--info {
   --gridra-alert-border: var(--gridra-color-info);
   --gridra-alert-background: var(--gridra-color-info-surface);
@@ -1185,6 +1216,7 @@
 }
 
 .gridra-alert__heading {
+  margin: 0;
   color: var(--gridra-alert-accent);
   font-size: 11px;
   font-weight: 600;
@@ -1201,6 +1233,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
+  gap: var(--gridra-space-xs);
 }
 
 .gridra-avatar {
@@ -1464,13 +1497,25 @@
   --gridra-spinner-track-size: 20px;
 }
 
-.gridra-spinner--muted .gridra-spinner__track {
-  border-top-color: var(--gridra-color-muted-text);
-}
-
 .gridra-spinner--accent .gridra-spinner__track {
   border-color: var(--gridra-color-selected);
   border-top-color: var(--gridra-color-accent);
+}
+
+.gridra-spinner--info .gridra-spinner__track {
+  border-top-color: var(--gridra-color-info-solid);
+}
+
+.gridra-spinner--success .gridra-spinner__track {
+  border-top-color: var(--gridra-color-success-solid);
+}
+
+.gridra-spinner--warning .gridra-spinner__track {
+  border-top-color: var(--gridra-color-warning-solid);
+}
+
+.gridra-spinner--danger .gridra-spinner__track {
+  border-top-color: var(--gridra-color-danger-solid);
 }
 
 .gridra-spinner--slow {
@@ -1571,7 +1616,10 @@
 .gridra-slider:focus-visible,
 .gridra-toolbar__button:focus-visible,
 .gridra-grid__item:focus-visible,
-.gridra-node:focus-visible {
+.gridra-node__select:focus-visible::after,
+.gridra-drag-handle:focus-visible,
+.gridra-resize-handle:focus-visible,
+.gridra-connection-handle:focus-visible {
   outline: 1px solid var(--gridra-color-focus);
   outline-offset: 2px;
 }
@@ -1821,6 +1869,7 @@
 .gridra-node {
   position: relative;
   z-index: 2;
+  isolation: isolate;
   display: inline-flex;
   min-width: 0;
   min-height: 0;
@@ -1840,6 +1889,100 @@
   padding: var(--gridra-space-sm) var(--gridra-space-md);
   text-align: left;
   text-transform: uppercase;
+}
+
+/* 重なりは奥から、選ぶボタン、ハンドルの広げた範囲、ハンドルの見た目の順にする。
+ * positionを付けると::afterが外枠いっぱいに広がらないため、flex itemのz-indexだけを使う。
+ * 揃え方は外枠の指定に合わせ、ラベルの位置を変えられるようにする。 */
+.gridra-node__select {
+  z-index: -2;
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 0;
+  align-items: inherit;
+  align-self: stretch;
+  justify-content: inherit;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+  text-align: inherit;
+  text-transform: inherit;
+}
+
+/* 後ろに並ぶものがなければ、Tooltipなどの基準がノードの中央になるように横にも広げる。
+ * 行内のハンドルや自作のハンドルがある時は、右端へ押し出さないように広げない。 */
+.gridra-node:not(:has(
+  > :not(.gridra-node__select, .gridra-node__drag, .gridra-resize-handle, .gridra-connection-handle),
+  > .gridra-resize-handle--inline,
+  > .gridra-connection-handle--inline
+)) > .gridra-node__select {
+  flex-grow: 1;
+}
+
+.gridra-node__select:focus-visible {
+  outline: none;
+}
+
+/* 枠と余白も押せる範囲にする。中身のhoverやスクロールを妨げないよう、背面に置く。 */
+.gridra-node__select::after {
+  position: absolute;
+  z-index: -1;
+  inset: -1px;
+  border-radius: inherit;
+  content: "";
+}
+
+.gridra-node__select:disabled,
+.gridra-node__select:disabled ~ *,
+.gridra-node__select:disabled ~ * > * {
+  cursor: default;
+}
+
+/* 読む順はボタンの後だが、並べる時はラベルの前に置く。 */
+.gridra-node__drag {
+  display: flex;
+  flex: none;
+  order: -1;
+}
+
+/* 見た目の大きさを変えずに、押せる範囲を24pxに広げる。 */
+.gridra-drag-handle::after,
+.gridra-resize-handle::after,
+.gridra-connection-handle::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 24px);
+  height: max(100%, 24px);
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+/* 小さなノードでも、広げた範囲が隣のハンドルを覆わないよう、ハンドルより背面に置く。
+ * ハンドルにtransformを付けると背面に置けなくなるため、中央揃えはcalcで行う。 */
+.gridra-node .gridra-drag-handle,
+.gridra-node .gridra-resize-handle,
+.gridra-node .gridra-connection-handle {
+  z-index: auto;
+}
+
+.gridra-node .gridra-drag-handle::after,
+.gridra-node .gridra-resize-handle::after,
+.gridra-node .gridra-connection-handle::after {
+  z-index: -1;
+}
+
+.gridra-drag-handle[data-gridra-canvas-picked],
+.gridra-resize-handle[data-gridra-canvas-picked],
+.gridra-connection-handle[data-gridra-canvas-picked] {
+  border-color: var(--gridra-color-accent);
+  color: var(--gridra-color-text);
+  box-shadow: var(--gridra-shadow-selected);
 }
 
 .gridra-drag-handle {
@@ -1920,17 +2063,15 @@
 }
 
 .gridra-resize-handle--right {
-  top: 50%;
+  top: calc(50% - 9px);
   right: var(--gridra-space-sm);
   cursor: ew-resize;
-  transform: translateY(-50%);
 }
 
 .gridra-resize-handle--bottom {
   bottom: var(--gridra-space-sm);
-  left: 50%;
+  left: calc(50% - 9px);
   cursor: ns-resize;
-  transform: translateX(-50%);
 }
 
 .gridra-resize-handle--bottom-right {
@@ -1975,26 +2116,22 @@
 
 .gridra-connection-handle--top {
   top: var(--gridra-space-sm);
-  left: 50%;
-  transform: translateX(-50%);
+  left: calc(50% - 7px);
 }
 
 .gridra-connection-handle--right {
-  top: 50%;
+  top: calc(50% - 7px);
   right: var(--gridra-space-sm);
-  transform: translateY(-50%);
 }
 
 .gridra-connection-handle--bottom {
   bottom: var(--gridra-space-sm);
-  left: 50%;
-  transform: translateX(-50%);
+  left: calc(50% - 7px);
 }
 
 .gridra-connection-handle--left {
-  top: 50%;
+  top: calc(50% - 7px);
   left: var(--gridra-space-sm);
-  transform: translateY(-50%);
 }
 
 .gridra-connection-handle--inline {
@@ -2023,6 +2160,7 @@
 }
 
 .gridra-node__label {
+  display: block;
   min-width: 0;
   background: var(--gridra-color-node-label);
   color: var(--gridra-color-muted-text);
@@ -2036,7 +2174,7 @@
   text-transform: uppercase;
 }
 
-.gridra-node[aria-pressed="true"] {
+.gridra-node--selected {
   border-color: var(--gridra-color-accent);
   background:
     radial-gradient(circle, var(--gridra-color-node-pattern) 1px, transparent 1px),
@@ -2045,6 +2183,21 @@
   background-position: 0 0;
   background-size: var(--gridra-node-pattern-size) var(--gridra-node-pattern-size);
   box-shadow: var(--gridra-shadow-selected);
+}
+
+/* 強制カラーでは影と背景色が消えるため、選んだノードは枠で、つかんだハンドルは塗りで示す。 */
+@media (forced-colors: active) {
+  .gridra-node--selected {
+    outline: 2px solid Highlight;
+  }
+
+  .gridra-drag-handle[data-gridra-canvas-picked],
+  .gridra-resize-handle[data-gridra-canvas-picked],
+  .gridra-connection-handle[data-gridra-canvas-picked] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
 }
 
 .gridra-stack {
@@ -2621,6 +2774,9 @@
 }
 
 .gridra-dialog__close {
+  /* 説明文は2列分を使うため、場所を決めないと説明文の下へ押し出される。 */
+  grid-column: 2;
+  grid-row: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2671,6 +2827,50 @@
 
 .gridra-dialog__body::-webkit-scrollbar-thumb:hover {
   background: var(--gridra-color-accent);
+}
+
+.gridra-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--gridra-space-sm);
+  padding: var(--gridra-space-md);
+  border-top: 1px solid var(--gridra-color-border);
+}
+
+/* 確認は見出しと説明だけなので、間を線で区切らない。長い時は本文だけをスクロールさせる。 */
+.gridra-dialog--confirm {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow-wrap: anywhere;
+}
+
+.gridra-dialog--confirm .gridra-dialog__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--gridra-space-sm);
+}
+
+.gridra-dialog--confirm .gridra-dialog__body:focus-visible {
+  outline: 1px solid var(--gridra-color-focus);
+  outline-offset: -1px;
+}
+
+/* 判断に必要な文なので、補足ではなく本文の色にする。 */
+.gridra-dialog--confirm .gridra-dialog__description {
+  color: var(--gridra-color-text);
+}
+
+.gridra-dialog--confirm .gridra-dialog__actions > .gridra-button {
+  max-width: 100%;
+}
+
+.gridra-dialog__confirm--destructive {
+  border-color: var(--gridra-color-danger);
+  background: var(--gridra-color-danger-surface);
+  box-shadow: none;
+  color: var(--gridra-color-text);
 }
 
 .gridra-dropdown-menu {
@@ -3109,12 +3309,6 @@
   list-style: none;
 }
 
-.gridra-tree-view__group {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .gridra-tree-view__item {
   min-width: 0;
 }
@@ -3134,8 +3328,37 @@
 }
 
 .gridra-tree-view__row--focused {
-  border: 1px solid var(--gridra-color-accent);
   background: var(--gridra-color-selected);
+}
+
+/* 枠線だと行が1pxずれるため、内側のoutlineで示す。 */
+.gridra-tree-view__row:focus-visible {
+  outline: 1px solid var(--gridra-color-accent);
+  outline-offset: -1px;
+}
+
+/* hoverやfocusと見分けられるように、選んだ行だけ左に線を引く。 */
+.gridra-tree-view__row--selected {
+  background: var(--gridra-color-selected);
+  box-shadow: inset 2px 0 0 var(--gridra-color-accent);
+}
+
+/* 強制カラーでは影と背景色が消えるため、枠で示す。選択は実線、フォーカスは破線、両方なら二重線。 */
+@media (forced-colors: active) {
+  .gridra-tree-view__row--selected {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .gridra-tree-view__row:focus-visible {
+    outline: 2px dashed CanvasText;
+    outline-offset: -2px;
+  }
+
+  .gridra-tree-view__row--selected:focus-visible {
+    outline: 4px double Highlight;
+    outline-offset: -4px;
+  }
 }
 
 .gridra-tree-view__item--disabled .gridra-tree-view__row {
@@ -4361,9 +4584,9 @@
 
 .gridra-toast__viewport {
   position: fixed;
+  right: var(--gridra-space-lg);
   bottom: var(--gridra-space-lg);
-  left: 50%;
-  transform: translateX(-50%);
+  left: var(--gridra-space-lg);
   z-index: 1000;
   display: flex;
   width: auto;
@@ -4384,19 +4607,72 @@
 
 .gridra-toast {
   display: inline-flex;
-  align-items: center;
-  padding: var(--gridra-space-sm) var(--gridra-space-md);
+  align-items: flex-start;
+  gap: var(--gridra-space-sm);
+  padding: var(--gridra-space-sm) var(--gridra-space-sm) var(--gridra-space-sm) var(--gridra-space-md);
   border: 1px solid var(--gridra-color-border);
   background: var(--gridra-color-surface-raised);
   color: var(--gridra-color-text);
   font-size: 0.875rem;
   line-height: 1.4;
-  max-width: min(90vw, 360px);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: min(100%, 360px);
   pointer-events: auto;
 
   animation: gridra-toast-in 200ms ease;
+}
+
+.gridra-toast--accent {
+  border-color: var(--gridra-color-accent);
+}
+
+.gridra-toast--info {
+  border-color: var(--gridra-color-info);
+}
+
+.gridra-toast--success {
+  border-color: var(--gridra-color-success);
+}
+
+.gridra-toast--warning {
+  border-color: var(--gridra-color-warning);
+}
+
+.gridra-toast--danger {
+  border-color: var(--gridra-color-danger);
+}
+
+.gridra-toast__message {
+  min-width: 0;
+  /* 1行の時に、閉じるボタンと高さをそろえる。 */
+  padding: 2px 0;
+  /* 長い通知でも、閉じるボタンを画面の外へ押し出さない。 */
+  max-height: 40vh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.gridra-toast__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--gridra-color-text);
+  cursor: pointer;
+  padding: 0;
+  font: 12px var(--gridra-font-mono);
+}
+
+.gridra-toast__close:hover {
+  border-color: var(--gridra-color-accent);
+}
+
+.gridra-toast__close:focus-visible {
+  outline: 2px solid var(--gridra-color-accent);
+  outline-offset: 1px;
 }
 
 .gridra-toast--exiting {
@@ -4456,11 +4732,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gridra-toast {
-    animation: none;
-  }
-
-  .gridra-toast--exiting {
+  .gridra-toast,
+  .gridra-toast--exiting,
+  .gridra-toast__viewport--top .gridra-toast,
+  .gridra-toast__viewport--top .gridra-toast--exiting {
     animation: none;
   }
 }
@@ -4492,16 +4767,16 @@
 }
 
 /* Tone fill overrides */
-.gridra-progress--default {
-  --gridra-progress-fill: var(--gridra-color-accent);
-}
-
-.gridra-progress--muted {
+.gridra-progress--neutral {
   --gridra-progress-fill: var(--gridra-color-muted-text);
 }
 
 .gridra-progress--accent {
   --gridra-progress-fill: var(--gridra-color-accent);
+}
+
+.gridra-progress--info {
+  --gridra-progress-fill: var(--gridra-color-info-solid);
 }
 
 .gridra-progress--success {
@@ -4699,6 +4974,9 @@
 }
 
 .gridra-empty-state__heading {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
   font-weight: 500;
   color: var(--gridra-color-text);
 }
@@ -4762,12 +5040,24 @@
   color: var(--gridra-color-warning-solid);
 }
 
-.gridra-error-message--muted {
+.gridra-error-message--neutral,
+.gridra-error-message--neutral .gridra-error-message__icon {
   color: var(--gridra-color-muted-text);
 }
 
-.gridra-error-message--muted .gridra-error-message__icon {
-  color: var(--gridra-color-muted-text);
+.gridra-error-message--accent,
+.gridra-error-message--accent .gridra-error-message__icon {
+  color: var(--gridra-color-accent);
+}
+
+.gridra-error-message--info,
+.gridra-error-message--info .gridra-error-message__icon {
+  color: var(--gridra-color-info-text);
+}
+
+.gridra-error-message--success,
+.gridra-error-message--success .gridra-error-message__icon {
+  color: var(--gridra-color-success-text);
 }
 
 /* --------------------------------

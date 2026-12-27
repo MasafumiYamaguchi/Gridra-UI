@@ -1,9 +1,10 @@
 import { componentDocs } from "./data";
 import * as ts from "typescript";
 import { expect, it } from "vitest";
-import { stepperDoc } from "./data/components/gridra-stepper";
-import { timelineDoc } from "./data/components/gridra-timeline";
-import { canvasHookDoc } from "./data/components/use-gridra-canvas";
+import { stepperDoc } from "./data/components/stepper";
+import { timelineDoc } from "./data/components/timeline";
+import { canvasHookDoc } from "./data/components/use-canvas";
+import { useDialogsDoc } from "./data/components/use-dialogs";
 
 // 各コンポーネントのdocは、headless hookを使う例をこのタイトルで載せている。
 const HEADLESS_EXAMPLE_TITLE = "Custom markup with headless hook";
@@ -30,7 +31,7 @@ it("finds headless examples to typecheck", () => {
   expect(canvasHookDoc.examples.length).toBeGreaterThan(0);
 });
 
-it.each([stepperDoc, timelineDoc, headlessExamples])(
+it.each([stepperDoc, timelineDoc, useDialogsDoc, headlessExamples])(
   "typechecks $name examples as standalone React modules",
   (doc) => {
     const sources = new Map(
@@ -88,4 +89,6 @@ it.each([stepperDoc, timelineDoc, headlessExamples])(
 
     expect(diagnostics).toEqual([]);
   },
+  // 型検査を丸ごと動かすため、遅い環境では既定の5秒を超える。
+  30_000,
 );

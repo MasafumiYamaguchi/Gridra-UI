@@ -8,14 +8,14 @@ import {
   type Ref,
   type SetStateAction,
 } from "react";
-import { clampIndex } from "@gridra-ui/core";
+import { clampIndex } from "@gridra-ui/core/internal";
 import { composeHandlers } from "./composeHandlers.js";
 import { mergeRefs } from "./mergeRefs.js";
 import { useStateWithReset } from "./useStateWithReset.js";
 import {
   isCommand,
-  type GridraDropdownMenuCommandItem,
-  type GridraDropdownMenuItem,
+  type MenuCommandItem,
+  type MenuItem,
 } from "../menu/menuItems.js";
 
 export type MenuItemButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -23,13 +23,12 @@ export type MenuItemButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 export interface UseMenuNavigationOptions {
-  items: readonly GridraDropdownMenuItem[];
+  items: readonly MenuItem[];
   /** menuのDOMが描画されている間だけtrueにする。trueになった時に、activeIndexのitemへfocusを移す。 */
   open: boolean;
   /** trueの間はitemを実行しない。 */
   disabled?: boolean;
-  onAction?: (id: string) => void;
-  closeOnAction?: boolean;
+  closeOnSelect?: boolean;
   /**
    * item実行後とTabでmenuを閉じる時に呼ぶ。
    * 閉じた後のfocus復帰先はtrigger（ボタンや右クリック対象）ごとに違うため、呼び出し側が決める。
@@ -39,7 +38,7 @@ export interface UseMenuNavigationOptions {
 
 export interface UseMenuNavigationResult {
   /** separatorを除いたitem。disabledなitemも含む。 */
-  commandItems: GridraDropdownMenuCommandItem[];
+  commandItems: MenuCommandItem[];
   /** focusと実行の対象になる、disabledでないitemのid。 */
   enabledIds: string[];
   /** enabledIdsの範囲に丸めたactiveIndex。 */
@@ -60,8 +59,7 @@ export function useMenuNavigation({
   items,
   open,
   disabled = false,
-  onAction,
-  closeOnAction = true,
+  closeOnSelect = true,
   close,
 }: UseMenuNavigationOptions): UseMenuNavigationResult {
   const itemRefs = useRef<Map<string, HTMLElement>>(new Map());
@@ -112,8 +110,8 @@ export function useMenuNavigation({
       return;
     }
 
-    onAction?.(id);
-    if (closeOnAction) {
+    item.onSelect?.();
+    if (closeOnSelect) {
       close();
     }
   };

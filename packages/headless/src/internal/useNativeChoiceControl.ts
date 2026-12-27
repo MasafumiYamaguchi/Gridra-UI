@@ -28,7 +28,7 @@ export interface UseNativeChoiceControlResult<TType extends "checkbox" | "radio"
  * - 明示された aria-invalid を優先しつつ、invalid もアクセシビリティ属性へ反映する。
  * - inputProps の値は解決済みの aria-describedby / id より優先する。
  *
- * useGridraCheckbox / useGridraRadio の共通実装。aria の扱いを変えるときはここだけを直す。
+ * useCheckbox / useRadio の共通実装。aria の扱いを変えるときはここだけを直す。
  */
 export function useNativeChoiceControl<TType extends "checkbox" | "radio">(
   type: TType,

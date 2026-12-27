@@ -1,15 +1,15 @@
 /* Portal先へテーマクラスとCSSトークンを渡し、アンカー側の見た目を引き継ぐヘルパー。 */
 import { useCallback, useState, type CSSProperties, type RefObject } from "react";
-import { getGridraThemeClassName, getGridraThemeClassNameFromName } from "./theme.js";
-import { useAncestorAttributes } from "@gridra-ui/headless";
-import type { GridraThemeName } from "../theme.js";
+import { getThemeClassName, getThemeClassNameFromName } from "./theme.js";
+import { useAncestorAttributes } from "@gridra-ui/headless/internal";
+import type { ThemeName } from "../theme.js";
 
 /** bodyへPortalした後も、表示中のアンカーに継承されたトークンを維持する。 */
-export function useGridraPortalTheme(anchorRef?: RefObject<HTMLElement | null>, theme?: GridraThemeName, enabled = true) {
+export function usePortalTheme(anchorRef?: RefObject<HTMLElement | null>, theme?: ThemeName, enabled = true) {
   const [result, setResult] = useState<{ className?: string; style: CSSProperties }>({ style: {} });
   const update = useCallback((source: HTMLElement) => {
     const computed = getComputedStyle(source);
-    const explicitClass = getGridraThemeClassNameFromName(theme);
+    const explicitClass = getThemeClassNameFromName(theme);
     const style: Record<string, string> = {};
     // CSSにあるGridraトークンを収集し、別のトークン一覧を管理しない。
     for (let i = 0; i < computed.length; i++) {
@@ -20,7 +20,7 @@ export function useGridraPortalTheme(anchorRef?: RefObject<HTMLElement | null>, 
       if (value) style[name] = value;
     }
     if (!explicitClass && computed.colorScheme) style.colorScheme = computed.colorScheme;
-    const next = { className: explicitClass ?? getGridraThemeClassName(source), style: style as CSSProperties };
+    const next = { className: explicitClass ?? getThemeClassName(source), style: style as CSSProperties };
     setResult((previous) => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
   }, [theme]);
   useAncestorAttributes(() => anchorRef?.current ?? document.body, update, enabled, theme);

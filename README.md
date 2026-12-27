@@ -13,7 +13,7 @@ GRIDRA UI is a React-first component library for building dense, panel-based GRI
 ## Packages
 
 - [`@gridra-ui/react`](https://www.npmjs.com/package/@gridra-ui/react): React components and interaction wiring.
-- [`@gridra-ui/core`](https://www.npmjs.com/package/@gridra-ui/core): framework-independent IDs, geometry types, and state helpers.
+- [`@gridra-ui/core`](https://www.npmjs.com/package/@gridra-ui/core): framework-independent geometry types and minimap calculations.
 - [`@gridra-ui/headless`](https://www.npmjs.com/package/@gridra-ui/headless): React state and interaction hooks, accessibility bindings, and event/ref composition.
 - [`@gridra-ui/theme`](https://www.npmjs.com/package/@gridra-ui/theme): CSS variable tokens and five built-in theme presets.
 - `@gridra-ui/playground`: Vite app for local visual checks and component documentation.
@@ -60,7 +60,7 @@ In an existing React application (React >=18.2), use the public package root for
 
 ```tsx
 import { useState } from "react";
-import { GridraSlider, GridraSplitPane } from "@gridra-ui/react";
+import { Slider, SplitPane } from "@gridra-ui/react";
 import "@gridra-ui/theme/base.css";
 import "@gridra-ui/theme/themes.css";
 
@@ -70,42 +70,61 @@ export default function App() {
 
   return (
     <div className="gridra-theme-midnight" style={{ height: 320 }}>
-      <GridraSplitPane sizes={sizes} onSizesChange={setSizes}>
+      <SplitPane sizes={sizes} onSizesChange={setSizes}>
         <div>Tools</div>
         <div>
-          <GridraSlider
+          <Slider
             aria-label="Opacity"
             min={0}
             max={100}
             value={opacity}
             onChange={(event) => setOpacity(event.currentTarget.valueAsNumber)}
             showValue
-            valueFormatter={(value) => `${value}%`}
+            formatValue={(value) => `${value}%`}
           />
         </div>
         <div>Inspector</div>
-      </GridraSplitPane>
+      </SplitPane>
     </div>
   );
 }
 ```
 
-This example is also compiled as [QuickStart.tsx](apps/playground/src/QuickStart.tsx). `base.css` is required for component styles and default tokens; `themes.css` adds the five theme classes. A theme class alone does not load CSS. For uncontrolled sizing, replace `sizes` and `onSizesChange` with `defaultSizes={[30, 40, 30]}`. Two-pane layouts use `size` / `defaultSize` / `onSizeChange` instead. Defaults initialize state once; controlled values must be updated by the owner.
+This example is also compiled as [QuickStart.tsx](apps/playground/src/QuickStart.tsx). `base.css` is required for component styles and default tokens; `themes.css` adds the five theme classes. A theme class alone does not load CSS. For uncontrolled sizing, replace `sizes` and `onSizesChange` with `defaultSizes={[30, 40, 30]}`. Two-pane layouts use the same props, with one entry per pane (for example `defaultSizes={[60, 40]}`). Defaults initialize state once; controlled values must be updated by the owner.
+
+## Forms and translation
+
+Put a control inside `Field` to connect its label, description or error, and state without IDs:
+
+```tsx
+<Field label="Name" description="Shown to teammates" required>
+  <Input onValueChange={setName} />
+</Field>
+```
+
+With several controls in one Field, only the one whose `id` equals `htmlFor` is linked.
+Built-in text is English by default; translate it once with `LabelsProvider`:
+
+```tsx
+<LabelsProvider labels={{ dialog: { close: "閉じる" }, spinner: { loading: "読み込み中" } }}>
+  <App />
+</LabelsProvider>
+```
 
 ## Parent-free components and canvas interactions
 
 Importing `base.css` gives components default tokens without wrapping the app.
 Theme classes work on any DOM element. Layout and page sizing belong to your app.
 
-Use `useGridraCanvas({ state, onStateChange, grid, interactions })` for spatial editing.
-The controlled state contains `nodes` (including placement), `connections`, `selectedIds`,
+Use `useCanvas({ state, onStateChange, grid, interactions })` for spatial editing.
+The controlled state contains `nodes` (each with a `cell`), `connections`, `selectedIds`,
 and `selectedConnections`. Spread its getters onto your own container, buttons and handles;
-render `GridraCanvasOverlay` with `overlayProps` inside the same container.
-Give the container a definite size and place nodes directly in its equal-cell grid.
+render `CanvasOverlay` with `overlayProps` inside the same container.
+Give the container an `aria-label` and a definite size, and place nodes directly in its equal-cell grid.
 The hook never renders elements or mutates input state.
 
-The former Root and CanvasArea APIs have been removed. See [migration](./MIGRATION.md)
-for a complete controlled example and replacement mapping.
+See [Headless APIs](./HEADLESS.md) for a node with handles. To upgrade from an earlier version,
+follow the [migration guide](./MIGRATION.md).
 
 ## Development
 
@@ -141,7 +160,7 @@ packages/react
   exports React components and interaction wiring
 
 packages/core
-  provides framework-independent IDs, geometry types, and small state helpers
+  provides framework-independent geometry types and minimap calculations
 
 packages/theme
   publishes the color token contract plus five built-in theme presets
@@ -164,7 +183,7 @@ GRIDRA UI includes primitives for dense application surfaces:
 
 - Spatial editing: canvas area, nodes, minimap, selection, drag/resize handles, connection handles, snap guides.
 - Panels and layout: panels, sidebars, split panes, stack/inline/cluster/grid layout utilities.
-- Controls: buttons, icon buttons, inputs, selects, checkboxes, radios, switches, sliders, fields, labels.
+- Controls: buttons, icon buttons, inputs, selects, checkboxes, radios, switches, sliders, fields, labels, translatable built-in text.
 - Overlays and interaction: tooltips, popovers, dialogs, dropdown menus, context menus, command palettes, hover cards.
 - Navigation and feedback: tabs, breadcrumbs, accordions, tree views, pagination, steppers, alerts, toasts, progress, skeletons, empty states.
 - Chronological display: timeline for portfolio history, career milestones, and project activity.
@@ -173,17 +192,17 @@ See [COMPONENT_ROADMAP.md](./COMPONENT_ROADMAP.md) for the current component sta
 
 ## Component Selection
 
-For new code, use `GridraBadge` for both status chips and metadata labels:
+For new code, use `Badge` for both status chips and metadata labels:
 
 ```tsx
-<GridraBadge>Active</GridraBadge>
-<GridraBadge variant="outline">Production</GridraBadge>
+<Badge>Active</Badge>
+<Badge variant="outline">Production</Badge>
 ```
 
 Breaking changes before 1.0: `GridraTag` and `GridraGrid`, including their
 associated types, have been removed. Replace `GridraTag` with
-`GridraBadge variant="outline"`, and use `GridraSelectableGrid` for item
-selection or `GridraGridLayout` for layout. Outline labels retain their sizing,
+`Badge variant="outline"`, and use `SelectableGrid` for item
+selection or `GridLayout` for layout. Outline labels retain their sizing,
 casing, and overflow constraints. Replace `.gridra-tag*` CSS selectors with
 Badge selectors and `--gridra-tag-*` overrides with `--gridra-badge-outline-*`.
 
@@ -193,11 +212,11 @@ Use Stack selectors and these replacements, retaining any other existing props:
 
 ```tsx
 // 横並び（旧GridraInline）
-<GridraStack direction="horizontal" inline align="center" gap="sm" />
+<Stack direction="horizontal" inline align="center" gap="sm" />
 // 折り返し（旧GridraCluster）
-<GridraStack direction="horizontal" wrap align="center" gap="sm" rowGap="md" />
+<Stack direction="horizontal" wrap align="center" gap="sm" rowGap="md" />
 // 残りの幅を埋める子要素（旧GridraInlineItem）
-<GridraStackItem grow />
+<StackItem grow />
 ```
 
 ## Styling And Themes

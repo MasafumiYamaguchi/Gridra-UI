@@ -1,122 +1,125 @@
-import { getGridraToolbar } from "@gridra-ui/headless";
-import { useControlDescriptionIds } from "@gridra-ui/headless";
-import { getGridraMinimap } from "@gridra-ui/headless";
-import { getGridraAvatar } from "@gridra-ui/headless";
-import { getGridraProgress } from "@gridra-ui/headless";
-import { useGridraPropertiesPanel } from "@gridra-ui/headless";
-import { useGridraInspectorPanel } from "@gridra-ui/headless";
-import { useGridraBreadcrumb } from "@gridra-ui/headless";
-import { getGridraIconButtonProps } from "@gridra-ui/headless";
-import { getGridraButtonProps } from "@gridra-ui/headless";
-import { useGridraSlider } from "@gridra-ui/headless";
-import { getGridraSwitchProps } from "@gridra-ui/headless";
-import { useGridraRadio } from "@gridra-ui/headless";
-import { useGridraCheckbox } from "@gridra-ui/headless";
-import { useGridraField } from "@gridra-ui/headless";
-import { useGridraToastQueue } from "@gridra-ui/headless";
-import { useGridraCommandPalette } from "@gridra-ui/headless";
-import { useGridraContextMenu } from "@gridra-ui/headless";
-import { useGridraDropdownMenu } from "@gridra-ui/headless";
-import { useGridraDialog } from "@gridra-ui/headless";
-import { useGridraHoverCard } from "@gridra-ui/headless";
-import { useGridraTooltip } from "@gridra-ui/headless";
-import { useGridraPopover } from "@gridra-ui/headless";
-import { useGridraSplitPane } from "@gridra-ui/headless";
-import { useGridraSidebar } from "@gridra-ui/headless";
-import { useGridraTreeView } from "@gridra-ui/headless";
-import { useGridraMenu } from "@gridra-ui/headless";
-import { useGridraStepper } from "@gridra-ui/headless";
-import { useGridraPagination } from "@gridra-ui/headless";
-import { useGridraSelectableGrid } from "@gridra-ui/headless";
+import { getToolbar } from "@gridra-ui/headless";
+import { getMinimap } from "@gridra-ui/core";
+import { getAvatar } from "@gridra-ui/headless";
+import { getProgress } from "@gridra-ui/headless";
+import { usePropertiesPanel } from "@gridra-ui/headless";
+import { useInspectorPanel } from "@gridra-ui/headless";
+import { useBreadcrumb } from "@gridra-ui/headless";
+import { getIconButtonProps } from "@gridra-ui/headless";
+import { getButtonProps } from "@gridra-ui/headless";
+import { useSlider } from "@gridra-ui/headless";
+import { getSwitchProps } from "@gridra-ui/headless";
+import { useRadio } from "@gridra-ui/headless";
+import { useCheckbox } from "@gridra-ui/headless";
+import { useField } from "@gridra-ui/headless";
+import { useToastQueue } from "@gridra-ui/headless";
+import { useDialogQueue, type QueuedDialog } from "@gridra-ui/headless";
+import { useCommandPalette } from "@gridra-ui/headless";
+import { useContextMenu } from "@gridra-ui/headless";
+import { useDropdownMenu } from "@gridra-ui/headless";
+import { useDialog } from "@gridra-ui/headless";
+import { useHoverCard } from "@gridra-ui/headless";
+import { useTooltip } from "@gridra-ui/headless";
+import { usePopover } from "@gridra-ui/headless";
+import { useSplitPane } from "@gridra-ui/headless";
+import { useSidebar } from "@gridra-ui/headless";
+import { useTreeView } from "@gridra-ui/headless";
+import { isCommand, useNavMenu } from "@gridra-ui/headless";
+import { useStepper } from "@gridra-ui/headless";
+import { usePagination } from "@gridra-ui/headless";
+import { useSelectableGrid } from "@gridra-ui/headless";
 // Live examples use the same props as the snippets in data/components.
 import { createContext, useContext, useId, useState } from "react";
 import type { ReactNode } from "react";
 import {
-  GridraAccordion,
-  GridraAlert,
-  GridraAvatar,
-  GridraBadge,
-  GridraBox,
-  GridraBreadcrumb,
-  GridraButton,
-  GridraCanvasOverlay,
-  GridraCard,
-  GridraCheckbox,
-  GridraCommandPalette,
-  GridraConnectionHandle,
-  GridraContextMenu,
-  GridraDescriptionList,
-  GridraDialog,
-  GridraDivider,
-  GridraDragHandle,
-  GridraDropdownMenu,
-  GridraEmptyState,
-  GridraErrorMessage,
-  GridraField,
-  GridraGridLayout,
-  GridraHoverCard,
-  GridraIconButton,
-  GridraInput,
-  GridraInspectorPanel,
-  GridraKbd,
-  GridraLabel,
-  GridraList,
-  GridraMenu,
-  GridraMinimap,
-  GridraNode,
-  GridraPagination,
-  GridraPanel,
-  GridraPopover,
-  GridraProgress,
-  GridraPropertiesPanel,
-  GridraRadio,
-  GridraResizeHandle,
-  GridraSelect,
-  GridraSelectableGrid,
-  GridraSelectionBox,
-  GridraSidebar,
-  GridraSkeleton,
-  GridraSlider,
-  GridraSnapGuides,
-  GridraSpinner,
-  GridraSplitPane,
-  GridraStack,
-  GridraStackItem,
-  GridraStat,
-  GridraStatusIndicator,
-  GridraSwitch,
-  GridraTabs,
-  GridraTextarea,
-  GridraToastProvider,
-  GridraToolbar,
-  GridraTooltip,
-  GridraTreeView,
+  Accordion,
+  Alert,
+  Avatar,
+  Badge,
+  Box,
+  Breadcrumb,
+  Button,
+  CanvasOverlay,
+  Card,
+  Checkbox,
+  CommandPalette,
+  ConnectionHandle,
+  ContextMenu,
+  DescriptionList,
+  Dialog,
+  Divider,
+  DragHandle,
+  DropdownMenu,
+  EmptyState,
+  ErrorMessage,
+  Field,
+  GridLayout,
+  HoverCard,
+  IconButton,
+  Input,
+  InspectorPanel,
+  Kbd,
+  Label,
+  LabelsProvider,
+  List,
+  NavMenu,
+  Minimap,
+  CanvasNode,
+  Pagination,
+  Panel,
+  Popover,
+  Progress,
+  PropertiesPanel,
+  Radio,
+  ResizeHandle,
+  Select,
+  SelectableGrid,
+  SelectionBox,
+  Sidebar,
+  Skeleton,
+  Slider,
+  SnapGuides,
+  Spinner,
+  SplitPane,
+  Stack,
+  StackItem,
+  Stat,
+  StatusIndicator,
+  Switch,
+  Tabs,
+  Textarea,
+  CueProvider,
+  Toolbar,
+  Tooltip,
+  TreeView,
   useToast,
+  useDialogs,
 } from "@gridra-ui/react";
 import {
-  useGridraCanvas,
-  useGridraTabs,
-  useGridraAccordion,
+  useCanvas,
+  useTabs,
+  useAccordion,
 } from "@gridra-ui/headless";
 import type {
-  GridraBuiltInThemeName,
-  GridraCanvasState,
-  GridraCanvasNode,
-  GridraInspectorValue,
-  GridraNodePropertiesValue,
-  GridraNodePropertiesSchema,
-  GridraPropertiesPatch,
+  BuiltInThemeName,
+  CanvasData,
+  CanvasNodeData,
+  InspectorNode,
+  PropertiesValue,
+  PropertiesSchema,
+  PropertiesNode,
+  LabelsProviderProps,
 } from "@gridra-ui/react";
 
 export const ExampleThemeContext =
-  createContext<GridraBuiltInThemeName>("dark");
+  createContext<BuiltInThemeName>("dark");
 
 const avatarImageUrl = "https://i.pravatar.cc/96?img=12";
 
 const accordionItems = [
-  { id: "general", title: "General", content: "General settings content." },
-  { id: "account", title: "Account", content: "Account settings content." },
-  { id: "security", title: "Security", content: "Security settings content." },
+  { id: "general", label: "General", content: "General settings content." },
+  { id: "account", label: "Account", content: "Account settings content." },
+  { id: "security", label: "Security", content: "Security settings content." },
 ];
 
 const menuItems = [
@@ -138,17 +141,17 @@ const tabItems = [
   {
     id: "general",
     label: "General",
-    content: <GridraBox padding="md">General settings</GridraBox>,
+    content: <Box padding="md">General settings</Box>,
   },
   {
     id: "account",
     label: "Account",
-    content: <GridraBox padding="md">Account settings</GridraBox>,
+    content: <Box padding="md">Account settings</Box>,
   },
   {
     id: "security",
     label: "Security",
-    content: <GridraBox padding="md">Security settings</GridraBox>,
+    content: <Box padding="md">Security settings</Box>,
   },
 ];
 
@@ -172,58 +175,76 @@ const treeItems = [
   },
 ];
 
-const TOAST_ACTION_LABELS: Record<
-  "basic" | "duration" | "queue" | "top",
-  string
-> = {
+type ToastVariant =
+  | "basic"
+  | "duration"
+  | "queue"
+  | "top"
+  | "tones"
+  | "immediate"
+  | "infinity";
+
+const TOAST_ACTION_LABELS: Record<ToastVariant, string> = {
   basic: "Show toast",
-  duration: "Show 5-second toast",
+  duration: "Show 10-second toast",
   queue: "Show queued toasts",
   top: "Show top toast",
+  tones: "Show toast tones",
+  immediate: "Show immediate toast",
+  infinity: "Show lasting toast",
 };
 
 function ExampleToastAction({
   variant,
 }: {
-  variant: "basic" | "duration" | "queue" | "top";
+  variant: ToastVariant;
 }) {
   const { show } = useToast();
 
   return (
-    <GridraButton
+    <Button
       onClick={() => {
         if (variant === "queue") {
           show("First");
           show("Second");
           show("Third");
-        } else if (variant === "duration")
-          show("This stays longer", { duration: 5000 });
+        } else if (variant === "tones") {
+          show("Saved", { tone: "success" });
+          show("Storage is almost full", { tone: "warning" });
+          show("Upload failed", { tone: "danger" });
+        } else if (variant === "immediate") {
+          show("Syncing files");
+          show("Connection lost", { tone: "danger", immediate: true });
+        } else if (variant === "infinity")
+          show("A new version is available", { duration: Infinity });
+        else if (variant === "duration")
+          show("This stays longer", { duration: 10000 });
         else show("File saved successfully");
       }}
     >
       {TOAST_ACTION_LABELS[variant]}
-    </GridraButton>
+    </Button>
   );
 }
 
-function ExampleGridraAccordion1() {
+function ExampleAccordion1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-accordion">
-      <GridraAccordion
+      <Accordion
         items={[
           {
             id: "general",
-            title: "General",
+            label: "General",
             content: "General settings content.",
           },
           {
             id: "account",
-            title: "Account",
+            label: "Account",
             content: "Account settings content.",
           },
           {
             id: "security",
-            title: "Security",
+            label: "Security",
             content: "Security settings content.",
           },
         ]}
@@ -232,58 +253,58 @@ function ExampleGridraAccordion1() {
   );
 }
 
-function ExampleGridraAccordion2() {
+function ExampleAccordion2() {
   const items = accordionItems;
   const [value, setValue] = useState<string[]>(["general"]);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-accordion">
-      <GridraAccordion
-        type="multiple"
+      <Accordion
+        multiple
         value={value}
-        onValueChange={(next) => setValue(Array.isArray(next) ? next : [])}
+        onValueChange={setValue}
         items={items}
       />
     </div>
   );
 }
 
-function ExampleGridraAccordion3() {
+function ExampleAccordion3() {
   const items = accordionItems;
 
   return (
     <div className="docs-example-content docs-example-content--gridra-accordion">
-      <GridraAccordion collapsible={true} items={items} />
+      <Accordion collapsible={true} items={items} />
     </div>
   );
 }
 
-function ExampleGridraAlert1() {
+function ExampleAlert1() {
   const [toast, setToast] = useState(false);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-alert">
       <>
-        <GridraButton onClick={() => setToast(true)}>
+        <Button onClick={() => setToast(true)}>
           Show alert toast
-        </GridraButton>
+        </Button>
         <div className="toast-viewport">
           {toast && (
-            <GridraAlert
-              action={
-                <GridraButton
+            <Alert
+              actions={
+                <Button
                   size="sm"
                   variant="ghost"
                   onClick={() => setToast(false)}
                 >
                   Dismiss
-                </GridraButton>
+                </Button>
               }
-              heading="Update available"
+              title="Update available"
               tone="info"
             >
               A new version v2.1.0 is ready to install.
-            </GridraAlert>
+            </Alert>
           )}
         </div>
       </>
@@ -291,32 +312,32 @@ function ExampleGridraAlert1() {
   );
 }
 
-function ExampleGridraAlert2() {
+function ExampleAlert2() {
   const [error, setError] = useState(false);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-alert">
       <>
-        <GridraButton onClick={() => setError(true)}>
+        <Button onClick={() => setError(true)}>
           Simulate error
-        </GridraButton>
+        </Button>
         <div className="toast-viewport">
           {error && (
-            <GridraAlert
-              action={
-                <GridraButton
+            <Alert
+              actions={
+                <Button
                   size="sm"
                   variant="ghost"
                   onClick={() => setError(false)}
                 >
                   Dismiss
-                </GridraButton>
+                </Button>
               }
-              heading="Connection lost"
+              title="Connection lost"
               tone="danger"
             >
               Unable to reach the server. Check your network connection.
-            </GridraAlert>
+            </Alert>
           )}
         </div>
       </>
@@ -324,36 +345,42 @@ function ExampleGridraAlert2() {
   );
 }
 
-function ExampleGridraAlert3() {
+function ExampleAlert3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-alert">
-      {["info", "success", "warning", "danger"].map((tone) => (
-        <GridraAlert
-          key={tone}
-          tone={tone as "info" | "success" | "warning" | "danger"}
-        >
+      {(
+        [
+          "neutral",
+          "accent",
+          "info",
+          "success",
+          "warning",
+          "danger",
+        ] as const
+      ).map((tone) => (
+        <Alert key={tone} tone={tone}>
           {tone} message content
-        </GridraAlert>
+        </Alert>
       ))}
     </div>
   );
 }
 
-function ExampleGridraAvatar1() {
+function ExampleAvatar1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-avatar">
-      <GridraAvatar alt="User" shape="square" size="sm" src={avatarImageUrl} />
-      <GridraAvatar alt="User" shape="rounded" size="md" src={avatarImageUrl} />
-      <GridraAvatar alt="User" shape="circle" size="lg" src={avatarImageUrl} />
+      <Avatar alt="User" shape="square" size="sm" src={avatarImageUrl} />
+      <Avatar alt="User" shape="rounded" size="md" src={avatarImageUrl} />
+      <Avatar alt="User" shape="circle" size="lg" src={avatarImageUrl} />
     </div>
   );
 }
 
-function ExampleGridraAvatar2() {
+function ExampleAvatar2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-avatar">
-      <GridraAvatar fallback="UI" shape="circle" size={34} />
-      <GridraAvatar
+      <Avatar fallback="UI" shape="circle" size={34} />
+      <Avatar
         alt="User"
         monochrome
         shape="circle"
@@ -364,45 +391,48 @@ function ExampleGridraAvatar2() {
   );
 }
 
-function ExampleGridraBadge1() {
+function ExampleBadge1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-badge">
-      <GridraBadge variant="outline">Production</GridraBadge>
-      <GridraBadge variant="outline" tone="success" size="sm">
+      <Badge variant="outline">Production</Badge>
+      <Badge variant="outline" tone="success" size="sm">
         Healthy
-      </GridraBadge>
+      </Badge>
     </div>
   );
 }
 
-function ExampleGridraBadge2() {
+function ExampleBadge2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-badge">
-      <GridraBadge>Default</GridraBadge>
-      <GridraBadge tone="accent">Accent</GridraBadge>
-      <GridraBadge tone="muted">Muted</GridraBadge>
+      <Badge>Neutral</Badge>
+      <Badge tone="accent">Accent</Badge>
+      <Badge tone="info">Info</Badge>
+      <Badge tone="success">Success</Badge>
+      <Badge tone="warning">Warning</Badge>
+      <Badge tone="danger">Danger</Badge>
     </div>
   );
 }
 
-function ExampleGridraBadge3() {
+function ExampleBadge3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-badge">
-      <GridraBadge shape="pill" size="sm" tone="success">
+      <Badge shape="pill" size="sm" tone="success">
         Success
-      </GridraBadge>
-      <GridraBadge shape="rounded" tone="warning">
+      </Badge>
+      <Badge shape="rounded" tone="warning">
         Warning
-      </GridraBadge>
-      <GridraBadge tone="danger">Danger</GridraBadge>
+      </Badge>
+      <Badge tone="danger">Danger</Badge>
     </div>
   );
 }
 
-function ExampleGridraBreadcrumb1() {
+function ExampleBreadcrumb1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-breadcrumb">
-      <GridraBreadcrumb
+      <Breadcrumb
         items={[
           { id: "home", label: "Home", href: "/" },
           { id: "projects", label: "Projects", href: "/projects" },
@@ -413,10 +443,10 @@ function ExampleGridraBreadcrumb1() {
   );
 }
 
-function ExampleGridraBreadcrumb2() {
+function ExampleBreadcrumb2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-breadcrumb">
-      <GridraBreadcrumb
+      <Breadcrumb
         maxItems={4}
         items={[
           { id: "home", label: "Home", href: "/" },
@@ -431,74 +461,71 @@ function ExampleGridraBreadcrumb2() {
   );
 }
 
-function ExampleGridraBreadcrumb3() {
+function ExampleBreadcrumb3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-breadcrumb">
-      <GridraBreadcrumb
+      <Breadcrumb
         items={[
           { id: "home", label: "Home", href: "/" },
           {
             id: "projects",
             label: "Projects",
             href: "/projects",
-            parentId: "home",
           },
           {
             id: "detail",
             label: "Detail",
             href: "/projects/1",
             current: true,
-            parentId: "projects",
           },
         ]}
-        onHierarchyInvalid={(issues) => console.warn(issues)}
       />
     </div>
   );
 }
 
-function ExampleGridraButton1() {
+function ExampleButton1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-button">
-      <GridraButton size="sm">Small</GridraButton>
-      <GridraButton>Default</GridraButton>
-      <GridraButton size="lg">Large</GridraButton>
+      <Button size="sm">Small</Button>
+      <Button>Default</Button>
+      <Button size="lg">Large</Button>
     </div>
   );
 }
 
-function ExampleGridraButton2() {
+function ExampleButton2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-button">
-      <GridraButton variant="primary">Primary</GridraButton>
-      <GridraButton variant="ghost">Ghost</GridraButton>
-      <GridraButton loading>Loading</GridraButton>
-      <GridraButton pressed>Pressed</GridraButton>
+      <Button variant="primary">Primary</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button loading>Loading</Button>
+      <Button pressed>Pressed</Button>
     </div>
   );
 }
 
-function ExampleGridraCanvasOverlay1() {
+function ExampleCanvasOverlay1() {
   const [state, setState] = useState<
-    GridraCanvasState<GridraCanvasNode & { label: string }>
+    CanvasData<CanvasNodeData & { label: string }>
   >({
     nodes: [
       {
         id: "source",
         label: "Source",
-        placement: { column: 1, row: 1, columnSpan: 2 },
+        cell: { column: 1, row: 1, columnSpan: 2 },
       },
       {
         id: "target",
         label: "Target",
-        placement: { column: 4, row: 2, columnSpan: 2 },
+        cell: { column: 4, row: 2, columnSpan: 2 },
       },
     ],
     connections: [],
     selectedIds: ["source"],
     selectedConnections: [],
   });
-  const canvas = useGridraCanvas({
+  const canvas = useCanvas({
     state,
     onStateChange: setState,
     grid: { columns: 6, rows: 3 },
@@ -509,40 +536,42 @@ function ExampleGridraCanvasOverlay1() {
     <div className="docs-example-content docs-example-content--gridra-canvas-overlay">
       <section
         {...canvas.getContainerProps({
+          "aria-label": "Node editor",
           style: { height: 220, width: "100%", gap: 10, padding: 10 },
         })}
       >
         {canvas.nodes.map((node) => (
-          <GridraNode key={node.id} {...canvas.getNodeProps(node.id)}>
+          <CanvasNode key={node.id} {...canvas.getNodeProps(node.id)}>
             {node.label}
-          </GridraNode>
+          </CanvasNode>
         ))}
-        <GridraCanvasOverlay {...canvas.overlayProps} />
+        <CanvasOverlay {...canvas.overlayProps} />
       </section>
     </div>
   );
 }
 
-function ExampleGridraCard1() {
+function ExampleCard1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-card">
-      <GridraCard
-        heading="Pipeline"
+      <Card
+        title="Pipeline"
+        headingLevel={3}
         description="Last run completed"
         footer="Updated 2m ago"
       >
-        <GridraBadge variant="outline" tone="success">
+        <Badge variant="outline" tone="success">
           Healthy
-        </GridraBadge>
-      </GridraCard>
+        </Badge>
+      </Card>
     </div>
   );
 }
 
-function ExampleGridraCheckbox1() {
+function ExampleCheckbox1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-checkbox">
-      <GridraCheckbox
+      <Checkbox
         defaultChecked
         description="Aligns nodes to the grid"
         label="Snap"
@@ -552,17 +581,17 @@ function ExampleGridraCheckbox1() {
   );
 }
 
-function ExampleGridraCommandPalette1() {
+function ExampleCommandPalette1() {
   const theme = useContext(ExampleThemeContext);
   const [open, setOpen] = useState(false);
   const [action, setAction] = useState("");
 
   return (
     <div className="docs-example-content docs-example-content--gridra-command-palette">
-      <GridraButton onClick={() => setOpen(true)}>
+      <Button onClick={() => setOpen(true)}>
         Open command palette
-      </GridraButton>
-      <GridraCommandPalette
+      </Button>
+      <CommandPalette
         theme={theme}
         open={open}
         onOpenChange={setOpen}
@@ -572,21 +601,42 @@ function ExampleGridraCommandPalette1() {
             label: "New File",
             description: "Create",
             group: "File",
+            onSelect: () => setAction("new"),
           },
-          { id: "open", label: "Open", description: "Browse", group: "File" },
-          { id: "save", label: "Save", group: "File" },
-          { type: "separator" as const },
-          { id: "undo", label: "Undo", group: "Edit" },
-          { id: "redo", label: "Redo", group: "Edit" },
+          {
+            id: "open",
+            label: "Open",
+            description: "Browse",
+            group: "File",
+            onSelect: () => setAction("open"),
+          },
+          {
+            id: "save",
+            label: "Save",
+            group: "File",
+            onSelect: () => setAction("save"),
+          },
+          { type: "separator" },
+          {
+            id: "undo",
+            label: "Undo",
+            group: "Edit",
+            onSelect: () => setAction("undo"),
+          },
+          {
+            id: "redo",
+            label: "Redo",
+            group: "Edit",
+            onSelect: () => setAction("redo"),
+          },
         ]}
-        onAction={setAction}
       />
       <output aria-live="polite">{action ? "Selected: " + action : ""}</output>
     </div>
   );
 }
 
-function ExampleGridraCommandPalette2() {
+function ExampleCommandPalette2() {
   const items = commandItems;
   const theme = useContext(ExampleThemeContext);
   const [action, handle] = useState("");
@@ -595,16 +645,14 @@ function ExampleGridraCommandPalette2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-command-palette">
       <>
-        <GridraButton onClick={() => setOpen(true)}>Cmd Palette</GridraButton>
-        <GridraCommandPalette
+        <Button onClick={() => setOpen(true)}>Cmd Palette</Button>
+        <CommandPalette
           theme={theme}
-          items={items}
+          items={items.map((item) =>
+            "type" in item ? item : { ...item, onSelect: () => handle(item.id) },
+          )}
           open={open}
           onOpenChange={(next) => setOpen(next)}
-          onAction={(id) => {
-            handle(id);
-            setOpen(false);
-          }}
         />
       </>
       <output aria-live="polite">{action ? "Selected: " + action : ""}</output>
@@ -612,41 +660,59 @@ function ExampleGridraCommandPalette2() {
   );
 }
 
-function ExampleGridraConnectionHandle1() {
+function ExampleCommandPalette3() {
+  return (
+    <div className="docs-example-content docs-example-content--gridra-command-palette">
+      <CommandPalette
+        trigger={<Button>Open commands</Button>}
+        items={[
+          { id: "new", label: "New File" },
+          { id: "save", label: "Save" },
+        ]}
+      />
+    </div>
+  );
+}
+
+function ExampleConnectionHandle1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-connection-handle">
       <div className="docs-inline-preview">
-        <GridraConnectionHandle kind="input" position="inline" />
-        <GridraConnectionHandle kind="output" position="inline" active />
+        <ConnectionHandle kind="input" position="inline" />
+        <ConnectionHandle kind="output" position="inline" active />
       </div>
     </div>
   );
 }
 
-function ExampleGridraContextMenu1() {
+function ExampleContextMenu1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-context-menu">
-      <GridraContextMenu
+      <ContextMenu
         items={[
-          { id: "new", label: "New" },
-          { id: "open", label: "Open" },
+          { id: "new", label: "New", onSelect: () => console.log("new") },
+          { id: "open", label: "Open", onSelect: () => console.log("open") },
           { type: "separator" as const },
-          { id: "delete", label: "Delete", destructive: true },
+          {
+            id: "delete",
+            label: "Delete",
+            destructive: true,
+            onSelect: () => console.log("delete"),
+          },
         ]}
-        onAction={(id) => console.log(id)}
       >
-        <GridraBox border="default" padding="md" surface="input">
-          <GridraLabel>Right-click here</GridraLabel>
-        </GridraBox>
-      </GridraContextMenu>
+        <Box border="default" padding="md" surface="input">
+          <Label>Right-click here</Label>
+        </Box>
+      </ContextMenu>
     </div>
   );
 }
 
-function ExampleGridraContextMenu2() {
+function ExampleContextMenu2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-context-menu">
-      <GridraContextMenu
+      <ContextMenu
         items={[
           { id: "save", label: "Save" },
           { id: "rename", label: "Rename", disabled: true },
@@ -654,18 +720,18 @@ function ExampleGridraContextMenu2() {
           { id: "close", label: "Close" },
         ]}
       >
-        <GridraBox border="default" padding="md" surface="input">
-          <GridraLabel>Right-click or ContextMenu key</GridraLabel>
-        </GridraBox>
-      </GridraContextMenu>
+        <Box border="default" padding="md" surface="input">
+          <Label>Right-click or ContextMenu key</Label>
+        </Box>
+      </ContextMenu>
     </div>
   );
 }
 
-function ExampleGridraDescriptionList1() {
+function ExampleDescriptionList1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-description-list">
-      <GridraDescriptionList
+      <DescriptionList
         items={[
           { term: "Owner", description: "Design systems" },
           { term: "Status", description: "Ready" },
@@ -675,335 +741,408 @@ function ExampleGridraDescriptionList1() {
   );
 }
 
-function ExampleGridraDialog1() {
+function ExampleDialog1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-dialog">
-      <GridraDialog
+      <Dialog
         title="Confirm"
         description="Are you sure you want to proceed?"
-        content={
-          <GridraStack gap="sm">
-            <GridraButton variant="primary">Proceed</GridraButton>
-            <GridraButton variant="ghost">Cancel</GridraButton>
-          </GridraStack>
-        }
+        trigger={<Button>Open Dialog</Button>}
       >
-        <GridraButton>Open Dialog</GridraButton>
-      </GridraDialog>
+        <Stack gap="sm">
+          <Button variant="primary">Proceed</Button>
+          <Button variant="ghost">Cancel</Button>
+        </Stack>
+      </Dialog>
     </div>
   );
 }
 
-function ExampleGridraDialog2() {
+function ExampleDialog2() {
   const [open, setOpen] = useState(false);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-dialog">
-      <GridraDialog
-        content={<GridraLabel>Settings content</GridraLabel>}
+      <Dialog
         onOpenChange={(next) => setOpen(next)}
         open={open}
         title="Settings"
+        trigger={<Button>Configure</Button>}
       >
-        <GridraButton>Configure</GridraButton>
-      </GridraDialog>
+        <Label>Settings content</Label>
+      </Dialog>
     </div>
   );
 }
 
-function ExampleGridraDialog3() {
+function ExampleDialog3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-dialog">
-      <GridraDialog
-        content={
-          <GridraBox padding="md" surface="input">
-            Full-width content
-          </GridraBox>
-        }
+      <Dialog
         size="fullscreen"
         title="Editor"
+        trigger={<Button>Expand</Button>}
       >
-        <GridraButton>Expand</GridraButton>
-      </GridraDialog>
+        <Box padding="md" surface="input">
+          Full-width content
+        </Box>
+      </Dialog>
     </div>
   );
 }
 
-function ExampleGridraDivider1() {
+function ExampleDialog4() {
+  return (
+    <div className="docs-example-content docs-example-content--gridra-dialog">
+      <Dialog
+        trigger={<Button>Delete project</Button>}
+        title="Delete project?"
+        actions={({ close }) => (
+          <>
+            <Button variant="ghost" onClick={close}>
+              Keep project
+            </Button>
+            <Button variant="primary" onClick={close}>
+              Delete
+            </Button>
+          </>
+        )}
+      >
+        <Label>This cannot be undone.</Label>
+      </Dialog>
+    </div>
+  );
+}
+
+function ExampleDivider1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-divider">
-      <GridraDivider spacing="none" tone="muted" />
-      <GridraDivider inset spacing="md" tone="strong" />
+      <Divider spacing="none" emphasis="muted" />
+      <Divider inset spacing="md" emphasis="strong" />
     </div>
   );
 }
 
-function ExampleGridraDivider2() {
+function ExampleDivider2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-divider">
-      <GridraDivider orientation="vertical" spacing="lg" />
+      <Divider orientation="vertical" spacing="lg" />
     </div>
   );
 }
 
-function ExampleGridraDragHandle1() {
+function ExampleDragHandle1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-drag-handle">
-      <GridraDragHandle position="inline" />
+      <DragHandle position="inline" />
     </div>
   );
 }
 
-function ExampleGridraDropdownMenu1() {
+function ExampleDropdownMenu1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-dropdown-menu">
-      <GridraDropdownMenu
+      <DropdownMenu
         items={[
-          { id: "new", label: "New" },
-          { id: "open", label: "Open" },
+          { id: "new", label: "New", onSelect: () => console.log("new") },
+          { id: "open", label: "Open", onSelect: () => console.log("open") },
           { type: "separator" as const },
-          { id: "delete", label: "Delete", destructive: true },
+          {
+            id: "delete",
+            label: "Delete",
+            destructive: true,
+            onSelect: () => console.log("delete"),
+          },
         ]}
-        onAction={(id) => console.log(id)}
-      >
-        <GridraButton>Actions</GridraButton>
-      </GridraDropdownMenu>
+        trigger={<Button>Actions</Button>}
+      />
     </div>
   );
 }
 
-function ExampleGridraDropdownMenu2() {
+function ExampleDropdownMenu2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-dropdown-menu">
-      <GridraDropdownMenu
+      <DropdownMenu
         items={[
           { id: "save", label: "Save" },
           { id: "rename", label: "Rename", disabled: true },
           { type: "separator" as const },
           { id: "close", label: "Close" },
         ]}
-      >
-        <GridraButton>File</GridraButton>
-      </GridraDropdownMenu>
+        trigger={<Button>File</Button>}
+      />
     </div>
   );
 }
 
-function ExampleGridraErrorMessage1() {
+function ExampleErrorMessage1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-error-message">
-      <GridraErrorMessage>This field is required</GridraErrorMessage>
+      <ErrorMessage>This field is required</ErrorMessage>
     </div>
   );
 }
 
-function ExampleGridraErrorMessage2() {
+function ExampleErrorMessage2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-error-message">
-      <GridraErrorMessage tone="warning">
+      <ErrorMessage tone="warning">
         Password strength is moderate
-      </GridraErrorMessage>
+      </ErrorMessage>
     </div>
   );
 }
 
-function ExampleGridraErrorMessage3() {
+function ExampleErrorMessage3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-error-message">
-      <GridraErrorMessage role="alert">Connection failed</GridraErrorMessage>
+      <ErrorMessage role="alert">Connection failed</ErrorMessage>
     </div>
   );
 }
 
-function ExampleGridraStatusIndicator1() {
+function ExampleErrorMessage4() {
+  return (
+    <div className="docs-example-content docs-example-content--gridra-error-message">
+      {(
+        [
+          "neutral",
+          "accent",
+          "info",
+          "success",
+          "warning",
+          "danger",
+        ] as const
+      ).map((tone) => (
+        <ErrorMessage key={tone} tone={tone}>
+          {tone} message
+        </ErrorMessage>
+      ))}
+    </div>
+  );
+}
+
+function ExampleStatusIndicator1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-status-indicator">
-      <GridraStatusIndicator label="Online" tone="success" />
-      <GridraStatusIndicator label="Disconnected" tone="danger" />
-      <GridraStatusIndicator label="Pending" tone="warning" />
+      <StatusIndicator label="Online" tone="success" />
+      <StatusIndicator label="Disconnected" tone="danger" />
+      <StatusIndicator label="Pending" tone="warning" />
     </div>
   );
 }
 
-function ExampleGridraStatusIndicator2() {
+function ExampleStatusIndicator2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-status-indicator">
-      <GridraStatusIndicator label="Syncing" pulse size="sm" />
+      <StatusIndicator label="Syncing" pulse size="sm" />
     </div>
   );
 }
 
-function ExampleGridraStatusIndicator3() {
+function ExampleStatusIndicator3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-status-indicator">
-      <GridraStatusIndicator tone="success" />
+      <StatusIndicator tone="success" />
     </div>
   );
 }
 
-function ExampleGridraField1() {
-  const fieldId = useId();
+function ExampleField1() {
+  return (
+    <div className="docs-example-content docs-example-content--gridra-field">
+      <Field label="Name" required error="Required">
+        <Input />
+      </Field>
+      <Field label="Columns" description="1 to 24">
+        <Input type="number" defaultValue="12" />
+      </Field>
+    </div>
+  );
+}
+
+function ExampleField2() {
+  return (
+    <div className="docs-example-content docs-example-content--gridra-field">
+      <Field description="1 to 24" label="Columns" required>
+        <Input defaultValue="12" size="sm" />
+      </Field>
+    </div>
+  );
+}
+
+function ExampleField3() {
+  return (
+    <div className="docs-example-content docs-example-content--gridra-field">
+      <Field orientation="horizontal" error="Required" label="Name">
+        <Input invalid />
+      </Field>
+    </div>
+  );
+}
+
+function ExampleField4() {
+  const emailId = useId();
+  const densityName = useId();
 
   return (
     <div className="docs-example-content docs-example-content--gridra-field">
-      <GridraField
-        label="Name"
-        required
-        error="Required"
-        control={<GridraInput />}
-      />
-      <GridraField
-        label="Columns"
-        hint="1 to 24"
-        control={<GridraInput type="number" defaultValue="12" />}
-      />
+      <Field label="Email" htmlFor={emailId} description="Linked by htmlFor">
+        <Stack gap="xs">
+          <Input id={emailId} type="email" />
+          <Checkbox label="Send me updates" />
+        </Stack>
+      </Field>
+      <Stack role="radiogroup" aria-label="Density" gap="xs">
+        <Radio name={densityName} label="Compact" defaultChecked />
+        <Radio name={densityName} label="Comfort" />
+      </Stack>
     </div>
   );
 }
 
-function ExampleGridraField2() {
-  const fieldId = useId();
+const japaneseLabels: LabelsProviderProps["labels"] = {
+  dialog: { close: "ダイアログを閉じる" },
+  pagination: {
+    navigation: "ページ送り",
+    firstPage: "最初のページ",
+    previousPage: "前のページ",
+    nextPage: "次のページ",
+    lastPage: "最後のページ",
+    page: (page) => `${page}ページ`,
+    pageSize: "1ページの件数",
+    pageSizeOption: (size) => `${size}件ずつ`,
+    summary: (start, end, total) => `${total}件中 ${start}〜${end}件`,
+    empty: "項目がありません",
+  },
+  spinner: { loading: "読み込み中" },
+};
 
+function ExampleLabelsProvider() {
   return (
-    <div className="docs-example-content docs-example-content--gridra-field">
-      <GridraField hint="1 to 24" htmlFor={fieldId} label="Columns" required>
-        <GridraInput id={fieldId} defaultValue="12" size="sm" />
-      </GridraField>
+    <div className="docs-example-content docs-example-content--gridra-labels-provider">
+      <LabelsProvider labels={japaneseLabels}>
+        <Stack gap="sm">
+          <Dialog title="設定" trigger={<Button>設定を開く</Button>}>
+            <Label>表示の設定を変更します。</Label>
+          </Dialog>
+          <Pagination totalItems={42} defaultPageSize={10} size="sm" />
+          <Spinner size="sm" />
+        </Stack>
+      </LabelsProvider>
     </div>
   );
 }
 
-function ExampleGridraField3() {
-  const fieldId = useId();
-
-  return (
-    <div className="docs-example-content docs-example-content--gridra-field">
-      <GridraField
-        orientation="horizontal"
-        error="Required"
-        htmlFor={fieldId}
-        label="Name"
-      >
-        <GridraInput id={fieldId} invalid />
-      </GridraField>
-    </div>
-  );
-}
-
-function ExampleGridraGridLayout1() {
-  return (
-    <div className="docs-example-content docs-example-content--gridra-grid-layout">
-      <GridraGridLayout columns="auto" minColumnWidth={200} gap="sm">
-        <GridraBadge size="sm">Card A</GridraBadge>
-        <GridraBadge size="sm">Card B</GridraBadge>
-        <GridraBadge size="sm">Card C</GridraBadge>
-      </GridraGridLayout>
-    </div>
-  );
-}
-
-function ExampleGridraGridLayout2() {
+function ExampleGridLayout1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-grid-layout">
-      <GridraGridLayout columns={2} gap="md">
-        <GridraBadge size="sm">Field 1</GridraBadge>
-        <GridraBadge size="sm">Field 2</GridraBadge>
-      </GridraGridLayout>
+      <GridLayout columns="auto" minColumnWidth={200} gap="sm">
+        <Badge size="sm">Card A</Badge>
+        <Badge size="sm">Card B</Badge>
+        <Badge size="sm">Card C</Badge>
+      </GridLayout>
     </div>
   );
 }
 
-function ExampleGridraGridLayout3() {
+function ExampleGridLayout2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-grid-layout">
-      <GridraGridLayout columns={3} gap="sm" rowGap="lg" columnGap="xs">
-        <GridraBadge size="sm">One</GridraBadge>
-        <GridraBadge size="sm">Two</GridraBadge>
-        <GridraBadge size="sm">Three</GridraBadge>
-      </GridraGridLayout>
+      <GridLayout columns={2} gap="md">
+        <Badge size="sm">Field 1</Badge>
+        <Badge size="sm">Field 2</Badge>
+      </GridLayout>
     </div>
   );
 }
 
-function ExampleGridraHoverCard1() {
+function ExampleGridLayout3() {
+  return (
+    <div className="docs-example-content docs-example-content--gridra-grid-layout">
+      <GridLayout columns={3} gap="sm" rowGap="lg" columnGap="xs">
+        <Badge size="sm">One</Badge>
+        <Badge size="sm">Two</Badge>
+        <Badge size="sm">Three</Badge>
+      </GridLayout>
+    </div>
+  );
+}
+
+function ExampleHoverCard1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-hover-card">
-      <GridraHoverCard
-        content={
-          <GridraStack gap="sm" style={{ minWidth: 200 }}>
-            <GridraLabel>User Profile</GridraLabel>
-            <GridraStack gap="xs">
-              <GridraBadge>Premium</GridraBadge>
-              <GridraBadge tone="muted">Member since 2024</GridraBadge>
-            </GridraStack>
-          </GridraStack>
-        }
-      >
-        <GridraAvatar fallback="UN" size="md" />
-      </GridraHoverCard>
+      <HoverCard trigger={<Avatar fallback="UN" size="md" />}>
+        <Stack gap="sm" style={{ minWidth: 200 }}>
+          <Label>User Profile</Label>
+          <Stack gap="xs">
+            <Badge>Premium</Badge>
+            <Badge>Member since 2024</Badge>
+          </Stack>
+        </Stack>
+      </HoverCard>
     </div>
   );
 }
 
-function ExampleGridraHoverCard2() {
+function ExampleHoverCard2() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-hover-card">
-      <GridraHoverCard
-        content={<GridraLabel>Controlled content</GridraLabel>}
+      <HoverCard
         open={isOpen}
         onOpenChange={(next) => setIsOpen(next)}
+        trigger={<Button>Info</Button>}
       >
-        <GridraButton>Info</GridraButton>
-      </GridraHoverCard>
+        <Label>Controlled content</Label>
+      </HoverCard>
     </div>
   );
 }
 
-function ExampleGridraHoverCard3() {
+function ExampleHoverCard3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-hover-card">
-      <GridraHoverCard
-        width="320px"
-        minWidth="240px"
-        maxHeight="40vh"
-        content={<GridraLabel>Fixed-width preview content</GridraLabel>}
+      <HoverCard
+        style={{ width: "320px", minWidth: "240px", maxHeight: "40vh" }}
+        trigger={<Button>Preview</Button>}
       >
-        <GridraButton>Preview</GridraButton>
-      </GridraHoverCard>
+        <Label>Fixed-width preview content</Label>
+      </HoverCard>
     </div>
   );
 }
 
-function ExampleGridraIconButton1() {
+function ExampleIconButton1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-icon-button">
-      <GridraIconButton label="Preview" pressed size="sm">
+      <IconButton label="Preview" pressed size="sm">
         P
-      </GridraIconButton>
-      <GridraIconButton label="Add" variant="ghost">
+      </IconButton>
+      <IconButton label="Add" variant="ghost">
         +
-      </GridraIconButton>
-      <GridraIconButton label="Refresh" loading size="lg" />
+      </IconButton>
+      <IconButton label="Refresh" loading size="lg" />
     </div>
   );
 }
 
-function ExampleGridraInput1() {
+function ExampleInput1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-input">
-      <GridraInput aria-label="Small" defaultValue="Small" size="sm" />
-      <GridraInput aria-label="Default" defaultValue="Default" />
-      <GridraInput aria-label="Large" defaultValue="Large" size="lg" />
+      <Input aria-label="Small" defaultValue="Small" size="sm" />
+      <Input aria-label="Default" defaultValue="Default" />
+      <Input aria-label="Large" defaultValue="Large" size="lg" />
     </div>
   );
 }
 
-function ExampleGridraInput2() {
+function ExampleInput2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-input">
-      <GridraInput
+      <Input
         aria-label="Invalid"
         defaultValue="Invalid"
         invalid
@@ -1013,38 +1152,40 @@ function ExampleGridraInput2() {
   );
 }
 
-function ExampleGridraInput3() {
+function ExampleInput3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-input">
-      <GridraInput label="Project name" placeholder="Untitled" />
+      <Field label="Project name">
+        <Input placeholder="Untitled" />
+      </Field>
     </div>
   );
 }
 
-function ExampleGridraInspectorPanel1() {
+function ExampleInspectorPanel1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-inspector-panel">
-      <GridraInspectorPanel />
+      <InspectorPanel />
     </div>
   );
 }
 
-function ExampleGridraInspectorPanel2() {
-  const [node, setNode] = useState<GridraInspectorValue>({
+function ExampleInspectorPanel2() {
+  const [node, setNode] = useState<InspectorNode>({
     id: "a",
     label: "Node A",
-    placement: { x: 1, y: 2, w: 3, h: 4 },
+    cell: { column: 1, row: 2, columnSpan: 3, rowSpan: 4 },
   });
 
   return (
     <div className="docs-example-content docs-example-content--gridra-inspector-panel">
-      <GridraInspectorPanel
-        selectedNode={node}
-        onChange={(patch) =>
+      <InspectorPanel
+        node={node}
+        onPatch={(patch) =>
           setNode((previous) => ({
             ...previous,
             ...patch,
-            placement: { ...previous.placement, ...patch.placement },
+            cell: { ...previous.cell, ...patch.cell },
           }))
         }
       />
@@ -1052,46 +1193,46 @@ function ExampleGridraInspectorPanel2() {
   );
 }
 
-function ExampleGridraKbd1() {
+function ExampleKbd1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-kbd">
-      <GridraStack direction="horizontal" inline align="center" gap="xs">
-        <GridraKbd>Ctrl</GridraKbd>
-        <GridraKbd>K</GridraKbd>
-      </GridraStack>
+      <Stack direction="horizontal" inline align="center" gap="xs">
+        <Kbd>Ctrl</Kbd>
+        <Kbd>K</Kbd>
+      </Stack>
     </div>
   );
 }
 
-function ExampleGridraLabel1() {
+function ExampleLabel1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-label">
-      <GridraLabel>Properties</GridraLabel>
+      <Label>Properties</Label>
     </div>
   );
 }
 
-function ExampleGridraList1() {
+function ExampleList1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-list">
-      <GridraList
+      <List
         items={["Import nodes", "Validate edges", "Publish layout"]}
       />
     </div>
   );
 }
 
-function ExampleGridraMenu1() {
+function ExampleMenu1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-menu">
-      <GridraBox
+      <Box
         border="default"
         padding="md"
         surface="input"
         style={{ width: 200 }}
       >
-        <GridraMenu
-          defaultActiveId="nodes"
+        <NavMenu
+          defaultValue="nodes"
           items={[
             { id: "nodes", label: "Nodes" },
             { id: "connections", label: "Connections" },
@@ -1099,20 +1240,20 @@ function ExampleGridraMenu1() {
             { id: "preferences", label: "Preferences" },
           ]}
         />
-      </GridraBox>
+      </Box>
     </div>
   );
 }
 
-function ExampleGridraMenu2() {
+function ExampleMenu2() {
   const items = menuItems;
 
   return (
     <div className="docs-example-content docs-example-content--gridra-menu">
-      <GridraMenu
+      <NavMenu
         items={items}
         renderItem={(item, state) => (
-          <GridraStack
+          <Stack
             direction="horizontal"
             inline
             align="center"
@@ -1122,46 +1263,46 @@ function ExampleGridraMenu2() {
           >
             <span>{item.label}</span>
             {state.active ? (
-              <GridraBadge size="sm" tone="accent">
+              <Badge size="sm" tone="accent">
                 Active
-              </GridraBadge>
+              </Badge>
             ) : null}
-          </GridraStack>
+          </Stack>
         )}
       />
     </div>
   );
 }
 
-function ExampleGridraMenu3() {
+function ExampleMenu3() {
   const items = menuItems;
   const [active, setActive] = useState<string | undefined>("dashboard");
 
   return (
     <div className="docs-example-content docs-example-content--gridra-menu">
-      <GridraMenu
+      <NavMenu
         items={items}
-        activeId={active}
-        onActiveIdChange={(next) => setActive(next)}
+        value={active}
+        onValueChange={(next) => setActive(next)}
       />
     </div>
   );
 }
 
-function ExampleGridraMinimap1() {
+function ExampleMinimap1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-minimap">
-      <GridraMinimap
-        gridColumns={12}
-        gridRows={6}
+      <Minimap
+        columns={12}
+        rows={6}
         nodes={[
           {
             id: "a",
-            placement: { column: 2, row: 2, columnSpan: 4, rowSpan: 2 },
+            cell: { column: 2, row: 2, columnSpan: 4, rowSpan: 2 },
           },
           {
             id: "b",
-            placement: { column: 8, row: 1, columnSpan: 3, rowSpan: 2 },
+            cell: { column: 8, row: 1, columnSpan: 3, rowSpan: 2 },
           },
         ]}
         selectedIds={["a"]}
@@ -1171,41 +1312,41 @@ function ExampleGridraMinimap1() {
   );
 }
 
-function ExampleGridraNode1() {
+function ExampleNode1() {
   const [selected, setSelected] = useState(false);
 
   const toggle = () => setSelected((current) => !current);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-node">
-      <GridraNode aria-pressed={selected} onClick={toggle}>
+      <CanvasNode aria-pressed={selected} onClick={toggle}>
         Input
-      </GridraNode>
+      </CanvasNode>
     </div>
   );
 }
 
-function ExampleGridraNode2() {
+function ExampleNode2() {
   const [state, setState] = useState<
-    GridraCanvasState<GridraCanvasNode & { label: string }>
+    CanvasData<CanvasNodeData & { label: string }>
   >({
     nodes: [
       {
         id: "source",
         label: "Source",
-        placement: { column: 1, row: 1, columnSpan: 2 },
+        cell: { column: 1, row: 1, columnSpan: 2 },
       },
       {
         id: "target",
         label: "Target",
-        placement: { column: 4, row: 2, columnSpan: 2 },
+        cell: { column: 4, row: 2, columnSpan: 2 },
       },
     ],
     connections: [],
     selectedIds: ["source"],
     selectedConnections: [],
   });
-  const canvas = useGridraCanvas({
+  const canvas = useCanvas({
     state,
     onStateChange: setState,
     grid: { columns: 6, rows: 3 },
@@ -1217,30 +1358,31 @@ function ExampleGridraNode2() {
     <div className="docs-example-content docs-example-content--gridra-node">
       <section
         {...canvas.getContainerProps({
+          "aria-label": "Node editor",
           style: { height: 200, width: "100%", gap: 10, padding: 10 },
         })}
       >
-        <GridraNode
+        <CanvasNode
           {...canvas.getNodeProps(node.id)}
           dragHandle={
-            <GridraDragHandle {...canvas.getDragHandleProps(node.id)} />
+            <DragHandle {...canvas.getDragHandleProps(node.id)} />
           }
           resizeHandle={
-            <GridraResizeHandle {...canvas.getResizeHandleProps(node.id)} />
+            <ResizeHandle {...canvas.getResizeHandleProps(node.id)} />
           }
         >
           {node.label}
-        </GridraNode>
-        <GridraCanvasOverlay {...canvas.overlayProps} />
+        </CanvasNode>
+        <CanvasOverlay {...canvas.overlayProps} />
       </section>
     </div>
   );
 }
 
-function ExampleGridraPagination1() {
+function ExamplePagination1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-pagination">
-      <GridraPagination
+      <Pagination
         totalItems={150}
         defaultPage={1}
         defaultPageSize={25}
@@ -1251,14 +1393,14 @@ function ExampleGridraPagination1() {
   );
 }
 
-function ExampleGridraPagination2() {
+function ExamplePagination2() {
   const items = Array.from({ length: 150 }, (_, id) => ({ id }));
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-pagination">
-      <GridraPagination
+      <Pagination
         totalItems={items.length}
         page={page}
         pageSize={pageSize}
@@ -1272,10 +1414,10 @@ function ExampleGridraPagination2() {
   );
 }
 
-function ExampleGridraPagination3() {
+function ExamplePagination3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-pagination">
-      <GridraPagination
+      <Pagination
         totalItems={1000}
         pageSizeOptions={[5, 15, 30]}
         showFirstLast={false}
@@ -1287,116 +1429,123 @@ function ExampleGridraPagination3() {
   );
 }
 
-function ExampleGridraPanel1() {
+function ExamplePanel1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-panel">
-      <GridraPanel heading="Tools" header={<GridraBadge>PRO</GridraBadge>}>
-        <GridraLabel>Body content</GridraLabel>
-      </GridraPanel>
+      <Panel title="Tools" actions={<Badge>PRO</Badge>}>
+        <Label>Body content</Label>
+      </Panel>
     </div>
   );
 }
 
-function ExampleGridraPopover1() {
+function ExamplePopover1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-popover">
-      <GridraPopover
-        content={
-          <GridraStack gap="sm" style={{ minWidth: 160 }}>
-            <GridraLabel>Options</GridraLabel>
-            <GridraStack gap="xs">
-              <GridraCheckbox label="Snap to grid" defaultChecked />
-              <GridraCheckbox label="Show labels" />
-            </GridraStack>
-          </GridraStack>
-        }
-      >
-        <GridraButton>Settings</GridraButton>
-      </GridraPopover>
+      <Popover trigger={<Button>Settings</Button>}>
+        <Stack gap="sm" style={{ minWidth: 160 }}>
+          <Label>Options</Label>
+          <Stack gap="xs">
+            <Checkbox label="Snap to grid" defaultChecked />
+            <Checkbox label="Show labels" />
+          </Stack>
+        </Stack>
+      </Popover>
     </div>
   );
 }
 
-function ExampleGridraPopover2() {
+function ExamplePopover2() {
   const [open, setOpen] = useState(false);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-popover">
-      <GridraPopover
-        content={<GridraLabel>Controlled content</GridraLabel>}
+      <Popover
         open={open}
         onOpenChange={(next) => setOpen(next)}
+        trigger={<Button>Toggle</Button>}
       >
-        <GridraButton>Toggle</GridraButton>
-      </GridraPopover>
+        <Label>Controlled content</Label>
+      </Popover>
     </div>
   );
 }
 
-function ExampleGridraPopover3() {
+function ExamplePopover3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-popover">
-      <GridraPopover content="Unreachable" disabled>
-        <GridraButton>Disabled trigger</GridraButton>
-      </GridraPopover>
+      <Popover disabled trigger={<Button>Disabled trigger</Button>}>
+        Unreachable
+      </Popover>
     </div>
   );
 }
 
-function ExampleGridraProgress1() {
+function ExampleProgress1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-progress">
-      <GridraProgress label="Upload progress" value={65} />
+      <Progress label="Upload progress" value={65} />
     </div>
   );
 }
 
-function ExampleGridraProgress2() {
+function ExampleProgress2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-progress">
-      <GridraProgress label="Loading data" />
+      <Progress label="Loading data" />
     </div>
   );
 }
 
-function ExampleGridraProgress3() {
+function ExampleProgress3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-progress">
-      <GridraProgress
-        label="Disk usage"
-        max={1024}
-        size="lg"
-        tone="warning"
-        value={873}
-      />
+      <Stack fullWidth gap="sm">
+        <Progress
+          label="Disk usage"
+          max={1024}
+          size="lg"
+          tone="warning"
+          value={873}
+        />
+        {(
+          [
+            "neutral",
+            "accent",
+            "info",
+            "success",
+            "danger",
+          ] as const
+        ).map((tone) => (
+          <Progress
+            key={tone}
+            label={`${tone} progress`}
+            size="lg"
+            tone={tone}
+            value={65}
+          />
+        ))}
+      </Stack>
     </div>
   );
 }
 
-function ExampleGridraPropertiesPanel1() {
+function ExamplePropertiesPanel1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-properties-panel">
-      <GridraPropertiesPanel />
+      <PropertiesPanel />
     </div>
   );
 }
 
-function ExampleGridraPropertiesPanel2() {
-  const [properties, setProperties] = useState<GridraNodePropertiesValue>({
-    mode: "merge",
-    intensity: 50,
+function ExamplePropertiesPanel2() {
+  const [node, setNode] = useState<PropertiesNode>({
+    id: "node-1",
+    type: "transform",
+    properties: { mode: "merge", intensity: 50 },
   });
 
-  const updateProperties = (patch: GridraPropertiesPatch) =>
-    setProperties((previous) => {
-      const next = { ...previous };
-      for (const [id, value] of Object.entries(patch))
-        if (value !== undefined) next[id] = value;
-
-      return next;
-    });
-
-  const schema: GridraNodePropertiesSchema = {
+  const schema: PropertiesSchema = {
     transform: [
       {
         id: "mode",
@@ -1413,30 +1562,33 @@ function ExampleGridraPropertiesPanel2() {
 
   return (
     <div className="docs-example-content docs-example-content--gridra-properties-panel">
-      <GridraPropertiesPanel
-        selectedNodeId="node-1"
-        selectedNodeType="transform"
-        value={properties}
+      <PropertiesPanel
+        node={node}
         schema={schema}
-        onChange={updateProperties}
+        onPatch={(patch) =>
+          setNode((previous) => ({
+            ...previous,
+            properties: { ...previous.properties, ...patch.properties },
+          }))
+        }
       />
     </div>
   );
 }
 
-function ExampleGridraRadio1() {
+function ExampleRadio1() {
   const densityName = useId();
 
   return (
     <div className="docs-example-content docs-example-content--gridra-radio">
-      <GridraRadio
+      <Radio
         defaultChecked
         description="Dense controls"
         label="Compact"
         name={densityName}
         size="sm"
       />
-      <GridraRadio
+      <Radio
         description="More breathing room"
         label="Comfort"
         name={densityName}
@@ -1446,123 +1598,124 @@ function ExampleGridraRadio1() {
   );
 }
 
-function ExampleGridraResizeHandle1() {
+function ExampleResizeHandle1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-resize-handle">
-      <GridraResizeHandle position="inline" />
+      <ResizeHandle position="inline" />
     </div>
   );
 }
 
-function ExampleGridraSelect1() {
+function ExampleSelect1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-select">
-      <GridraSelect aria-label="Mode" defaultValue="select" size="sm">
+      <Select aria-label="Mode" defaultValue="select" size="sm">
         <option value="select">Select</option>
         <option value="pan">Pan</option>
-      </GridraSelect>
+      </Select>
     </div>
   );
 }
 
-function ExampleGridraSelectableGrid1() {
-  const [selectedId, setSelectedId] = useState<string | null>("a");
+function ExampleSelectableGrid1() {
+  const [value, setValue] = useState<string | null>("a");
 
   return (
     <div className="docs-example-content docs-example-content--gridra-selectable-grid">
-      <GridraSelectableGrid
+      <SelectableGrid
+        aria-label="Ports"
         columns={2}
         items={[
           { id: "a", label: "Input" },
           { id: "b", label: "Output" },
         ]}
-        selectedId={selectedId}
-        onSelectionChange={setSelectedId}
+        value={value}
+        onValueChange={setValue}
       />
     </div>
   );
 }
 
-function ExampleGridraSelectionBox1() {
+function ExampleSelectionBox1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-selection-box">
-      <GridraSelectionBox rect={{ x: 8, y: 8, width: 120, height: 48 }} />
+      <SelectionBox rect={{ x: 8, y: 8, width: 120, height: 48 }} />
     </div>
   );
 }
 
-function ExampleGridraSelectionBox2() {
+function ExampleSelectionBox2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-selection-box">
-      <GridraSelectionBox
-        placement={{ column: 1, row: 1, columnSpan: 2, rowSpan: 1 }}
+      <SelectionBox
+        cell={{ column: 1, row: 1, columnSpan: 2, rowSpan: 1 }}
       />
     </div>
   );
 }
 
-function ExampleGridraSidebar1() {
+function ExampleSidebar1() {
   const [open, setOpen] = useState(true);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-sidebar">
-      <GridraSidebar
+      <Sidebar
         side="left"
         open={open}
         onOpenChange={setOpen}
         width={260}
         collapsedWidth={0}
       >
-        <GridraBox padding="sm" surface="input">
+        <Box padding="sm" surface="input">
           Sidebar content
-        </GridraBox>
-      </GridraSidebar>
+        </Box>
+      </Sidebar>
     </div>
   );
 }
 
-function ExampleGridraSidebar2() {
+function ExampleSidebar2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-sidebar">
-      <GridraSidebar side="right" resizable minWidth={180} maxWidth={360}>
-        <GridraBox padding="sm" surface="input">
+      <Sidebar side="right" resizable minWidth={180} maxWidth={360}>
+        <Box padding="sm" surface="input">
           Inspector
-        </GridraBox>
-      </GridraSidebar>
+        </Box>
+      </Sidebar>
     </div>
   );
 }
 
-function ExampleGridraSkeleton1() {
+function ExampleSkeleton1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-skeleton">
-      <GridraSkeleton height={120} width="100%" />
+      <Skeleton height={120} width="100%" />
     </div>
   );
 }
 
-function ExampleGridraSkeleton2() {
+function ExampleSkeleton2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-skeleton">
-      <GridraSkeleton rows={4} variant="text" />
+      <Skeleton rows={4} variant="text" />
     </div>
   );
 }
 
-function ExampleGridraSkeleton3() {
+function ExampleSkeleton3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-skeleton">
-      <GridraSkeleton height={40} variant="circle" width={40} />
+      <Skeleton height={40} variant="circle" width={40} />
     </div>
   );
 }
 
-function ExampleGridraEmptyState1() {
+function ExampleEmptyState1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-empty-state">
-      <GridraEmptyState
+      <EmptyState
         description="Create your first canvas to get started."
-        heading="No canvases yet"
+        title="No canvases yet"
         icon={
           <svg
             viewBox="0 0 24 24"
@@ -1576,44 +1729,48 @@ function ExampleGridraEmptyState1() {
             <path d="M8 12h8m-4-4v8" />
           </svg>
         }
-        primaryAction={<GridraButton>Create canvas</GridraButton>}
-        secondaryAction={<GridraButton variant="ghost">Import</GridraButton>}
+        actions={
+          <>
+            <Button>Create canvas</Button>
+            <Button variant="ghost">Import</Button>
+          </>
+        }
       />
     </div>
   );
 }
 
-function ExampleGridraEmptyState2() {
+function ExampleEmptyState2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-empty-state">
-      <GridraEmptyState
+      <EmptyState
         description="This folder is empty."
-        heading="No files"
+        title="No files"
       />
     </div>
   );
 }
 
-function ExampleGridraSlider1() {
+function ExampleSlider1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-slider">
-      <GridraSlider
+      <Slider
         aria-label="Opacity"
         defaultValue="72"
         max={100}
         min={0}
         showValue
         size="lg"
-        valueFormatter={(value) => `${value}%`}
+        formatValue={(value) => `${value}%`}
       />
     </div>
   );
 }
 
-function ExampleGridraSnapGuide1() {
+function ExampleSnapGuide1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-snap-guide">
-      <GridraSnapGuides
+      <SnapGuides
         guides={[
           { end: 72, orientation: "vertical", position: 48 },
           { end: 120, orientation: "horizontal", position: 36 },
@@ -1623,98 +1780,97 @@ function ExampleGridraSnapGuide1() {
   );
 }
 
-function ExampleGridraSpinner1() {
+function ExampleSpinner1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-spinner">
-      <GridraSpinner label="Loading small" size="sm" tone="muted" />
-      <GridraSpinner label="Loading" />
-      <GridraSpinner
-        label="Loading large"
-        size="lg"
-        speed="slow"
-        tone="accent"
-      />
+      <Spinner label="Loading small" size="sm" />
+      <Spinner label="Loading" />
+      <Spinner label="Loading large" size="lg" speed="slow" tone="accent" />
+      <Spinner label="Syncing" tone="info" />
+      <Spinner label="Saving" tone="success" />
+      <Spinner label="Retrying" tone="warning" />
+      <Spinner label="Removing" tone="danger" />
     </div>
   );
 }
 
-function ExampleGridraSplitPane1() {
+function ExampleSplitPane1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-split-pane">
-      <GridraSplitPane defaultSize={60} minSize={20} maxSize={80}>
-        <GridraBox padding="sm" surface="input">
+      <SplitPane defaultSizes={[60, 40]} minSize={20} maxSize={80}>
+        <Box padding="sm" surface="input">
           Pane A
-        </GridraBox>
-        <GridraBox padding="sm" surface="input">
+        </Box>
+        <Box padding="sm" surface="input">
           Pane B
-        </GridraBox>
-      </GridraSplitPane>
+        </Box>
+      </SplitPane>
     </div>
   );
 }
 
-function ExampleGridraSplitPane2() {
-  const [size, setSize] = useState(50);
+function ExampleSplitPane2() {
+  const [sizes, setSizes] = useState([50, 50]);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-split-pane">
-      <GridraSplitPane
+      <SplitPane
         orientation="vertical"
-        size={size}
-        onSizeChange={setSize}
+        sizes={sizes}
+        onSizesChange={setSizes}
       >
-        <GridraBox padding="sm" surface="input">
+        <Box padding="sm" surface="input">
           Top
-        </GridraBox>
-        <GridraBox padding="sm" surface="input">
+        </Box>
+        <Box padding="sm" surface="input">
           Bottom
-        </GridraBox>
-      </GridraSplitPane>
+        </Box>
+      </SplitPane>
     </div>
   );
 }
 
-function ExampleGridraSplitPane3() {
+function ExampleSplitPane3() {
   const [sizes, setSizes] = useState([30, 40, 30]);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-split-pane">
-      <GridraSplitPane sizes={sizes} onSizesChange={setSizes}>
-        <GridraBox padding="sm" surface="input">
+      <SplitPane sizes={sizes} onSizesChange={setSizes}>
+        <Box padding="sm" surface="input">
           Pane A
-        </GridraBox>
-        <GridraBox padding="sm" surface="input">
+        </Box>
+        <Box padding="sm" surface="input">
           Pane B
-        </GridraBox>
-        <GridraBox padding="sm" surface="input">
+        </Box>
+        <Box padding="sm" surface="input">
           Pane C
-        </GridraBox>
-      </GridraSplitPane>
+        </Box>
+      </SplitPane>
     </div>
   );
 }
 
-function ExampleGridraStack1() {
+function ExampleStack1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-stack">
-      <GridraStack
+      <Stack
         direction="horizontal"
         wrap
         align="center"
         gap="sm"
         rowGap="md"
       >
-        <GridraBadge>One</GridraBadge>
-        <GridraBadge>Two</GridraBadge>
-      </GridraStack>
+        <Badge>One</Badge>
+        <Badge>Two</Badge>
+      </Stack>
     </div>
   );
 }
 
-function ExampleGridraStack2() {
+function ExampleStack2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-stack">
-      <GridraStack
+      <Stack
         direction="horizontal"
         inline
         align="center"
@@ -1723,15 +1879,15 @@ function ExampleGridraStack2() {
       >
         <span>First</span>
         <span>Second</span>
-      </GridraStack>
+      </Stack>
     </div>
   );
 }
 
-function ExampleGridraStack3() {
+function ExampleStack3() {
   return (
     <div className="docs-example-content docs-example-content--gridra-stack">
-      <GridraStack
+      <Stack
         direction="horizontal"
         inline
         align="center"
@@ -1739,65 +1895,72 @@ function ExampleGridraStack3() {
         fullWidth
       >
         <span>Label</span>
-        <GridraStackItem grow />
-        <GridraBadge>Action</GridraBadge>
-      </GridraStack>
+        <StackItem grow />
+        <Badge>Action</Badge>
+      </Stack>
     </div>
   );
 }
 
-function ExampleGridraStack4() {
+function ExampleStack4() {
   return (
     <div className="docs-example-content docs-example-content--gridra-stack">
-      <GridraStack gap="sm" padding="sm" surface="raised" border="default">
-        <GridraBadge size="sm">One</GridraBadge>
-        <GridraBadge size="sm">Two</GridraBadge>
-      </GridraStack>
+      <Stack gap="sm" padding="sm" surface="raised" border="default">
+        <Badge size="sm">One</Badge>
+        <Badge size="sm">Two</Badge>
+      </Stack>
     </div>
   );
 }
 
-function ExampleGridraStack5() {
+function ExampleStack5() {
   return (
     <div className="docs-example-content docs-example-content--gridra-stack">
-      <GridraStack
+      <Stack
         direction="horizontal"
         gap="md"
         justify="between"
         padding="sm"
         surface="input"
       >
-        <GridraBadge size="sm">Left</GridraBadge>
-        <GridraBadge size="sm">Right</GridraBadge>
-      </GridraStack>
+        <Badge size="sm">Left</Badge>
+        <Badge size="sm">Right</Badge>
+      </Stack>
     </div>
   );
 }
 
-function ExampleGridraStack6() {
+function ExampleStack6() {
   return (
     <div className="docs-example-content docs-example-content--gridra-stack">
-      <GridraStack align="center" justify="center" fullHeight>
-        <GridraBadge>Centered</GridraBadge>
-      </GridraStack>
+      <Stack align="center" justify="center" fullHeight>
+        <Badge>Centered</Badge>
+      </Stack>
     </div>
   );
 }
 
-function ExampleGridraStat1() {
+function ExampleStat1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-stat">
-      <GridraStat label="Nodes" value="128" description="+12 since last run" />
+      <Stack direction="horizontal" wrap gap="lg">
+        <Stat label="Nodes" value="128" description="+12 since last run" />
+        <Stat label="Selected" value="4" tone="accent" />
+        <Stat label="Queued" value="7" tone="info" />
+        <Stat label="Passed" value="121" tone="success" />
+        <Stat label="Stale" value="3" tone="warning" />
+        <Stat label="Failed" value="1" tone="danger" />
+      </Stack>
     </div>
   );
 }
 
-function ExampleGridraSwitch1() {
+function ExampleSwitch1() {
   const [checked, setChecked] = useState(true);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-switch">
-      <GridraSwitch
+      <Switch
         checked={checked}
         onCheckedChange={setChecked}
         description="Shows live editor state"
@@ -1808,25 +1971,25 @@ function ExampleGridraSwitch1() {
   );
 }
 
-function ExampleGridraTabs1() {
+function ExampleTabs1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-tabs">
-      <GridraTabs
+      <Tabs
         items={[
           {
             id: "general",
             label: "General",
-            content: <GridraBox padding="md">General settings</GridraBox>,
+            content: <Box padding="md">General settings</Box>,
           },
           {
             id: "account",
             label: "Account",
-            content: <GridraBox padding="md">Account settings</GridraBox>,
+            content: <Box padding="md">Account settings</Box>,
           },
           {
             id: "security",
             label: "Security",
-            content: <GridraBox padding="md">Security settings</GridraBox>,
+            content: <Box padding="md">Security settings</Box>,
           },
         ]}
       />
@@ -1834,94 +1997,267 @@ function ExampleGridraTabs1() {
   );
 }
 
-function ExampleGridraTabs2() {
+function ExampleTabs2() {
   const items = tabItems;
   const [tab, setTab] = useState("general");
 
   return (
     <div className="docs-example-content docs-example-content--gridra-tabs">
-      <GridraTabs
+      <Tabs
         items={items}
-        selectedId={tab}
-        onSelectionChange={(next) => setTab(next)}
+        value={tab}
+        onValueChange={(next) => setTab(next)}
       />
     </div>
   );
 }
 
-function ExampleGridraTabs3() {
+function ExampleTabs3() {
   const items = tabItems;
 
   return (
     <div className="docs-example-content docs-example-content--gridra-tabs">
-      <GridraTabs items={items} activationMode="manual" variant="boxed" />
+      <Tabs items={items} activationMode="manual" variant="boxed" />
     </div>
   );
 }
 
-function ExampleGridraTextarea1() {
+function ExampleTextarea1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-textarea">
-      <GridraTextarea aria-label="Notes" defaultValue="Small note" size="sm" />
-      <GridraTextarea aria-label="Notes" defaultValue="Default note" />
-      <GridraTextarea aria-label="Notes" defaultValue="Large note" size="lg" />
+      <Textarea aria-label="Notes" defaultValue="Small note" size="sm" />
+      <Textarea aria-label="Notes" defaultValue="Default note" />
+      <Textarea aria-label="Notes" defaultValue="Large note" size="lg" />
     </div>
   );
 }
 
-function ExampleGridraToast1() {
+function ExampleToast1() {
   const theme = useContext(ExampleThemeContext);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-toast">
-      <GridraToastProvider theme={theme}>
+      <CueProvider theme={theme}>
         <ExampleToastAction variant="basic" />
-      </GridraToastProvider>
+      </CueProvider>
     </div>
   );
 }
 
-function ExampleGridraToast2() {
+function ExampleToast2() {
   const theme = useContext(ExampleThemeContext);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-toast">
-      <GridraToastProvider theme={theme}>
+      <CueProvider theme={theme}>
         <ExampleToastAction variant="duration" />
-      </GridraToastProvider>
+      </CueProvider>
     </div>
   );
 }
 
-function ExampleGridraToast3() {
+function ExampleToast3() {
   const theme = useContext(ExampleThemeContext);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-toast">
-      <GridraToastProvider theme={theme}>
+      <CueProvider theme={theme}>
         <ExampleToastAction variant="queue" />
-      </GridraToastProvider>
+      </CueProvider>
     </div>
   );
 }
 
-function ExampleGridraToast4() {
+function ExampleToast4() {
   const theme = useContext(ExampleThemeContext);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-toast">
-      <GridraToastProvider theme={theme} position="top">
+      <CueProvider theme={theme} toastPosition="top">
         <ExampleToastAction variant="top" />
-      </GridraToastProvider>
+      </CueProvider>
     </div>
   );
 }
 
-function ExampleGridraToolbar1() {
+function ExampleToast5() {
+  const theme = useContext(ExampleThemeContext);
+
+  return (
+    <div className="docs-example-content docs-example-content--gridra-toast">
+      <CueProvider theme={theme}>
+        <ExampleToastAction variant="tones" />
+      </CueProvider>
+    </div>
+  );
+}
+
+function ExampleToast6() {
+  const theme = useContext(ExampleThemeContext);
+
+  return (
+    <div className="docs-example-content docs-example-content--gridra-toast">
+      <CueProvider theme={theme}>
+        <ExampleToastAction variant="immediate" />
+      </CueProvider>
+    </div>
+  );
+}
+
+function ExampleToast7() {
+  const theme = useContext(ExampleThemeContext);
+
+  return (
+    <div className="docs-example-content docs-example-content--gridra-toast">
+      <CueProvider theme={theme}>
+        <ExampleToastAction variant="infinity" />
+      </CueProvider>
+    </div>
+  );
+}
+
+function ExampleCueFrame({ children }: { children: ReactNode }) {
+  const theme = useContext(ExampleThemeContext);
+
+  return (
+    <div className="docs-example-content docs-example-content--gridra-use-dialogs">
+      <CueProvider theme={theme}>{children}</CueProvider>
+    </div>
+  );
+}
+
+function ExampleConfirmBasic() {
+  const dialogs = useDialogs();
+  const [answer, setAnswer] = useState("");
+
+  const publish = async () => {
+    const ok = await dialogs.confirm({
+      title: "Publish the page?",
+      description: "Anyone with the link can read it.",
+    });
+    setAnswer(ok ? "Published" : "Canceled");
+  };
+
+  return (
+    <>
+      <Button onClick={publish}>Publish page</Button>
+      <output>{answer}</output>
+    </>
+  );
+}
+
+function ExampleConfirmDestructive() {
+  const dialogs = useDialogs();
+  const toast = useToast();
+
+  const remove = async () => {
+    const ok = await dialogs.confirm({
+      title: "Delete project?",
+      description: "This cannot be undone.",
+      confirmLabel: "Delete",
+      cancelLabel: "Keep project",
+      destructive: true,
+    });
+    if (ok) toast.show("Project deleted", { tone: "success" });
+  };
+
+  return <Button onClick={remove}>Delete project</Button>;
+}
+
+function ExampleConfirmQueue() {
+  const dialogs = useDialogs();
+  const [saved, setSaved] = useState("");
+
+  const closeAll = async () => {
+    const files = ["notes.md", "todo.md"];
+    const answers = await Promise.all(
+      files.map((file) => dialogs.confirm({ title: `Save ${file}?` })),
+    );
+    setSaved(`Saved: ${answers.filter(Boolean).length}`);
+  };
+
+  return (
+    <>
+      <Button onClick={closeAll}>Close all files</Button>
+      <output>{saved}</output>
+    </>
+  );
+}
+
+const japaneseCueLabels: LabelsProviderProps["labels"] = {
+  cue: { closeToast: "通知を閉じる", confirm: "はい", cancel: "キャンセル" },
+};
+
+function ExampleConfirmDeleteFile() {
+  const dialogs = useDialogs();
+
+  return (
+    <Button onClick={() => void dialogs.confirm({ title: "削除しますか？" })}>
+      ファイルを削除
+    </Button>
+  );
+}
+
+function ExampleConfirmJapanese() {
+  return (
+    <LabelsProvider labels={japaneseCueLabels}>
+      <ExampleCueFrame>
+        <ExampleConfirmDeleteFile />
+      </ExampleCueFrame>
+    </LabelsProvider>
+  );
+}
+
+function ExampleHeadlessConfirm({
+  dialog,
+  onSettle,
+}: {
+  dialog: QueuedDialog;
+  onSettle: (id: string, confirmed: boolean) => void;
+}) {
+  const layer = useDialog({
+    id: dialog.id,
+    open: true,
+    onOpenChange: () => onSettle(dialog.id, false),
+    closeOnOutsidePress: false,
+  });
+
+  return (
+    <div {...layer.getContentProps({ role: "alertdialog" })}>
+      <h2 id={layer.titleId}>{dialog.options.title}</h2>
+      <button {...layer.getCloseProps()}>No</button>
+      <button type="button" onClick={() => onSettle(dialog.id, true)}>
+        Yes
+      </button>
+    </div>
+  );
+}
+
+function ExampleHeadlessDialogQueue() {
+  const queue = useDialogQueue();
+  const [answer, setAnswer] = useState("");
+
+  const ask = async () => {
+    const ok = await queue.confirm({ title: "Archive this item?" });
+    setAnswer(ok ? "Archived" : "Kept");
+  };
+
+  return (
+    <section>
+      <button type="button" onClick={ask}>Ask to archive</button>
+      <output>{answer}</output>
+      {queue.currentDialogs.map((dialog) => (
+        <ExampleHeadlessConfirm key={dialog.id} dialog={dialog} onSettle={queue.settle} />
+      ))}
+    </section>
+  );
+}
+
+function ExampleToolbar1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-toolbar">
-      <GridraToolbar
-        actions={[
+      <Toolbar
+        items={[
           { id: "select", label: "Select", pressed: true },
           { id: "pan", label: "Pan" },
         ]}
@@ -1930,35 +2266,35 @@ function ExampleGridraToolbar1() {
   );
 }
 
-function ExampleGridraTooltip1() {
+function ExampleTooltip1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-tooltip">
-      <GridraTooltip content="Helpful hint" placement="top">
-        <GridraButton size="sm">Hover me</GridraButton>
-      </GridraTooltip>
+      <Tooltip content="Helpful hint" side="top">
+        <Button size="sm">Hover me</Button>
+      </Tooltip>
     </div>
   );
 }
 
-function ExampleGridraTooltip2() {
+function ExampleTooltip2() {
   return (
     <div className="docs-example-content docs-example-content--gridra-tooltip">
-      <GridraTooltip
+      <Tooltip
         content="Longer text with width control."
-        placement="right"
+        side="right"
         size="lg"
-        maxWidth={280}
+        style={{ maxWidth: 280 }}
       >
-        <GridraIconButton label="Info">i</GridraIconButton>
-      </GridraTooltip>
+        <IconButton label="Info">i</IconButton>
+      </Tooltip>
     </div>
   );
 }
 
-function ExampleGridraTreeView1() {
+function ExampleTreeView1() {
   return (
     <div className="docs-example-content docs-example-content--gridra-tree-view">
-      <GridraTreeView
+      <TreeView
         items={[
           {
             id: "src",
@@ -1983,13 +2319,13 @@ function ExampleGridraTreeView1() {
   );
 }
 
-function ExampleGridraTreeView2() {
+function ExampleTreeView2() {
   const items = treeItems;
   const [expanded, setExpanded] = useState<string[]>([]);
 
   return (
     <div className="docs-example-content docs-example-content--gridra-tree-view">
-      <GridraTreeView
+      <TreeView
         items={items}
         expandedIds={expanded}
         onExpandedIdsChange={setExpanded}
@@ -1998,65 +2334,65 @@ function ExampleGridraTreeView2() {
   );
 }
 
-function ExampleGridraTreeView3() {
+function ExampleTreeView3() {
   const items = treeItems;
 
   return (
     <div className="docs-example-content docs-example-content--gridra-tree-view">
-      <GridraTreeView
+      <TreeView
         items={items}
         renderItem={(item, state) => (
-          <GridraStack direction="horizontal" inline gap="sm" align="center">
+          <Stack direction="horizontal" inline gap="sm" align="center">
             <span>{item.label}</span>
             {state.hasChildren ? (
-              <GridraBadge size="sm">Group</GridraBadge>
+              <Badge size="sm">Group</Badge>
             ) : null}
-          </GridraStack>
+          </Stack>
         )}
       />
     </div>
   );
 }
 
-function ExampleGridraTreeView4() {
+function ExampleTreeView4() {
   const items = treeItems;
 
   return (
     <div className="docs-example-content docs-example-content--gridra-tree-view">
-      <GridraTreeView
+      <TreeView
         items={items}
         renderItem={(item, state) => (
-          <GridraStack direction="horizontal" inline align="center" gap="xs">
+          <Stack direction="horizontal" inline align="center" gap="xs">
             {!state.hasChildren ? <span>-</span> : null}
             <span>{item.label}</span>
-          </GridraStack>
+          </Stack>
         )}
       />
     </div>
   );
 }
 
-function ExampleuseGridraCanvas1() {
+function ExampleUseCanvas1() {
   const [state, setState] = useState<
-    GridraCanvasState<GridraCanvasNode & { label: string }>
+    CanvasData<CanvasNodeData & { label: string }>
   >({
     nodes: [
       {
         id: "source",
         label: "Source",
-        placement: { column: 1, row: 1, columnSpan: 2 },
+        cell: { column: 1, row: 1, columnSpan: 2 },
       },
       {
         id: "target",
         label: "Target",
-        placement: { column: 4, row: 2, columnSpan: 2 },
+        cell: { column: 4, row: 2, columnSpan: 2 },
       },
     ],
     connections: [],
     selectedIds: ["source"],
     selectedConnections: [],
   });
-  const canvas = useGridraCanvas({ state, onStateChange: setState });
+  const canvas = useCanvas({ state, onStateChange: setState });
 
   return (
     <div className="docs-example-content docs-example-content--use-gridra-canvas">
@@ -2068,14 +2404,83 @@ function ExampleuseGridraCanvas1() {
             {node.label}
           </button>
         ))}
-        <GridraCanvasOverlay {...canvas.overlayProps} />
+        <CanvasOverlay {...canvas.overlayProps} />
       </section>
     </div>
   );
 }
 
+function ExampleUseCanvasKeyboard() {
+  const [state, setState] = useState<CanvasData<CanvasNodeData & { label: string }>>({
+    nodes: [
+      { id: "source", label: "Source", cell: { column: 1, row: 1, columnSpan: 2 } },
+      { id: "target", label: "Target", cell: { column: 4, row: 2, columnSpan: 2 } },
+    ], connections: [], selectedIds: ["source"], selectedConnections: [],
+  });
+  const canvas = useCanvas({
+    state,
+    onStateChange: setState,
+    grid: { columns: 6, rows: 3 },
+    interactions: { dragging: true, resizing: true, connecting: true },
+  });
+  return (
+    <div className="docs-example-content docs-example-content--use-gridra-canvas">
+      <section {...canvas.getContainerProps({ "aria-label": "Node editor", style: { height: 240, gap: 10, padding: 10 } })}>
+          {canvas.nodes.map(node => (
+            <CanvasNode
+              key={node.id}
+              {...canvas.getNodeProps(node.id)}
+              dragHandle={<DragHandle {...canvas.getDragHandleProps(node.id)} position="top-right" />}
+              resizeHandle={<ResizeHandle {...canvas.getResizeHandleProps(node.id)} />}
+              connectionHandles={<>
+                <ConnectionHandle position="left" kind="input" {...canvas.getConnectionHandleProps(node.id, "input")} />
+                <ConnectionHandle kind="output" {...canvas.getConnectionHandleProps(node.id, "output")} />
+              </>}
+            >
+              {node.label}
+            </CanvasNode>
+          ))}
+          <CanvasOverlay {...canvas.overlayProps} />
+        </section>
+    </div>
+  );
+}
+
+function ExampleUseCanvasCustomMarkup() {
+  const [state, setState] = useState<CanvasData<CanvasNodeData & { label: string }>>({
+    nodes: [
+      { id: "source", label: "Source", cell: { column: 1, row: 1, columnSpan: 2 } },
+      { id: "target", label: "Target", cell: { column: 4, row: 2, columnSpan: 2 } },
+    ], connections: [], selectedIds: ["source"], selectedConnections: [],
+  });
+  const canvas = useCanvas({
+    state,
+    onStateChange: setState,
+    grid: { columns: 6, rows: 3 },
+    interactions: { dragging: true },
+  });
+  return (
+    <div className="docs-example-content docs-example-content--use-gridra-canvas">
+      <section {...canvas.getContainerProps({ "aria-label": "Node editor", style: { height: 200, gap: 10 } })}>
+          {canvas.nodes.map(node => {
+            // The wrapper is placed on the grid. The button and the handle are siblings.
+            const { style, ...buttonProps } = canvas.getNodeProps(node.id);
+            return (
+              <div key={node.id} style={{ ...style, display: "flex", gap: 4 }}>
+                <button {...buttonProps} style={{ flex: 1 }}>{node.label}</button>
+                <span {...canvas.getDragHandleProps(node.id, { style: { alignSelf: "start", cursor: "grab" } })}>
+                  Move
+                </span>
+              </div>
+            );
+          })}
+        </section>
+    </div>
+  );
+}
+
 function ExampleHeadlessTabs() {
-  const tabs = useGridraTabs({
+  const tabs = useTabs({
     items: [
       { id: "overview", label: "Overview", content: "Custom overview" },
       { id: "details", label: "Details", content: "Custom details" },
@@ -2101,11 +2506,11 @@ function ExampleHeadlessTabs() {
 }
 
 function ExampleHeadlessAccordion() {
-  const accordion = useGridraAccordion({
+  const accordion = useAccordion({
     collapsible: true,
     items: [
-      { id: "general", title: "General", content: "Custom general content" },
-      { id: "account", title: "Account", content: "Custom account content" },
+      { id: "general", label: "General", content: "Custom general content" },
+      { id: "account", label: "Account", content: "Custom account content" },
     ],
   });
 
@@ -2115,7 +2520,7 @@ function ExampleHeadlessAccordion() {
         <section key={item.id}>
           <h3>
             <button {...accordion.getTriggerProps(item.id)}>
-              {item.title}
+              {item.label}
             </button>
           </h3>
           <div {...accordion.getPanelProps(item.id)}>{item.content}</div>
@@ -2125,32 +2530,35 @@ function ExampleHeadlessAccordion() {
   );
 }
 
-function ExampleHeadlessGridraSelectableGrid() {
-  const grid = useGridraSelectableGrid({ items: [{ id: "A" }, { id: "B" }] });
+function ExampleHeadlessSelectableGrid() {
+  const grid = useSelectableGrid({ items: [{ id: "A" }, { id: "B" }] });
 
   return (
-    <section>
+    <div {...grid.getRootProps({ "aria-label": "Ports" })}>
       {grid.items.map((item) => (
         <button key={item.id} {...grid.getItemProps(item.id)}>
           {item.id}
         </button>
       ))}
-    </section>
+      {grid.rows.map((row) => (
+        <div key={row.key} {...grid.getRowProps(row)} />
+      ))}
+    </div>
   );
 }
 
-function ExampleHeadlessGridraPagination() {
-  const pagination = useGridraPagination({
+function ExampleHeadlessPagination() {
+  const pagination = usePagination({
     totalItems: 100,
     defaultPageSize: 10,
   });
 
   return (
     <nav aria-label="Custom pages">
-      <output>Page {pagination.currentPage}</output>
+      <output>Page {pagination.page}</output>
       <button
         disabled={pagination.isLastPage}
-        onClick={() => pagination.goToPage(pagination.currentPage + 1)}
+        onClick={() => pagination.setPage(pagination.page + 1)}
       >
         Next
       </button>
@@ -2158,13 +2566,13 @@ function ExampleHeadlessGridraPagination() {
   );
 }
 
-function ExampleHeadlessGridraStepper() {
-  const stepper = useGridraStepper({
+function ExampleHeadlessStepper() {
+  const stepper = useStepper({
     items: [
       { id: "first", label: "First" },
       { id: "last", label: "Last" },
     ],
-    defaultCurrentId: "last",
+    defaultValue: "last",
   });
 
   return (
@@ -2178,8 +2586,8 @@ function ExampleHeadlessGridraStepper() {
   );
 }
 
-function ExampleHeadlessGridraMenu() {
-  const menu = useGridraMenu({
+function ExampleHeadlessMenu() {
+  const menu = useNavMenu({
     items: [
       { id: "a", label: "A" },
       { id: "b", label: "B" },
@@ -2188,7 +2596,7 @@ function ExampleHeadlessGridraMenu() {
 
   return (
     <nav {...menu.getRootProps()} aria-label="Custom navigation">
-      {menu.items.filter(menu.isCommand).map((item) => (
+      {menu.items.filter(isCommand).map((item) => (
         <button key={item.id} {...menu.getItemProps(item.id)}>
           {item.label}
         </button>
@@ -2197,8 +2605,8 @@ function ExampleHeadlessGridraMenu() {
   );
 }
 
-function ExampleHeadlessGridraTreeView() {
-  const tree = useGridraTreeView({
+function ExampleHeadlessTreeView() {
+  const tree = useTreeView({
     items: [
       {
         id: "parent",
@@ -2209,33 +2617,25 @@ function ExampleHeadlessGridraTreeView() {
   });
 
   return (
-    <div role="tree">
+    <div {...tree.getRootProps({ "aria-label": "Files" })}>
       {tree.flatItems.map((row) => (
-        <div
-          key={row.key}
-          role="treeitem"
-          aria-expanded={
-            row.hasChildren ? tree.isExpanded(row.item.id) : undefined
-          }
-        >
-          <div {...tree.getRowProps(row.item)}>
-            {row.item.label}
-          </div>
+        <div key={row.key} {...tree.getRowProps(row.item)}>
+          {row.item.label}
         </div>
       ))}
     </div>
   );
 }
 
-function ExampleHeadlessGridraSidebar() {
-  const sidebar = useGridraSidebar({ defaultOpen: true, resizable: true });
+function ExampleHeadlessSidebar() {
+  const sidebar = useSidebar({ defaultOpen: true, resizable: true });
 
   return (
     <aside>
-      <button aria-expanded={sidebar.currentOpen} onClick={sidebar.toggleOpen}>
+      <button aria-expanded={sidebar.open} onClick={sidebar.toggleOpen}>
         Toggle
       </button>
-      <div hidden={!sidebar.currentOpen}>Custom sidebar content</div>
+      <div hidden={!sidebar.open}>Custom sidebar content</div>
       <div
         {...sidebar.getSeparatorProps()}
         aria-label="Resize custom sidebar"
@@ -2244,50 +2644,50 @@ function ExampleHeadlessGridraSidebar() {
   );
 }
 
-function ExampleHeadlessGridraSplitPane() {
-  const split = useGridraSplitPane({ defaultSize: 50 });
+function ExampleHeadlessSplitPane() {
+  const split = useSplitPane({ defaultSizes: [50, 50] });
 
   return (
     <section {...split.getContainerProps()}>
-      <output>First pane {split.effectiveSizes[0]}%</output>
+      <output>First pane {split.sizes[0]}%</output>
       <div {...split.getSeparatorProps(0)} aria-label="Custom separator" />
     </section>
   );
 }
 
-function ExampleHeadlessGridraPopover() {
-  const popover = useGridraPopover();
+function ExampleHeadlessPopover() {
+  const popover = usePopover();
 
   return (
     <section>
       <button {...popover.getTriggerProps()}>Open custom popover</button>
-      {popover.currentOpen ? (
+      {popover.open ? (
         <div {...popover.getContentProps()}>Custom popover content</div>
       ) : null}
     </section>
   );
 }
 
-function ExampleHeadlessGridraTooltip() {
-  const tooltip = useGridraTooltip({ showDelay: 0 });
+function ExampleHeadlessTooltip() {
+  const tooltip = useTooltip({ openDelay: 0 });
 
   return (
     <section>
       <button {...tooltip.getTriggerProps()}>Custom help</button>
-      {tooltip.currentOpen ? (
+      {tooltip.open ? (
         <div {...tooltip.getContentProps()}>Custom tooltip content</div>
       ) : null}
     </section>
   );
 }
 
-function ExampleHeadlessGridraHoverCard() {
-  const card = useGridraHoverCard({ showDelay: 0, hideDelay: 0 });
+function ExampleHeadlessHoverCard() {
+  const card = useHoverCard({ openDelay: 0, closeDelay: 0 });
 
   return (
     <section>
       <button {...card.getTriggerProps()}>Custom hover card</button>
-      {card.currentOpen ? (
+      {card.open ? (
         <div {...card.getContentProps()} aria-label="Custom card">
           Custom card content
         </div>
@@ -2296,15 +2696,15 @@ function ExampleHeadlessGridraHoverCard() {
   );
 }
 
-function ExampleHeadlessGridraDialog() {
-  const dialog = useGridraDialog();
+function ExampleHeadlessDialog() {
+  const dialog = useDialog();
 
   return (
     <section>
       <button {...dialog.getTriggerProps()}>Open custom dialog</button>
-      {dialog.currentOpen ? (
+      {dialog.open ? (
         <div {...dialog.getBackdropProps()}>
-          <div {...dialog.getDialogProps()}>
+          <div {...dialog.getContentProps()}>
             <h2 id={dialog.titleId}>Custom dialog</h2>
             <button {...dialog.getCloseProps()}>Close custom dialog</button>
           </div>
@@ -2314,14 +2714,14 @@ function ExampleHeadlessGridraDialog() {
   );
 }
 
-function ExampleHeadlessGridraDropdownMenu() {
-  const menu = useGridraDropdownMenu({ items: [{ id: "a", label: "Action" }] });
+function ExampleHeadlessDropdownMenu() {
+  const menu = useDropdownMenu({ items: [{ id: "a", label: "Action" }] });
 
   return (
     <section>
       <button {...menu.getTriggerProps()}>Open custom menu</button>
-      {menu.currentOpen ? (
-        <div {...menu.getMenuProps()}>
+      {menu.open ? (
+        <div {...menu.getContentProps()}>
           <button {...menu.getItemProps("a")}>Action</button>
         </div>
       ) : null}
@@ -2329,14 +2729,14 @@ function ExampleHeadlessGridraDropdownMenu() {
   );
 }
 
-function ExampleHeadlessGridraContextMenu() {
-  const menu = useGridraContextMenu({ items: [{ id: "a", label: "Action" }] });
+function ExampleHeadlessContextMenu() {
+  const menu = useContextMenu({ items: [{ id: "a", label: "Action" }] });
 
   return (
     <section>
-      <button {...menu.getTargetProps()}>Custom context target</button>
-      {menu.currentOpen ? (
-        <div {...menu.getMenuProps()}>
+      <button {...menu.getTriggerProps()}>Custom context target</button>
+      {menu.open ? (
+        <div {...menu.getContentProps()}>
           <button {...menu.getItemProps("a")}>Action</button>
         </div>
       ) : null}
@@ -2344,8 +2744,8 @@ function ExampleHeadlessGridraContextMenu() {
   );
 }
 
-function ExampleHeadlessGridraCommandPalette() {
-  const palette = useGridraCommandPalette({
+function ExampleHeadlessCommandPalette() {
+  const palette = useCommandPalette({
     items: [
       { id: "one", label: "First command" },
       { id: "two", label: "Second command" },
@@ -2355,8 +2755,8 @@ function ExampleHeadlessGridraCommandPalette() {
   return (
     <section>
       <button onClick={() => palette.setOpen(true)}>Open custom palette</button>
-      {palette.currentOpen ? (
-        <div {...palette.getDialogProps()}>
+      {palette.open ? (
+        <div {...palette.getContentProps()}>
           <h2 id={palette.titleId}>Custom commands</h2>
           <input
             {...palette.getInputProps({ "aria-label": "Search commands" })}
@@ -2372,8 +2772,8 @@ function ExampleHeadlessGridraCommandPalette() {
   );
 }
 
-function ExampleHeadlessGridraToast() {
-  const toast = useGridraToastQueue();
+function ExampleHeadlessToast() {
+  const toast = useToastQueue();
 
   return (
     <section>
@@ -2381,29 +2781,29 @@ function ExampleHeadlessGridraToast() {
         Show custom toast
       </button>
       {toast.currentToast ? (
-        <output role={toast.currentToast.options.role}>
-          {toast.currentToast.message}
-          <button onClick={toast.dismiss}>Dismiss</button>
-        </output>
+        <div key={toast.currentToast.id} {...toast.getToastProps()}>
+          <output {...toast.getMessageProps()}>{toast.currentToast.message}</output>
+          <button {...toast.getCloseProps()}>Dismiss</button>
+        </div>
       ) : null}
     </section>
   );
 }
 
-function ExampleHeadlessGridraField() {
-  const field = useGridraField({ hasHint: true, required: true });
+function ExampleHeadlessField() {
+  const field = useField({ hasDescription: true, required: true });
 
   return (
     <section>
       <label {...field.labelProps}>Custom field</label>
       <input {...field.controlBindings} />
-      <p {...field.hintProps}>A helpful description</p>
+      <p {...field.descriptionProps}>A helpful description</p>
     </section>
   );
 }
 
-function ExampleHeadlessGridraCheckbox() {
-  const control = useGridraCheckbox({ hasDescription: true });
+function ExampleHeadlessCheckbox() {
+  const control = useCheckbox({ hasDescription: true });
 
   return (
     <section>
@@ -2416,8 +2816,8 @@ function ExampleHeadlessGridraCheckbox() {
   );
 }
 
-function ExampleHeadlessGridraRadio() {
-  const control = useGridraRadio({ hasDescription: true });
+function ExampleHeadlessRadio() {
+  const control = useRadio({ hasDescription: true });
 
   return (
     <section>
@@ -2430,18 +2830,18 @@ function ExampleHeadlessGridraRadio() {
   );
 }
 
-function ExampleHeadlessGridraSwitch() {
+function ExampleHeadlessSwitch() {
   const [checked, setChecked] = useState(false);
 
   return (
-    <button {...getGridraSwitchProps({ checked, onCheckedChange: setChecked })}>
+    <button {...getSwitchProps({ checked, onCheckedChange: setChecked })}>
       Custom switch
     </button>
   );
 }
 
-function ExampleHeadlessGridraSlider() {
-  const slider = useGridraSlider({
+function ExampleHeadlessSlider() {
+  const slider = useSlider({
     defaultValue: 25,
     "aria-label": "Custom slider",
   });
@@ -2454,27 +2854,27 @@ function ExampleHeadlessGridraSlider() {
   );
 }
 
-function ExampleHeadlessGridraButton() {
+function ExampleHeadlessButton() {
   return (
-    <button {...getGridraButtonProps({ loading: true, pressed: true })}>
+    <button {...getButtonProps({ loading: true, pressed: true })}>
       Custom busy button
     </button>
   );
 }
 
-function ExampleHeadlessGridraIconButton() {
+function ExampleHeadlessIconButton() {
   return (
-    <button {...getGridraIconButtonProps({ label: "Custom save" })}>
+    <button {...getIconButtonProps({ label: "Custom save" })}>
       <span aria-hidden="true">✓</span>
     </button>
   );
 }
 
-function ExampleHeadlessGridraBreadcrumb() {
-  const path = useGridraBreadcrumb({
+function ExampleHeadlessBreadcrumb() {
+  const path = useBreadcrumb({
     items: [
       { id: "home", label: "Home", href: "#home" },
-      { id: "page", label: "Current page", current: true, parentId: "home" },
+      { id: "page", label: "Current page", current: true },
     ],
   });
 
@@ -2503,20 +2903,20 @@ function ExampleHeadlessGridraBreadcrumb() {
   );
 }
 
-function ExampleHeadlessGridraInspectorPanel() {
+function ExampleHeadlessInspectorPanel() {
   const [node, setNode] = useState({
     id: "one",
     label: "Node",
-    placement: { x: 1, y: 1, w: 2, h: 2 },
+    cell: { column: 1, row: 1, columnSpan: 2, rowSpan: 2 },
   });
-  const inspector = useGridraInspectorPanel({
-    selectedNode: node,
-    onChange: (patch) =>
+  const inspector = useInspectorPanel({
+    node,
+    onPatch: (patch) =>
       setNode((previous) => ({
         ...previous,
         ...patch,
         label: String(patch.label ?? previous.label),
-        placement: { ...previous.placement, ...patch.placement },
+        cell: { ...previous.cell, ...patch.cell },
       })),
   });
 
@@ -2525,23 +2925,30 @@ function ExampleHeadlessGridraInspectorPanel() {
       Custom node label
       <input
         value={node.label}
-        onChange={(event) => inspector.handleLabelChange(event.target.value)}
+        onChange={(event) => inspector.changeLabel(event.target.value)}
       />
     </label>
   );
 }
 
-function ExampleHeadlessGridraPropertiesPanel() {
-  const [value, setValue] = useState({ count: 1 });
-  const properties = useGridraPropertiesPanel({
-    selectedNodeId: "one",
-    selectedNodeType: "custom",
-    value,
+function ExampleHeadlessPropertiesPanel() {
+  const [node, setNode] = useState({
+    id: "one",
+    type: "custom",
+    properties: { count: 1 },
+  });
+  const properties = usePropertiesPanel({
+    node,
     schema: { custom: [{ id: "count", label: "Count", kind: "number" }] },
-    onChange: (patch) =>
-      setValue((previous) => ({
+    onPatch: (patch) =>
+      setNode((previous) => ({
         ...previous,
-        count: typeof patch.count === "number" ? patch.count : previous.count,
+        properties: {
+          count:
+            typeof patch.properties.count === "number"
+              ? patch.properties.count
+              : previous.properties.count,
+        },
       })),
   });
 
@@ -2550,7 +2957,7 @@ function ExampleHeadlessGridraPropertiesPanel() {
       Custom count
       <input
         type="number"
-        value={value.count}
+        value={node.properties.count}
         onChange={(event) =>
           properties.changeNumber("count", event.target.value)
         }
@@ -2559,8 +2966,8 @@ function ExampleHeadlessGridraPropertiesPanel() {
   );
 }
 
-function ExampleHeadlessGridraProgress() {
-  const progress = getGridraProgress({
+function ExampleHeadlessProgress() {
+  const progress = getProgress({
     value: 40,
     max: 80,
     label: "Custom progress",
@@ -2569,8 +2976,8 @@ function ExampleHeadlessGridraProgress() {
   return <div {...progress.rootProps}>{progress.percent}% complete</div>;
 }
 
-function ExampleHeadlessGridraAvatar() {
-  const avatar = getGridraAvatar({ alt: "Ada Lovelace", fallback: "AL" });
+function ExampleHeadlessAvatar() {
+  const avatar = getAvatar({ alt: "Ada Lovelace", fallback: "AL" });
 
   return (
     <span {...avatar.rootProps}>
@@ -2579,11 +2986,11 @@ function ExampleHeadlessGridraAvatar() {
   );
 }
 
-function ExampleHeadlessGridraMinimap() {
-  const map = getGridraMinimap({
-    gridColumns: 4,
-    gridRows: 4,
-    nodes: [{ id: "one", placement: { column: 2, row: 2, columnSpan: 2 } }],
+function ExampleHeadlessMinimap() {
+  const map = getMinimap({
+    columns: 4,
+    rows: 4,
+    nodes: [{ id: "one", cell: { column: 2, row: 2, columnSpan: 2 } }],
     selectedIds: ["one"],
   });
 
@@ -2603,28 +3010,27 @@ function ExampleHeadlessGridraMinimap() {
   );
 }
 
-function ExampleHeadlessGridraInput() {
-  const { controlId } = useControlDescriptionIds(undefined, false);
+function ExampleHeadlessInput() {
+  const field = useField();
 
   return (
     <section>
-      <label htmlFor={controlId}>Custom input</label>
-      <input id={controlId} />
+      <label {...field.labelProps}>Custom input</label>
+      <input {...field.controlBindings} />
     </section>
   );
 }
 
-function ExampleHeadlessGridraToolbar() {
+function ExampleHeadlessToolbar() {
   const [last, setLast] = useState("None");
-  const toolbar = getGridraToolbar({
-    actions: [{ id: "save", label: "Save" }],
-    onAction: setLast,
+  const toolbar = getToolbar({
+    items: [{ id: "save", label: "Save", onSelect: () => setLast("save") }],
   });
 
   return (
     <section>
       <div {...toolbar.rootProps}>
-        <button {...toolbar.getActionProps("save")}>Custom save</button>
+        <button {...toolbar.getItemProps("save")}>Custom save</button>
       </div>
       <output>{last}</output>
     </section>
@@ -2632,386 +3038,417 @@ function ExampleHeadlessGridraToolbar() {
 }
 
 export const examplePreviews: Record<string, Record<string, ReactNode>> = {
-  "GridraAccordion": {
+  "Accordion": {
     "Custom markup with headless hook": <ExampleHeadlessAccordion />,
-    "Default single accordion": <ExampleGridraAccordion1 />,
-    "Multiple mode with controlled value": <ExampleGridraAccordion2 />,
-    "Collapsible single mode": <ExampleGridraAccordion3 />,
+    "Default single accordion": <ExampleAccordion1 />,
+    "Multiple mode with controlled value": <ExampleAccordion2 />,
+    "Collapsible single mode": <ExampleAccordion3 />,
   },
-  "GridraAlert": {
-    "Toast-style alert": <ExampleGridraAlert1 />,
-    "Danger toast with action": <ExampleGridraAlert2 />,
-    "All tones": <ExampleGridraAlert3 />,
+  "LabelsProvider": {
+    "Japanese labels": <ExampleLabelsProvider />,
   },
-  "GridraAvatar": {
-    "Image avatars": <ExampleGridraAvatar1 />,
-    "Fallback and custom size": <ExampleGridraAvatar2 />,
+  "Alert": {
+    "Toast-style alert": <ExampleAlert1 />,
+    "Danger toast with action": <ExampleAlert2 />,
+    "All tones": <ExampleAlert3 />,
   },
-  "GridraBadge": {
-    "Metadata labels (formerly GridraTag)": <ExampleGridraBadge1 />,
-    "Tones": <ExampleGridraBadge2 />,
-    "Shapes": <ExampleGridraBadge3 />,
+  "Avatar": {
+    "Image avatars": <ExampleAvatar1 />,
+    "Fallback and custom size": <ExampleAvatar2 />,
   },
-  "GridraBreadcrumb": {
-    "Basic breadcrumb": <ExampleGridraBreadcrumb1 />,
-    "With maxItems collapse": <ExampleGridraBreadcrumb2 />,
-    "Validated parentId chain": <ExampleGridraBreadcrumb3 />,
+  "Badge": {
+    "Metadata labels (formerly GridraTag)": <ExampleBadge1 />,
+    "Tones": <ExampleBadge2 />,
+    "Shapes": <ExampleBadge3 />,
   },
-  "GridraButton": {
-    "Sizes": <ExampleGridraButton1 />,
-    "Variants and states": <ExampleGridraButton2 />,
+  "Breadcrumb": {
+    "Basic breadcrumb": <ExampleBreadcrumb1 />,
+    "With maxItems collapse": <ExampleBreadcrumb2 />,
+    "Three-level trail": <ExampleBreadcrumb3 />,
   },
-  "GridraCanvasOverlay": {
-    "Explicit overlay placement": <ExampleGridraCanvasOverlay1 />,
+  "Button": {
+    "Sizes": <ExampleButton1 />,
+    "Variants and states": <ExampleButton2 />,
   },
-  "GridraCard": {
-    "Summary card": <ExampleGridraCard1 />,
+  "CanvasOverlay": {
+    "Explicit overlay placement": <ExampleCanvasOverlay1 />,
   },
-  "GridraCheckbox": {
-    "With label and description": <ExampleGridraCheckbox1 />,
+  "Card": {
+    "Summary card": <ExampleCard1 />,
   },
-  "GridraCommandPalette": {
-    "Basic command palette": <ExampleGridraCommandPalette1 />,
-    "Controlled with trigger": <ExampleGridraCommandPalette2 />,
+  "Checkbox": {
+    "With label and description": <ExampleCheckbox1 />,
   },
-  "GridraConnectionHandle": {
-    "Input and output": <ExampleGridraConnectionHandle1 />,
+  "CommandPalette": {
+    "Basic command palette": <ExampleCommandPalette1 />,
+    "Controlled with trigger": <ExampleCommandPalette2 />,
+    "With trigger": <ExampleCommandPalette3 />,
   },
-  "GridraContextMenu": {
-    "Basic context menu": <ExampleGridraContextMenu1 />,
-    "With disabled item": <ExampleGridraContextMenu2 />,
+  "ConnectionHandle": {
+    "Input and output": <ExampleConnectionHandle1 />,
   },
-  "GridraDescriptionList": {
-    "Metadata pairs": <ExampleGridraDescriptionList1 />,
+  "ContextMenu": {
+    "Basic context menu": <ExampleContextMenu1 />,
+    "With disabled item": <ExampleContextMenu2 />,
   },
-  "GridraDialog": {
-    "Basic trigger dialog": <ExampleGridraDialog1 />,
-    "Controlled dialog": <ExampleGridraDialog2 />,
-    "Fullscreen dialog": <ExampleGridraDialog3 />,
+  "DescriptionList": {
+    "Metadata pairs": <ExampleDescriptionList1 />,
   },
-  "GridraDivider": {
-    "Horizontal dividers": <ExampleGridraDivider1 />,
-    "Vertical divider": <ExampleGridraDivider2 />,
+  "useDialogs": {
+    "Basic confirm": (
+      <ExampleCueFrame>
+        <ExampleConfirmBasic />
+      </ExampleCueFrame>
+    ),
+    "Destructive confirm": (
+      <ExampleCueFrame>
+        <ExampleConfirmDestructive />
+      </ExampleCueFrame>
+    ),
+    "Several confirms in a row": (
+      <ExampleCueFrame>
+        <ExampleConfirmQueue />
+      </ExampleCueFrame>
+    ),
+    "Japanese labels": <ExampleConfirmJapanese />,
+    "Custom markup with headless hook": <ExampleHeadlessDialogQueue />,
   },
-  "GridraDragHandle": {
-    "Default grip": <ExampleGridraDragHandle1 />,
+  "Dialog": {
+    "Basic trigger dialog": <ExampleDialog1 />,
+    "Controlled dialog": <ExampleDialog2 />,
+    "Fullscreen dialog": <ExampleDialog3 />,
+    "Dialog with actions": <ExampleDialog4 />,
   },
-  "GridraDropdownMenu": {
-    "Basic command menu": <ExampleGridraDropdownMenu1 />,
-    "With disabled item": <ExampleGridraDropdownMenu2 />,
+  "Divider": {
+    "Horizontal dividers": <ExampleDivider1 />,
+    "Vertical divider": <ExampleDivider2 />,
   },
-  "GridraErrorMessage": {
-    "Basic danger error": <ExampleGridraErrorMessage1 />,
-    "Warning validation": <ExampleGridraErrorMessage2 />,
-    "With alert role": <ExampleGridraErrorMessage3 />,
+  "DragHandle": {
+    "Default grip": <ExampleDragHandle1 />,
   },
-  "GridraStatusIndicator": {
-    "Basic statuses": <ExampleGridraStatusIndicator1 />,
-    "Expanding ring for syncing": <ExampleGridraStatusIndicator2 />,
-    "Dot-only": <ExampleGridraStatusIndicator3 />,
+  "DropdownMenu": {
+    "Basic command menu": <ExampleDropdownMenu1 />,
+    "With disabled item": <ExampleDropdownMenu2 />,
   },
-  "GridraField": {
-    "Automatic label and state wiring": <ExampleGridraField1 />,
-    "Vertical field with hint": <ExampleGridraField2 />,
-    "Horizontal field with error": <ExampleGridraField3 />,
+  "ErrorMessage": {
+    "Basic danger error": <ExampleErrorMessage1 />,
+    "Warning validation": <ExampleErrorMessage2 />,
+    "With alert role": <ExampleErrorMessage3 />,
+    "All tones": <ExampleErrorMessage4 />,
   },
-  "GridraGridLayout": {
-    "Auto-fit card grid": <ExampleGridraGridLayout1 />,
-    "Fixed 2-column form": <ExampleGridraGridLayout2 />,
-    "Independent row and column gaps": <ExampleGridraGridLayout3 />,
+  "StatusIndicator": {
+    "Basic statuses": <ExampleStatusIndicator1 />,
+    "Expanding ring for syncing": <ExampleStatusIndicator2 />,
+    "Dot-only": <ExampleStatusIndicator3 />,
   },
-  "GridraHoverCard": {
-    "Basic hover card": <ExampleGridraHoverCard1 />,
-    "Controlled hover card": <ExampleGridraHoverCard2 />,
-    "Sized hover card": <ExampleGridraHoverCard3 />,
+  "Field": {
+    "Automatic label and state wiring": <ExampleField1 />,
+    "Vertical field with description": <ExampleField2 />,
+    "Horizontal field with error": <ExampleField3 />,
+    "Several controls": <ExampleField4 />,
   },
-  "GridraIconButton": {
-    "Icon buttons": <ExampleGridraIconButton1 />,
+  "GridLayout": {
+    "Auto-fit card grid": <ExampleGridLayout1 />,
+    "Fixed 2-column form": <ExampleGridLayout2 />,
+    "Independent row and column gaps": <ExampleGridLayout3 />,
   },
-  "GridraInput": {
-    "Sizes": <ExampleGridraInput1 />,
-    "Invalid state": <ExampleGridraInput2 />,
-    "Labeled input": <ExampleGridraInput3 />,
+  "HoverCard": {
+    "Basic hover card": <ExampleHoverCard1 />,
+    "Controlled hover card": <ExampleHoverCard2 />,
+    "Sized hover card": <ExampleHoverCard3 />,
   },
-  "GridraInspectorPanel": {
-    "Empty state": <ExampleGridraInspectorPanel1 />,
-    "Editing a selected node": <ExampleGridraInspectorPanel2 />,
+  "IconButton": {
+    "Icon buttons": <ExampleIconButton1 />,
   },
-  "GridraKbd": {
-    "Shortcut hint": <ExampleGridraKbd1 />,
+  "Input": {
+    "Sizes": <ExampleInput1 />,
+    "Invalid state": <ExampleInput2 />,
+    "Labeled input": <ExampleInput3 />,
   },
-  "GridraLabel": {
-    "Basic label": <ExampleGridraLabel1 />,
+  "InspectorPanel": {
+    "Empty state": <ExampleInspectorPanel1 />,
+    "Editing a selected node": <ExampleInspectorPanel2 />,
   },
-  "GridraList": {
-    "Simple items": <ExampleGridraList1 />,
+  "Kbd": {
+    "Shortcut hint": <ExampleKbd1 />,
   },
-  "GridraMenu": {
-    "Sidebar menu pattern": <ExampleGridraMenu1 />,
-    "Custom row content": <ExampleGridraMenu2 />,
-    "Controlled active state": <ExampleGridraMenu3 />,
+  "Label": {
+    "Basic label": <ExampleLabel1 />,
   },
-  "GridraMinimap": {
-    "Minimap overview": <ExampleGridraMinimap1 />,
+  "List": {
+    "Simple items": <ExampleList1 />,
   },
-  "GridraNode": {
-    "Standalone": <ExampleGridraNode1 />,
-    "Hook bindings": <ExampleGridraNode2 />,
+  "NavMenu": {
+    "Sidebar menu pattern": <ExampleMenu1 />,
+    "Custom row content": <ExampleMenu2 />,
+    "Controlled active state": <ExampleMenu3 />,
   },
-  "GridraPagination": {
-    "Custom markup with headless hook": <ExampleHeadlessGridraPagination />,
-    "Basic uncontrolled pagination": <ExampleGridraPagination1 />,
-    "Controlled pagination": <ExampleGridraPagination2 />,
+  "Minimap": {
+    "Minimap overview": <ExampleMinimap1 />,
+  },
+  "CanvasNode": {
+    "Standalone": <ExampleNode1 />,
+    "Hook bindings": <ExampleNode2 />,
+  },
+  "Pagination": {
+    "Custom markup with headless hook": <ExampleHeadlessPagination />,
+    "Basic uncontrolled pagination": <ExamplePagination1 />,
+    "Controlled pagination": <ExamplePagination2 />,
     "Custom page size options and hidden controls": (
-      <ExampleGridraPagination3 />
+      <ExamplePagination3 />
     ),
   },
-  "GridraPanel": {
-    "Panel with header": <ExampleGridraPanel1 />,
+  "Panel": {
+    "Panel with header": <ExamplePanel1 />,
   },
-  "GridraPopover": {
-    "Basic popover": <ExampleGridraPopover1 />,
-    "Controlled popover": <ExampleGridraPopover2 />,
-    "Disabled popover": <ExampleGridraPopover3 />,
+  "Popover": {
+    "Basic popover": <ExamplePopover1 />,
+    "Controlled popover": <ExamplePopover2 />,
+    "Disabled popover": <ExamplePopover3 />,
   },
-  "GridraProgress": {
-    "Determinate": <ExampleGridraProgress1 />,
-    "Indeterminate": <ExampleGridraProgress2 />,
-    "With tone and size": <ExampleGridraProgress3 />,
+  "Progress": {
+    "Determinate": <ExampleProgress1 />,
+    "Indeterminate": <ExampleProgress2 />,
+    "With tone and size": <ExampleProgress3 />,
   },
-  "GridraPropertiesPanel": {
-    "Empty state": <ExampleGridraPropertiesPanel1 />,
+  "PropertiesPanel": {
+    "Empty state": <ExamplePropertiesPanel1 />,
     "Editing properties for a transform node": (
-      <ExampleGridraPropertiesPanel2 />
+      <ExamplePropertiesPanel2 />
     ),
   },
-  "GridraRadio": {
-    "Radio group": <ExampleGridraRadio1 />,
+  "Radio": {
+    "Radio group": <ExampleRadio1 />,
   },
-  "GridraResizeHandle": {
-    "Corner handle": <ExampleGridraResizeHandle1 />,
+  "ResizeHandle": {
+    "Corner handle": <ExampleResizeHandle1 />,
   },
-  "GridraSelect": {
-    "Basic select": <ExampleGridraSelect1 />,
+  "Select": {
+    "Basic select": <ExampleSelect1 />,
   },
-  "GridraSelectableGrid": {
-    "Custom markup with headless hook": <ExampleHeadlessGridraSelectableGrid />,
-    "Selectable grid": <ExampleGridraSelectableGrid1 />,
+  "SelectableGrid": {
+    "Custom markup with headless hook": <ExampleHeadlessSelectableGrid />,
+    "Selectable grid": <ExampleSelectableGrid1 />,
   },
-  "GridraSelectionBox": {
-    "Pixel rect": <ExampleGridraSelectionBox1 />,
-    "Grid placement": <ExampleGridraSelectionBox2 />,
+  "SelectionBox": {
+    "Pixel rect": <ExampleSelectionBox1 />,
+    "Grid cell": <ExampleSelectionBox2 />,
   },
-  "GridraSidebar": {
-    "Controlled left sidebar": <ExampleGridraSidebar1 />,
-    "Right resizable sidebar": <ExampleGridraSidebar2 />,
+  "Sidebar": {
+    "Controlled left sidebar": <ExampleSidebar1 />,
+    "Right resizable sidebar": <ExampleSidebar2 />,
   },
-  "GridraSkeleton": {
-    "Block": <ExampleGridraSkeleton1 />,
-    "Text rows": <ExampleGridraSkeleton2 />,
-    "Circle": <ExampleGridraSkeleton3 />,
+  "Skeleton": {
+    "Block": <ExampleSkeleton1 />,
+    "Text rows": <ExampleSkeleton2 />,
+    "Circle": <ExampleSkeleton3 />,
   },
-  "GridraEmptyState": {
-    "With icon and action": <ExampleGridraEmptyState1 />,
-    "Minimal": <ExampleGridraEmptyState2 />,
+  "EmptyState": {
+    "With icon and action": <ExampleEmptyState1 />,
+    "Minimal": <ExampleEmptyState2 />,
   },
-  "GridraSlider": {
-    "Slider with value": <ExampleGridraSlider1 />,
+  "Slider": {
+    "Slider with value": <ExampleSlider1 />,
   },
-  "GridraSnapGuide": {
-    "Multiple guides": <ExampleGridraSnapGuide1 />,
+  "SnapGuide": {
+    "Multiple guides": <ExampleSnapGuide1 />,
   },
-  "GridraSpinner": {
-    "Sizes and tones": <ExampleGridraSpinner1 />,
+  "Spinner": {
+    "Sizes and tones": <ExampleSpinner1 />,
   },
-  "GridraSplitPane": {
-    "Horizontal split": <ExampleGridraSplitPane1 />,
-    "Vertical controlled split": <ExampleGridraSplitPane2 />,
-    "Three-pane controlled split": <ExampleGridraSplitPane3 />,
+  "SplitPane": {
+    "Horizontal split": <ExampleSplitPane1 />,
+    "Vertical controlled split": <ExampleSplitPane2 />,
+    "Three-pane controlled split": <ExampleSplitPane3 />,
   },
-  "GridraStack": {
-    "Wrapping group (formerly Cluster)": <ExampleGridraStack1 />,
-    "Inline separators (formerly Inline)": <ExampleGridraStack2 />,
-    "Trailing action": <ExampleGridraStack3 />,
-    "Vertical stack": <ExampleGridraStack4 />,
-    "Horizontal with justify between": <ExampleGridraStack5 />,
-    "Centered alignment": <ExampleGridraStack6 />,
+  "Stack": {
+    "Wrapping group (formerly Cluster)": <ExampleStack1 />,
+    "Inline separators (formerly Inline)": <ExampleStack2 />,
+    "Trailing action": <ExampleStack3 />,
+    "Vertical stack": <ExampleStack4 />,
+    "Horizontal with justify between": <ExampleStack5 />,
+    "Centered alignment": <ExampleStack6 />,
   },
-  "GridraStat": {
-    "Metric row": <ExampleGridraStat1 />,
+  "Stat": {
+    "Metric row": <ExampleStat1 />,
   },
-  "GridraSwitch": {
-    "Switch with label": <ExampleGridraSwitch1 />,
+  "Switch": {
+    "Switch with label": <ExampleSwitch1 />,
   },
-  "GridraTabs": {
+  "Tabs": {
     "Custom markup with headless hook": <ExampleHeadlessTabs />,
-    "Basic horizontal tabs": <ExampleGridraTabs1 />,
-    "Controlled tabs": <ExampleGridraTabs2 />,
-    "Boxed variant with manual activation": <ExampleGridraTabs3 />,
+    "Basic horizontal tabs": <ExampleTabs1 />,
+    "Controlled tabs": <ExampleTabs2 />,
+    "Boxed variant with manual activation": <ExampleTabs3 />,
   },
-  "GridraTextarea": {
-    "Textarea sizes": <ExampleGridraTextarea1 />,
+  "Textarea": {
+    "Textarea sizes": <ExampleTextarea1 />,
   },
-  "GridraToast": {
-    "Basic toast": <ExampleGridraToast1 />,
-    "With custom duration": <ExampleGridraToast2 />,
-    "Quick burst (queued)": <ExampleGridraToast3 />,
-    "Position at top": <ExampleGridraToast4 />,
+  "Toast": {
+    "Basic toast": <ExampleToast1 />,
+    "With custom duration": <ExampleToast2 />,
+    "Quick burst (queued)": <ExampleToast3 />,
+    "Position at top": <ExampleToast4 />,
+    "Tones": <ExampleToast5 />,
+    "Immediate toast": <ExampleToast6 />,
+    "Stays until closed": <ExampleToast7 />,
   },
-  "GridraToolbar": {
-    "Action toolbar": <ExampleGridraToolbar1 />,
+  "Toolbar": {
+    "Action toolbar": <ExampleToolbar1 />,
   },
-  "GridraTooltip": {
-    "Basic tooltip": <ExampleGridraTooltip1 />,
-    "Custom width": <ExampleGridraTooltip2 />,
+  "Tooltip": {
+    "Basic tooltip": <ExampleTooltip1 />,
+    "Custom width": <ExampleTooltip2 />,
   },
-  "GridraTreeView": {
-    "Basic nested tree": <ExampleGridraTreeView1 />,
-    "With controlled expand": <ExampleGridraTreeView2 />,
-    "Custom row content": <ExampleGridraTreeView3 />,
-    "Leaf marker prefix": <ExampleGridraTreeView4 />,
+  "TreeView": {
+    "Basic nested tree": <ExampleTreeView1 />,
+    "With controlled expand": <ExampleTreeView2 />,
+    "Custom row content": <ExampleTreeView3 />,
+    "Leaf marker prefix": <ExampleTreeView4 />,
   },
-  "useGridraCanvas": {
-    "Your own container and buttons": <ExampleuseGridraCanvas1 />,
+  "useCanvas": {
+    "Your own container and buttons": <ExampleUseCanvas1 />,
+    "Keyboard and click-to-move": <ExampleUseCanvasKeyboard />,
+    "Custom markup with headless hook": <ExampleUseCanvasCustomMarkup />,
   },
 };
 
-examplePreviews["GridraStepper"] = {
-  ...examplePreviews["GridraStepper"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraStepper />,
+examplePreviews["Stepper"] = {
+  ...examplePreviews["Stepper"],
+  "Custom markup with headless hook": <ExampleHeadlessStepper />,
 };
 
-examplePreviews["GridraMenu"] = {
-  ...examplePreviews["GridraMenu"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraMenu />,
+examplePreviews["NavMenu"] = {
+  ...examplePreviews["NavMenu"],
+  "Custom markup with headless hook": <ExampleHeadlessMenu />,
 };
 
-examplePreviews["GridraTreeView"] = {
-  ...examplePreviews["GridraTreeView"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraTreeView />,
+examplePreviews["TreeView"] = {
+  ...examplePreviews["TreeView"],
+  "Custom markup with headless hook": <ExampleHeadlessTreeView />,
 };
 
-examplePreviews["GridraSidebar"] = {
-  ...examplePreviews["GridraSidebar"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraSidebar />,
+examplePreviews["Sidebar"] = {
+  ...examplePreviews["Sidebar"],
+  "Custom markup with headless hook": <ExampleHeadlessSidebar />,
 };
 
-examplePreviews["GridraSplitPane"] = {
-  ...examplePreviews["GridraSplitPane"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraSplitPane />,
+examplePreviews["SplitPane"] = {
+  ...examplePreviews["SplitPane"],
+  "Custom markup with headless hook": <ExampleHeadlessSplitPane />,
 };
 
-examplePreviews["GridraPopover"] = {
-  ...examplePreviews["GridraPopover"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraPopover />,
+examplePreviews["Popover"] = {
+  ...examplePreviews["Popover"],
+  "Custom markup with headless hook": <ExampleHeadlessPopover />,
 };
 
-examplePreviews["GridraTooltip"] = {
-  ...examplePreviews["GridraTooltip"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraTooltip />,
+examplePreviews["Tooltip"] = {
+  ...examplePreviews["Tooltip"],
+  "Custom markup with headless hook": <ExampleHeadlessTooltip />,
 };
 
-examplePreviews["GridraHoverCard"] = {
-  ...examplePreviews["GridraHoverCard"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraHoverCard />,
+examplePreviews["HoverCard"] = {
+  ...examplePreviews["HoverCard"],
+  "Custom markup with headless hook": <ExampleHeadlessHoverCard />,
 };
 
-examplePreviews["GridraDialog"] = {
-  ...examplePreviews["GridraDialog"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraDialog />,
+examplePreviews["Dialog"] = {
+  ...examplePreviews["Dialog"],
+  "Custom markup with headless hook": <ExampleHeadlessDialog />,
 };
 
-examplePreviews["GridraDropdownMenu"] = {
-  ...examplePreviews["GridraDropdownMenu"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraDropdownMenu />,
+examplePreviews["DropdownMenu"] = {
+  ...examplePreviews["DropdownMenu"],
+  "Custom markup with headless hook": <ExampleHeadlessDropdownMenu />,
 };
 
-examplePreviews["GridraContextMenu"] = {
-  ...examplePreviews["GridraContextMenu"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraContextMenu />,
+examplePreviews["ContextMenu"] = {
+  ...examplePreviews["ContextMenu"],
+  "Custom markup with headless hook": <ExampleHeadlessContextMenu />,
 };
 
-examplePreviews["GridraCommandPalette"] = {
-  ...examplePreviews["GridraCommandPalette"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraCommandPalette />,
+examplePreviews["CommandPalette"] = {
+  ...examplePreviews["CommandPalette"],
+  "Custom markup with headless hook": <ExampleHeadlessCommandPalette />,
 };
 
-examplePreviews["GridraToast"] = {
-  ...examplePreviews["GridraToast"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraToast />,
+examplePreviews["Toast"] = {
+  ...examplePreviews["Toast"],
+  "Custom markup with headless hook": <ExampleHeadlessToast />,
 };
 
-examplePreviews["GridraField"] = {
-  ...examplePreviews["GridraField"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraField />,
+examplePreviews["Field"] = {
+  ...examplePreviews["Field"],
+  "Custom markup with headless hook": <ExampleHeadlessField />,
 };
 
-examplePreviews["GridraCheckbox"] = {
-  ...examplePreviews["GridraCheckbox"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraCheckbox />,
+examplePreviews["Checkbox"] = {
+  ...examplePreviews["Checkbox"],
+  "Custom markup with headless hook": <ExampleHeadlessCheckbox />,
 };
 
-examplePreviews["GridraRadio"] = {
-  ...examplePreviews["GridraRadio"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraRadio />,
+examplePreviews["Radio"] = {
+  ...examplePreviews["Radio"],
+  "Custom markup with headless hook": <ExampleHeadlessRadio />,
 };
 
-examplePreviews["GridraSwitch"] = {
-  ...examplePreviews["GridraSwitch"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraSwitch />,
+examplePreviews["Switch"] = {
+  ...examplePreviews["Switch"],
+  "Custom markup with headless hook": <ExampleHeadlessSwitch />,
 };
 
-examplePreviews["GridraSlider"] = {
-  ...examplePreviews["GridraSlider"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraSlider />,
+examplePreviews["Slider"] = {
+  ...examplePreviews["Slider"],
+  "Custom markup with headless hook": <ExampleHeadlessSlider />,
 };
 
-examplePreviews["GridraButton"] = {
-  ...examplePreviews["GridraButton"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraButton />,
+examplePreviews["Button"] = {
+  ...examplePreviews["Button"],
+  "Custom markup with headless hook": <ExampleHeadlessButton />,
 };
 
-examplePreviews["GridraIconButton"] = {
-  ...examplePreviews["GridraIconButton"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraIconButton />,
+examplePreviews["IconButton"] = {
+  ...examplePreviews["IconButton"],
+  "Custom markup with headless hook": <ExampleHeadlessIconButton />,
 };
 
-examplePreviews["GridraBreadcrumb"] = {
-  ...examplePreviews["GridraBreadcrumb"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraBreadcrumb />,
+examplePreviews["Breadcrumb"] = {
+  ...examplePreviews["Breadcrumb"],
+  "Custom markup with headless hook": <ExampleHeadlessBreadcrumb />,
 };
 
-examplePreviews["GridraInspectorPanel"] = {
-  ...examplePreviews["GridraInspectorPanel"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraInspectorPanel />,
+examplePreviews["InspectorPanel"] = {
+  ...examplePreviews["InspectorPanel"],
+  "Custom markup with headless hook": <ExampleHeadlessInspectorPanel />,
 };
 
-examplePreviews["GridraPropertiesPanel"] = {
-  ...examplePreviews["GridraPropertiesPanel"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraPropertiesPanel />,
+examplePreviews["PropertiesPanel"] = {
+  ...examplePreviews["PropertiesPanel"],
+  "Custom markup with headless hook": <ExampleHeadlessPropertiesPanel />,
 };
 
-examplePreviews["GridraProgress"] = {
-  ...examplePreviews["GridraProgress"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraProgress />,
+examplePreviews["Progress"] = {
+  ...examplePreviews["Progress"],
+  "Custom markup with headless hook": <ExampleHeadlessProgress />,
 };
 
-examplePreviews["GridraAvatar"] = {
-  ...examplePreviews["GridraAvatar"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraAvatar />,
+examplePreviews["Avatar"] = {
+  ...examplePreviews["Avatar"],
+  "Custom markup with headless hook": <ExampleHeadlessAvatar />,
 };
 
-examplePreviews["GridraMinimap"] = {
-  ...examplePreviews["GridraMinimap"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraMinimap />,
+examplePreviews["Minimap"] = {
+  ...examplePreviews["Minimap"],
+  "Custom markup with headless hook": <ExampleHeadlessMinimap />,
 };
 
-examplePreviews["GridraInput"] = {
-  ...examplePreviews["GridraInput"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraInput />,
+examplePreviews["Input"] = {
+  ...examplePreviews["Input"],
+  "Custom markup with headless hook": <ExampleHeadlessInput />,
 };
 
-examplePreviews["GridraToolbar"] = {
-  ...examplePreviews["GridraToolbar"],
-  "Custom markup with headless hook": <ExampleHeadlessGridraToolbar />,
+examplePreviews["Toolbar"] = {
+  ...examplePreviews["Toolbar"],
+  "Custom markup with headless hook": <ExampleHeadlessToolbar />,
 };

@@ -14,6 +14,10 @@ READMEは参照先へのリンクとし、バージョン番号を直接記載�
 削除するAPIと移行先は、PRの説明と該当ドキュメントに明記する。
 追加するコードの説明コメントは日本語で記述する。
 
+0.4.0以降のAPI名と説明は[用語集](./GLOSSARY.md)に、役割・キー操作・フォーカスなどは
+[アクセシビリティ方針](./ACCESSIBILITY.md)に従う。
+変更の全体は[0.4.0 新旧API対応表](./API_REDESIGN_0.4.0.md)にまとめる。
+
 ## Testing Workflow
 
 Codex should add or update tests together with implementation changes when the behavior is meaningful enough to verify.
@@ -44,6 +48,7 @@ Testing preferences:
 - `@gridra-ui/theme`: design tokens, component CSS, and named palettes.
 
 Dependency direction is `react → headless → core`; theme CSS is explicitly imported by the consumer.
+`@gridra-ui/core/internal` and `@gridra-ui/headless/internal` are for GRIDRA packages only and carry no compatibility guarantee.
 Headless getters compose consumer handlers and refs. A consumer's `preventDefault()` cancels the added behavior.
 CSS needed to express geometry or make a pointer operation work is structural; colors, typography, spacing presets, and decoration belong to the styled layer.
 Keep existing component APIs and CSS contracts while moving behavior. Track unmigrated components explicitly in `COMPONENT_ROADMAP.md`; adding the package alone does not make every existing component headless.
@@ -63,10 +68,10 @@ Do not copy props or derived values into state with an effect; it renders the st
 
 ## Canvas state contract
 
-`useGridraCanvas` is controlled-only: `state` and `onStateChange(next, previous)`.
-The caller owns nodes with placement, connections and both selection arrays.
+`useCanvas` is controlled-only: `state` and `onStateChange(next, previous)`.
+The caller owns nodes with `cell`, connections and both selection arrays.
 The hook owns only transient pointer operations and preview geometry.
-Do not introduce a required canvas/root component or parallel placement/selection sources.
+Do not introduce a required canvas/root component or parallel cell/selection sources.
 Visual nodes take ordinary button props and `aria-pressed`; getters supply the interaction bindings.
 
 ## Controlled State Contracts
@@ -74,7 +79,7 @@ Visual nodes take ordinary button props and `aria-pressed`; getters supply the i
 Use controlled and uncontrolled APIs consistently when a component owns user-editable state.
 
 - Prefer `value` / `defaultValue` / `onValueChange` for generic values.
-- Prefer domain-specific names when they make the API clearer, such as `open` / `defaultOpen` / `onOpenChange`, `selectedId` / `defaultSelectedId` / `onSelectionChange`, or `expandedIds` / `defaultExpandedIds` / `onExpandedIdsChange`.
+- Prefer domain-specific names when they make the API clearer, such as `open` / `defaultOpen` / `onOpenChange`, `page` / `defaultPage` / `onPageChange`, or `expandedIds` / `defaultExpandedIds` / `onExpandedIdsChange`.
 - Change callbacks should receive `(next, previous)` when the previous value is meaningful to consumers.
 - Controlled props should be treated as the source of truth. Internal state should only update when the controlling prop is `undefined`.
 - Do not fire change callbacks when the requested next value is equivalent to the current resolved value.
@@ -109,6 +114,10 @@ When adding or changing behavior, consider these test angles:
 
 For each meaningful behavior change, Codex should decide whether at least one negative or edge-case test is useful. If not adding one, summarize why the normal-path coverage is sufficient.
 
+## 文言
+
+部品が画面に出す文言や読み上げる文言は、コンポーネントに直接書かず、`packages/react/src/internal/labels.ts` の `Labels` に追加して `useLabels` から受け取ってください。
+
 ## Component Test Checklist
 
 Use this checklist when adding a component or refactoring shared component behavior.
@@ -128,15 +137,16 @@ Use this checklist when adding a component or refactoring shared component behav
 
 依存関係はルートで `npm ci` を実行し、lockfile のバージョンを使います。
 `npm run test` は core / React / theme の検証と playground のテストを実行します。
-`npm run typecheck` は TypeScript project references 全体、`npm run build` は
+`npm run typecheck` は TypeScript project references 全体と `vrt/`、`npm run build` は
 core / React の配布ファイルと Vite playground（コンポーネントドキュメント）をビルドします。
-現在 lint スクリプト、Storybook、GitHub Actions workflow はありません。
+現在 lint スクリプトと Storybook はありません。
+GitHub Actions は `ci.yml`（ビルド・テスト・型検査）と `vrt.yml`（見た目の比較）の 2 つです。
 変更時は `git diff --check` も実行してください（静的 lint の代わりではありません）。
 
 対象を絞る例:
 
 ```bash
-npm --workspace @gridra-ui/react test -- GridraSplitPane
+npm --workspace @gridra-ui/react test -- SplitPane
 npm --workspace @gridra-ui/playground test -- example-scenes
 npm --workspace @gridra-ui/playground run build
 ```
@@ -150,6 +160,39 @@ SplitPane は `splitPaneSizing.ts` に純粋な割合計算を置き、コンポ
 操作可能な例は `example-scenes.tsx` にあります。両方を同時に更新し、
 `example-scenes.test.tsx` で操作を検証してください。README のクイックスタートは
 `apps/playground/src/QuickStart.tsx` と揃え、通常の型検査とビルドで確認します。
+
+## 見た目の回帰テスト（VRT）
+
+基準コミットと作業ツリーの playground を同じ端末でビルドし、Chrome のスクリーンショットを
+画素単位で比べます。基準画像はコミットしません。生成物はすべて `.vrt/` に出力します。
+Chrome がインストールされている必要があります（Playwright のブラウザは取得しません）。
+
+```bash
+npm run vrt -- --base origin/release/0.4.0
+npm run vrt -- --base HEAD --grep "docs Button"   # 対象を絞る
+```
+
+- 終了コードは 0 が差分なし、10 が差分あり、それ以外がツールの失敗です。
+- 差分は `.vrt/report/index.html` で確認します。「新規」は基準にない画像、
+  「削除」は作業ツリー側で撮られなくなった画像です。
+- 意図した変更も差分になります。レポートを見て、意図どおりかを判断してください。
+  画像名の番号はページ内の順番なので、例を途中に追加すると後ろの画像がずれます。
+- しきい値は `vrt/compare.ts` にあり、値の根拠も書いています。誤検出が出たときは、
+  先に差分画像で原因を調べてください。値を上げると、近い色の違いや角の丸みを見逃します。
+- ドキュメントサイト自体（見出し、props の表、コード）と、表示例の中でスクロールしないと
+  見えない部分は比べません。ダイアログなどを開いた状態は、ダークテーマだけで撮ります。
+- CI では差分があってもジョブは成功し、警告とレポートを残します。
+- PR の実画面スクリーンショット（次の節）の代わりにはなりません。
+
+撮る状態を増やすとき:
+
+- ドキュメントの例はすべて自動で撮ります。ページと例を追加するだけで対象になります。
+- 操作後の状態は `vrt/states.spec.ts` の `states` に追加します。
+- ダーク以外のテーマで撮るページは `vrt/themes.spec.ts` の `themePages` に追加します。
+- `/` のキャンバスは `vrt/canvas.spec.ts` に追加します。
+
+ページや要素は role と表示名で選びます。改名や削除をした PR では `vrt/` 側も更新してください。
+基準側で同じ操作ができない場合は、その画像を「新規」として報告します。
 
 ## PR の実画面スクリーンショット（必須）
 

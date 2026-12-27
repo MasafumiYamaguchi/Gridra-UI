@@ -57,7 +57,7 @@ classをアプリ側のCSSに定義し、`base.css`より後に読み込んで�
 祖先のclassやinline styleを変更すると、開いているPortalも更新されます。
 無関係な領域のテーマは引き継ぎません。
 
-アンカーのない`GridraToastProvider`と`GridraCommandPalette`には、任意の`theme`名を指定できます。
+アンカーのない`CueProvider`と`CommandPalette`には、任意の`theme`名を指定できます。
 省略時はdocumentのbodyとhtmlのテーマを使います。
 明示したテーマ名が配色を決め、間隔やフォントなどの非カラートークンは継承します。
 

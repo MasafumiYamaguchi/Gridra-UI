@@ -2,12 +2,12 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { useRef, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useGridraPortalTheme } from "./portalTheme";
+import { usePortalTheme } from "./portalTheme";
 function Probe({ name = "probe", theme, token = "red", enabled = true, anchorKey = "same", extraToken = "" }: {
   name?: string; theme?: string; token?: string; enabled?: boolean; anchorKey?: string; extraToken?: string;
 }) {
   const anchor = useRef<HTMLButtonElement>(null);
-  const result = useGridraPortalTheme(anchor, theme, enabled);
+  const result = usePortalTheme(anchor, theme, enabled);
   return <><button key={anchorKey} ref={anchor} data-testid={`${name}-anchor`}
     style={{ "--gridra-color-accent": token, "--gridra-space-md": "17px", "--gridra-new-custom-token": extraToken } as CSSProperties}>Anchor</button>
     {createPortal(<div data-testid={name} className={result.className} style={result.style} />, document.body)}</>;

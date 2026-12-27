@@ -1,12 +1,11 @@
-import type { GridraSelectionMode } from "./types.js";
-import type { GridraId } from "@gridra-ui/core";
+import type { CanvasSelectionMode } from "./types.js";
 import type { PointerEvent } from "react";
 
 export function getSelectionMode(
   event: PointerEvent<HTMLElement>,
-  fallbackMode: GridraSelectionMode,
+  fallbackMode: CanvasSelectionMode,
   modifierKeys?: { additive?: "Shift"; toggle?: "Meta" | "Control" },
-): GridraSelectionMode {
+): CanvasSelectionMode {
   if (modifierKeys?.additive === "Shift" && event.shiftKey) {
     return "additive";
   }
@@ -23,10 +22,10 @@ export function getSelectionMode(
 }
 
 export function mergeSelectedIds(
-  mode: GridraSelectionMode,
-  currentSelectedIds: GridraId[],
-  hitSelectedIds: GridraId[],
-): GridraId[] {
+  mode: CanvasSelectionMode,
+  currentSelectedIds: string[],
+  hitSelectedIds: string[],
+): string[] {
   if (mode === "replace") {
     return hitSelectedIds;
   }

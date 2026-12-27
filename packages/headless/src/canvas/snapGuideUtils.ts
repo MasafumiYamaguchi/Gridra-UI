@@ -1,8 +1,8 @@
-import type { GridraRect } from "@gridra-ui/core";
+import type { Rect } from "@gridra-ui/core";
 import { getNodeRect, type GridMetrics } from "./geometry.js";
-import type { GridraCanvasSnapGuide } from "./types.js";
+import type { CanvasSnapGuide } from "./types.js";
 
-export function createNodeSnapGuides(rect: GridraRect, metrics: GridMetrics, edge: "start" | "end"): GridraCanvasSnapGuide[] {
+export function createNodeSnapGuides(rect: Rect, metrics: GridMetrics, edge: "start" | "end"): CanvasSnapGuide[] {
   const bounds = getNodeRect({ column: 1, row: 1, columnSpan: metrics.columns, rowSpan: metrics.rows }, metrics);
   return [
     { orientation: "vertical", position: rect.x + (edge === "end" ? rect.width : 0),
@@ -13,7 +13,7 @@ export function createNodeSnapGuides(rect: GridraRect, metrics: GridMetrics, edg
 }
 
 /** 各セルの両端を描く。gapがない場合、隣り合うセルの境界は重複させない。 */
-export function createGridLines(metrics: GridMetrics): GridraCanvasSnapGuide[] {
+export function createGridLines(metrics: GridMetrics): CanvasSnapGuide[] {
   const bounds = getNodeRect({ column: 1, row: 1, columnSpan: metrics.columns, rowSpan: metrics.rows }, metrics);
   const positions = (count: number, origin: number, step: number, size: number) =>
     step === size ? Array.from({ length: count + 1 }, (_, index) => origin + index * step) :

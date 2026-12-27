@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { GridraButton } from "@gridra-ui/react";
+import { Button } from "@gridra-ui/react";
 
 export function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
 
   return (
-    <GridraButton
+    <Button
       className="docs-copy-button"
       onClick={() => {
         navigator.clipboard.writeText(text).then(() => {
@@ -17,6 +17,6 @@ export function CopyButton({ text }: { text: string }) {
       variant="ghost"
     >
       {copied ? "Copied" : "Copy"}
-    </GridraButton>
+    </Button>
   );
 }

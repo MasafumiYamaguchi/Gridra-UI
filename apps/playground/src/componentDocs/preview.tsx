@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
-import { GRIDRA_BUILT_IN_THEME_NAMES } from "@gridra-ui/react";
-import type { GridraBuiltInThemeName } from "@gridra-ui/react";
+import { BUILT_IN_THEME_NAMES } from "@gridra-ui/react";
+import type { BuiltInThemeName } from "@gridra-ui/react";
 import type { ReactNode } from "react";
 import { CodeBlock } from "./code-block";
 import { CopyButton } from "./copy-button";
@@ -10,11 +10,11 @@ import { ExampleThemeContext } from "./example-scenes";
 export function DocsPreview({ preview, code, theme }: {
   preview: ReactNode;
   code: string;
-  theme: GridraBuiltInThemeName;
+  theme: BuiltInThemeName;
 }) {
   const id = useId();
   const [tab, setTab] = useState<"preview" | "code">("preview");
-  const [previewTheme, setPreviewTheme] = useState<GridraBuiltInThemeName>();
+  const [previewTheme, setPreviewTheme] = useState<BuiltInThemeName>();
   const selectedTheme = previewTheme ?? theme;
 
   return <div className="docs-preview">
@@ -36,7 +36,7 @@ export function DocsPreview({ preview, code, theme }: {
       </div>
       <div className="docs-preview__themes" role="group" aria-label="Preview theme">
         <span>Preview theme</span>
-        {GRIDRA_BUILT_IN_THEME_NAMES.map((name) => <button type="button" key={name}
+        {BUILT_IN_THEME_NAMES.map((name) => <button type="button" key={name}
           className={`docs-theme-swatch docs-theme-swatch--${name}`} aria-label={`${name} preview theme`}
           title={name} aria-pressed={selectedTheme === name} onClick={() => setPreviewTheme(name)} />)}
       </div>
@@ -53,7 +53,7 @@ export function DocsPreview({ preview, code, theme }: {
 export function ExampleCard({ example, number, theme }: {
   example: CodeExample;
   number: string;
-  theme: GridraBuiltInThemeName;
+  theme: BuiltInThemeName;
 }) {
   return <div className="docs-example" data-example-title={example.title}>
     <div className="docs-example__header">

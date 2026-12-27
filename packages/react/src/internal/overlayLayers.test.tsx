@@ -1,12 +1,12 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { GridraCommandPalette } from "../components/GridraCommandPalette";
-import { GridraContextMenu } from "../components/GridraContextMenu";
-import { GridraDialog } from "../components/GridraDialog";
-import { GridraDropdownMenu } from "../components/GridraDropdownMenu";
-import { GridraHoverCard } from "../components/GridraHoverCard";
-import { GridraPopover } from "../components/GridraPopover";
+import { CommandPalette } from "../components/CommandPalette";
+import { ContextMenu } from "../components/ContextMenu";
+import { Dialog } from "../components/Dialog";
+import { DropdownMenu } from "../components/DropdownMenu";
+import { HoverCard } from "../components/HoverCard";
+import { Popover } from "../components/Popover";
 
 afterEach(cleanup);
 
@@ -31,9 +31,7 @@ describe("outside press with nested overlays", () => {
     {
       name: "Popover",
       content: (
-        <GridraPopover content="Inner overlay">
-          <button>Target</button>
-        </GridraPopover>
+        <Popover trigger={<button>Target</button>}>Inner overlay</Popover>
       ),
       open: () => press(screen.getByText("Target")),
       inside: "Inner overlay",
@@ -41,9 +39,11 @@ describe("outside press with nested overlays", () => {
     {
       name: "DropdownMenu",
       content: (
-        <GridraDropdownMenu closeOnAction={false} items={items}>
-          <button>Target</button>
-        </GridraDropdownMenu>
+        <DropdownMenu
+          closeOnSelect={false}
+          items={items}
+          trigger={<button>Target</button>}
+        />
       ),
       open: () => press(screen.getByText("Target")),
       inside: "Item A",
@@ -51,9 +51,9 @@ describe("outside press with nested overlays", () => {
     {
       name: "ContextMenu",
       content: (
-        <GridraContextMenu closeOnAction={false} items={items}>
+        <ContextMenu closeOnSelect={false} items={items}>
           <button>Target</button>
-        </GridraContextMenu>
+        </ContextMenu>
       ),
       open: () => fireEvent.contextMenu(screen.getByText("Target")),
       inside: "Item A",
@@ -61,9 +61,9 @@ describe("outside press with nested overlays", () => {
     {
       name: "HoverCard",
       content: (
-        <GridraHoverCard content="Inner overlay" defaultOpen>
-          <button>Target</button>
-        </GridraHoverCard>
+        <HoverCard defaultOpen trigger={<button>Target</button>}>
+          Inner overlay
+        </HoverCard>
       ),
       open: () => {},
       inside: "Inner overlay",
@@ -71,16 +71,16 @@ describe("outside press with nested overlays", () => {
     {
       name: "Dialog",
       content: (
-        <GridraDialog title="Inner" content="Inner overlay">
-          <button>Target</button>
-        </GridraDialog>
+        <Dialog title="Inner" trigger={<button>Target</button>}>
+          Inner overlay
+        </Dialog>
       ),
       open: () => press(screen.getByText("Target")),
       inside: "Inner overlay",
     },
     {
       name: "CommandPalette",
-      content: <GridraCommandPalette closeOnAction={false} defaultOpen items={items} />,
+      content: <CommandPalette closeOnSelect={false} defaultOpen items={items} />,
       open: () => {},
       inside: "Item A",
     },
@@ -90,17 +90,12 @@ describe("outside press with nested overlays", () => {
     "keeps the outer popover open when the $name inside is pressed",
     ({ content, open, inside }) => {
       render(
-        <GridraPopover
-          defaultOpen
-          content={
-            <>
-              <span>Outer overlay</span>
-              {content}
-            </>
-          }
-        >
-          <button>Outer target</button>
-        </GridraPopover>,
+        <Popover defaultOpen trigger={<button>Outer target</button>}>
+          <>
+            <span>Outer overlay</span>
+            {content}
+          </>
+        </Popover>,
       );
       open();
       press(screen.getByText(inside));
@@ -114,19 +109,12 @@ describe("outside press with nested overlays", () => {
     render(
       <>
         <button>Page</button>
-        <GridraPopover
-          defaultOpen
-          content={
-            <>
-              <span>Outer overlay</span>
-              <GridraPopover content="Inner overlay">
-                <button>Target</button>
-              </GridraPopover>
-            </>
-          }
-        >
-          <button>Outer target</button>
-        </GridraPopover>
+        <Popover defaultOpen trigger={<button>Outer target</button>}>
+          <>
+            <span>Outer overlay</span>
+            <Popover trigger={<button>Target</button>}>Inner overlay</Popover>
+          </>
+        </Popover>
       </>,
     );
     press(screen.getByText("Target"));
@@ -155,12 +143,12 @@ describe("outside press with nested overlays", () => {
   ])("closes an unrelated popover when the %s one is pressed", (pressed, other) => {
     render(
       <>
-        <GridraPopover content="First overlay" defaultOpen>
-          <button>First target</button>
-        </GridraPopover>
-        <GridraPopover content="Second overlay" defaultOpen>
-          <button>Second target</button>
-        </GridraPopover>
+        <Popover defaultOpen trigger={<button>First target</button>}>
+          First overlay
+        </Popover>
+        <Popover defaultOpen trigger={<button>Second target</button>}>
+          Second overlay
+        </Popover>
       </>,
     );
     press(screen.getByText(`${pressed} overlay`));
@@ -173,23 +161,14 @@ describe("outside press with nested overlays", () => {
 describe("Tab with nested overlays", () => {
   function renderNestedDialogs() {
     render(
-      <GridraDialog
-        defaultOpen
-        title="Outer"
-        content={
-          <GridraDialog
-            title="Inner"
-            content={
-              <>
-                <button>Inner first</button>
-                <button>Inner last</button>
-              </>
-            }
-          >
-            <button>Target</button>
-          </GridraDialog>
-        }
-      />,
+      <Dialog defaultOpen title="Outer">
+        <Dialog title="Inner" trigger={<button>Target</button>}>
+          <>
+            <button>Inner first</button>
+            <button>Inner last</button>
+          </>
+        </Dialog>
+      </Dialog>,
     );
     press(screen.getByText("Target"));
 
@@ -235,22 +214,14 @@ describe("Tab with nested overlays", () => {
 
   it("moves Tab through a popover opened inside the dialog", () => {
     render(
-      <GridraDialog
-        defaultOpen
-        title="Outer"
-        content={
-          <GridraPopover
-            content={
-              <>
-                <button>Popover first</button>
-                <button>Popover last</button>
-              </>
-            }
-          >
-            <button>Target</button>
-          </GridraPopover>
-        }
-      />,
+      <Dialog defaultOpen title="Outer">
+        <Popover trigger={<button>Target</button>}>
+          <>
+            <button>Popover first</button>
+            <button>Popover last</button>
+          </>
+        </Popover>
+      </Dialog>,
     );
     const target = screen.getByText("Target");
     press(target);
@@ -272,13 +243,9 @@ describe("Tab with nested overlays", () => {
 
   it("does not move focus when the focused element handled Tab itself", () => {
     render(
-      <GridraDialog
-        defaultOpen
-        title="Outer"
-        content={
-          <textarea aria-label="Code" onKeyDown={(event) => event.preventDefault()} />
-        }
-      />,
+      <Dialog defaultOpen title="Outer">
+        <textarea aria-label="Code" onKeyDown={(event) => event.preventDefault()} />
+      </Dialog>,
     );
     const editor = screen.getByLabelText("Code");
     editor.focus();

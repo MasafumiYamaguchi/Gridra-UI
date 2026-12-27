@@ -17,11 +17,13 @@ export interface UseOverlayLayerOptions {
   modal?: boolean;
   closeOnEscape: boolean;
   /** modalのbackdropのように、外側を押した時の処理を自分で持つ場合は指定しない。 */
-  closeOnOutsidePointerDown?: boolean;
+  closeOnOutsidePress?: boolean;
   contentRef: RefObject<HTMLElement | null>;
   /** 開くために操作した要素。内側のpointerdownで閉じると、開閉の操作と競合するため除外する。 */
   triggerRef?: RefObject<HTMLElement | null>;
   close: () => void;
+  /** Escapeで閉じる時だけfocusを戻すなど、処理を分けたい場合に指定する。省略時は `close` を使う。 */
+  closeByEscape?: () => void;
 }
 
 interface OverlayLayer {
@@ -30,6 +32,8 @@ interface OverlayLayer {
 }
 
 const layers = new Set<OverlayLayer>();
+/** 通知のように、どのoverlayよりも手前に出るもの。重なり順やEscapeには関わらない。 */
+const frontRegions = new Set<RefObject<HTMLElement | null>>();
 let lastOrder = 0;
 
 /** 処理中に閉じたoverlayが取り除かれても判定が変わらないよう、その時点の並びを前面から順に返す。 */
@@ -46,7 +50,7 @@ function handleEscape(event: KeyboardEvent) {
 
   if (top?.closeOnEscape) {
     event.preventDefault();
-    top.close();
+    (top.closeByEscape ?? top.close)();
   }
 }
 
@@ -69,7 +73,11 @@ function handleTab(event: KeyboardEvent) {
     .reverse()
     .flatMap((layer) => layer.contentRef.current ?? []);
   if (containers.length > 0) {
-    trapTabFocus(containers, event);
+    // 通知の閉じるボタンにも、modalを開いたままキーボードで届くようにする。
+    const regions = Array.from(frontRegions).flatMap(
+      (region) => region.current ?? [],
+    );
+    trapTabFocus([...containers, ...regions], event);
   }
 }
 
@@ -85,6 +93,13 @@ function handleDocumentPointerDown(event: PointerEvent) {
   const target = event.target as Node | null;
   if (!target) {
     return;
+  }
+
+  // 通知を操作しても、背後のoverlayの外側を押したとはみなさない。
+  for (const region of frontRegions) {
+    if (region.current?.contains(target)) {
+      return;
+    }
   }
 
   const fromFront = getLayersFromFront();
@@ -103,7 +118,7 @@ function handleDocumentPointerDown(event: PointerEvent) {
 
   for (const layer of fromFront) {
     if (
-      layer.closeOnOutsidePointerDown &&
+      layer.closeOnOutsidePress &&
       !pressed.has(layer) &&
       !layer.triggerRef?.current?.contains(target)
     ) {
@@ -115,6 +130,31 @@ function handleDocumentPointerDown(event: PointerEvent) {
       return;
     }
   }
+}
+
+/** 表示中のmodalの要素を、前面から順に返す。 */
+export function getModalsFromFront(): HTMLElement[] {
+  return getLayersFromFront().flatMap((layer) =>
+    layer.modal ? (layer.contentRef.current ?? []) : [],
+  );
+}
+
+/** どのoverlayよりも手前に出る領域を登録する。 */
+export function useFrontRegion(
+  ref: RefObject<HTMLElement | null>,
+  visible: boolean,
+) {
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
+
+    frontRegions.add(ref);
+
+    return () => {
+      frontRegions.delete(ref);
+    };
+  }, [ref, visible]);
 }
 
 /** 表示されている間だけ重なり順に加わり、自分が受け取るべき操作の時だけ `close` を呼ぶ。 */

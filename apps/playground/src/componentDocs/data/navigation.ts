@@ -1,11 +1,11 @@
 import type { ComponentDoc } from "../types";
-import { accordionDoc } from "./components/gridra-accordion";
-import { breadcrumbDoc } from "./components/gridra-breadcrumb";
-import { menuDoc } from "./components/gridra-menu";
-import { paginationDoc } from "./components/gridra-pagination";
-import { stepperDoc } from "./components/gridra-stepper";
-import { tabsDoc } from "./components/gridra-tabs";
-import { treeViewDoc } from "./components/gridra-tree-view";
+import { accordionDoc } from "./components/accordion";
+import { breadcrumbDoc } from "./components/breadcrumb";
+import { menuDoc } from "./components/nav-menu";
+import { paginationDoc } from "./components/pagination";
+import { stepperDoc } from "./components/stepper";
+import { tabsDoc } from "./components/tabs";
+import { treeViewDoc } from "./components/tree-view";
 
 export const navigationDocs: ComponentDoc[] = [
   menuDoc,
