@@ -1,6 +1,6 @@
 {
   "name": "@gridra-ui/core",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Framework-independent geometry types and minimap calculations for Gridra UI.",
   "license": "MIT",
   "repository": {
