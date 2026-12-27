@@ -312,12 +312,17 @@ Other old names are usually ignored:
   button. `duration: Infinity` keeps one until it is closed.
 - Pressing a toast does not close open overlays, and Tab reaches it while a Dialog is open.
 - `role` and the text are on `.gridra-toast__message`, not on `.gridra-toast`.
+- For about a second, the text of a toast with `role="status"` is also in a hidden element at
+  the end of `body`, which screen readers announce. Tests that search the whole page by text
+  can find it twice; search by role instead.
 
 **Canvas**
 
 - Pressing a handle without dragging, or Enter or Space on it, now picks it up. Arrow keys or
   a press on the destination then move, resize or connect, Enter confirms and Escape cancels.
 - Escape also cancels a drag, and does not close a Dialog around the canvas.
+- The container has `role="application"` when moving, resizing or connecting is enabled, so that
+  screen readers pass the arrow keys to it. Name it with `aria-label` in `getContainerProps`.
 - Handles have a `button` role and a name. Only the handles of a selected node and the
   available end points are in the Tab order.
 - CanvasNode is no longer one `button`. It is a `div` with a select button and the handles
@@ -362,6 +367,7 @@ Update custom styles that use these selectors:
 | `.gridra-badge--default`, `.gridra-spinner--default`, `.gridra-stat--default` | The same class with `--neutral` |
 | `.gridra-progress--default` | `.gridra-progress--accent` |
 | `.gridra-panel--left`, `.gridra-panel--right` | Removed. Add your own class |
+| `header` elements in Dialog and CommandPalette | `.gridra-dialog__header`, `.gridra-command-palette__header` |
 | `.gridra-tree-view__group` | Removed |
 
 The id of a Field description now ends in `-field-description` instead of `-hint`.
@@ -406,7 +412,9 @@ Some hooks need changes to your markup:
   `style` from `getNodeProps` on a wrapper and its other props on the button. The handle getters
   also return a role, a name, `tabIndex` and keyboard handlers.
 - `useToastQueue`: spread `getToastProps`, `getMessageProps` and `getCloseProps` to pause and
-  close toasts. `currentToast.id` moved out of `options`.
+  close toasts. `currentToast.id` moved out of `options`. The first two include a `ref`; if you
+  need your own, pass it to the getter. Without the `ref` of `getMessageProps`, `role="status"`
+  messages are not announced.
 
 See [HEADLESS.md](./HEADLESS.md) for the full contract of each hook.
 

@@ -538,6 +538,7 @@ export function useCanvas<TNode extends CanvasNodeData = CanvasNodeData>(
 
   const getContainerProps = (props: DOMProps<HTMLElement> = {}): MergeProps<DOMProps<HTMLElement>, {
     ref: (element: HTMLElement | null) => void;
+    role: DOMProps<HTMLElement>["role"];
     tabIndex: number;
     style: MergeProps<CSSProperties, {
       position: "relative";
@@ -557,6 +558,7 @@ export function useCanvas<TNode extends CanvasNodeData = CanvasNodeData>(
   }> => ({
     ...props,
     ref: props.ref ? mergeRefs<HTMLElement>(props.ref, attachContainer) : attachContainer,
+    role: props.role ?? (enabled.drag || enabled.resize || enabled.connect ? "application" : undefined),
     tabIndex: props.tabIndex ?? -1,
     style: {
       ...props.style, position: "relative" as const, display: "grid",

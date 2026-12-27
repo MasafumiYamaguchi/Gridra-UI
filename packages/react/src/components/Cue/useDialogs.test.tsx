@@ -84,6 +84,8 @@ describe("useDialogs", () => {
       "It cannot be undone.",
     );
     expect(document.activeElement).toBe(button("OK"));
+    // ページ全体のフッターとして読み上げられないようにする。
+    expect(dialog.querySelector("header, footer")).toBeNull();
 
     await click(button("OK"));
 

@@ -1,4 +1,4 @@
-import { act, cleanup, renderHook } from "@testing-library/react";
+import { act, cleanup, render, renderHook } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useToastQueue } from "./useToastQueue";
@@ -113,4 +113,31 @@ it("composes the getters with the caller's props", () => {
   expect(close.type).toBe("button");
   expect(onClick).toHaveBeenCalledOnce();
   expect(result.current.exiting).toBe(false);
+});
+
+it("leaves announcing to the caller when aria-live or role is given", () => {
+  vi.useFakeTimers();
+  let queue!: ReturnType<typeof useToastQueue>;
+  function Custom({ props }: { props?: Parameters<typeof queue.getMessageProps>[0] }) {
+    queue = useToastQueue();
+    return queue.currentToast ? (
+      <div key={queue.currentToast.id} {...queue.getToastProps()}>
+        <output {...queue.getMessageProps(props)}>{queue.currentToast.message}</output>
+      </div>
+    ) : null;
+  }
+  const announced = (props?: Parameters<typeof queue.getMessageProps>[0]) => {
+    const { unmount } = render(<Custom props={props} />);
+    act(() => queue.show("Saved"));
+    act(() => vi.advanceTimersByTime(100));
+    const text = document.querySelector('body > [aria-live="polite"]')!.textContent;
+    const live = document.querySelector("output")!.getAttribute("aria-live");
+    unmount();
+    return [text, live];
+  };
+
+  expect(announced()).toEqual(["Saved", "off"]);
+  expect(announced({ "aria-live": "off" })).toEqual(["", "off"]);
+  expect(announced({ "aria-live": "assertive" })).toEqual(["", "assertive"]);
+  expect(announced({ role: "log" })).toEqual(["", null]);
 });

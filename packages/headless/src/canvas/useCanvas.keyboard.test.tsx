@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { StrictMode, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useCanvas, type CanvasData, type UseCanvasOptions } from "../index";
@@ -391,6 +391,17 @@ describe("Canvas move and resize without dragging", () => {
     pick("move-a");
     view.rerender(<Fixture hideHandles="a" />);
     expect(key(document.body, "Escape")).toBe(true);
+  });
+
+  it("passes the arrow keys through screen readers only when the canvas can be edited", () => {
+    const role = (interactions: UseCanvasOptions["interactions"], props = {}) =>
+      renderHook(() => useCanvas({ state: initial, onStateChange: () => {}, interactions }))
+        .result.current.getContainerProps(props).role;
+    expect(role({ dragging: true })).toBe("application");
+    expect(role({ resizing: true })).toBe("application");
+    expect(role({ connecting: true })).toBe("application");
+    expect(role({ dragging: true }, { role: "group" })).toBe("group");
+    expect(role(undefined)).toBeUndefined();
   });
 
   it("ends when the node is removed by its owner", () => {

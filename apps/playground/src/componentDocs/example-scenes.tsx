@@ -536,6 +536,7 @@ function ExampleCanvasOverlay1() {
     <div className="docs-example-content docs-example-content--gridra-canvas-overlay">
       <section
         {...canvas.getContainerProps({
+          "aria-label": "Node editor",
           style: { height: 220, width: "100%", gap: 10, padding: 10 },
         })}
       >
@@ -1357,6 +1358,7 @@ function ExampleNode2() {
     <div className="docs-example-content docs-example-content--gridra-node">
       <section
         {...canvas.getContainerProps({
+          "aria-label": "Node editor",
           style: { height: 200, width: "100%", gap: 10, padding: 10 },
         })}
       >
@@ -2423,7 +2425,7 @@ function ExampleUseCanvasKeyboard() {
   });
   return (
     <div className="docs-example-content docs-example-content--use-gridra-canvas">
-      <section {...canvas.getContainerProps({ style: { height: 240, gap: 10, padding: 10 } })}>
+      <section {...canvas.getContainerProps({ "aria-label": "Node editor", style: { height: 240, gap: 10, padding: 10 } })}>
           {canvas.nodes.map(node => (
             <CanvasNode
               key={node.id}
@@ -2459,7 +2461,7 @@ function ExampleUseCanvasCustomMarkup() {
   });
   return (
     <div className="docs-example-content docs-example-content--use-gridra-canvas">
-      <section {...canvas.getContainerProps({ style: { height: 200, gap: 10 } })}>
+      <section {...canvas.getContainerProps({ "aria-label": "Node editor", style: { height: 200, gap: 10 } })}>
           {canvas.nodes.map(node => {
             // The wrapper is placed on the grid. The button and the handle are siblings.
             const { style, ...buttonProps } = canvas.getNodeProps(node.id);

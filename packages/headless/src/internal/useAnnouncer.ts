@@ -7,9 +7,13 @@ const HIDDEN_STYLE =
 /**
  * containerの中に読み上げ用の領域を置き、文を伝える関数を返す。
  * 利用側が部品を置き忘れても伝わるように、Reactの外で要素を追加する。
- * modalの外は読み上げの対象から外れるため、bodyではなくcontainerの中に置く。
+ * modalの外は読み上げの対象から外れることがあるため、できるだけ使う場所の近くを渡す。
+ * 画面に出している文を読み上げる時は、roleを二重に付けないよう "live" を選ぶ。
  */
-export function useAnnouncer(container: HTMLElement | null) {
+export function useAnnouncer(
+  container: HTMLElement | "body" | null,
+  kind: "status" | "live" = "status",
+) {
   const regionRef = useRef<HTMLElement | null>(null);
 
   // 空の領域を先に置く。文と同時に追加すると、読み上げられないことがある。
@@ -18,21 +22,32 @@ export function useAnnouncer(container: HTMLElement | null) {
       return;
     }
 
-    const region = container.ownerDocument.createElement("div");
-    region.setAttribute("role", "status");
+    const parent = container === "body" ? document.body : container;
+    const region = parent.ownerDocument.createElement("div");
+    if (kind === "status") {
+      region.setAttribute("role", "status");
+    } else {
+      region.setAttribute("aria-live", "polite");
+      region.setAttribute("aria-atomic", "true");
+    }
     region.style.cssText = HIDDEN_STYLE;
-    container.append(region);
+    parent.append(region);
     regionRef.current = region;
 
     return () => {
       regionRef.current = null;
       region.remove();
     };
-  }, [container]);
+  }, [container, kind]);
 
   return useCallback((message: string) => {
     const region = regionRef.current;
     if (!region) {
+      return;
+    }
+
+    if (!message) {
+      region.replaceChildren();
       return;
     }
 

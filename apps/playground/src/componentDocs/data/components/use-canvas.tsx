@@ -43,6 +43,7 @@ export function CanvasPreview() {
   return (
     <section
       {...canvas.getContainerProps({
+        "aria-label": "Node editor",
         style: { height: 240, width: "100%", padding: 10, gap: 10 },
       })}
     >
@@ -184,7 +185,7 @@ export default function Example() {
     grid: { columns: 6, rows: 3 },
     interactions: { dragging: true, resizing: true, connecting: true },
   });
-  return <section {...canvas.getContainerProps({ style: { height: 240, gap: 10, padding: 10 } })}>
+  return <section {...canvas.getContainerProps({ "aria-label": "Node editor", style: { height: 240, gap: 10, padding: 10 } })}>
     {canvas.nodes.map(node => (
       <CanvasNode
         key={node.id}
@@ -223,7 +224,7 @@ export default function Example() {
     grid: { columns: 6, rows: 3 },
     interactions: { dragging: true },
   });
-  return <section {...canvas.getContainerProps({ style: { height: 200, gap: 10 } })}>
+  return <section {...canvas.getContainerProps({ "aria-label": "Node editor", style: { height: 200, gap: 10 } })}>
     {canvas.nodes.map(node => {
       // The wrapper is placed on the grid. The button and the handle are siblings.
       const { style, ...buttonProps } = canvas.getNodeProps(node.id);
@@ -241,7 +242,7 @@ export default function Example() {
     },
   ],
   accessibility:
-    'Handles that receive a getter get role="button", a name made of the handle label and the node name (such as "Move Source"), and are in the Tab order only while their node is selected or they are a possible end point of the current connection. Enter, Space, or a click without dragging picks a handle up. Arrow keys then move or resize by one Cell. Enter or a second click confirms, Escape restores the original Cell, and Tab or moving focus out of the canvas confirms. Pressing elsewhere in the canvas puts the top-left corner (move) or the bottom-right corner (resize) in that Cell. While connecting, arrow keys cycle through the possible end points, Enter or a click connects, pressing a node body connects to its opposite handle, Delete or Backspace on a connected end point removes that connection, and Escape, empty space, or leaving the canvas cancels. Results are announced through a hidden role="status" element that the hook adds inside the container. Screen readers are not yet verified.',
+    'Handles that receive a getter get role="button", a name made of the handle label and the node name (such as "Move Source"), and are in the Tab order only while their node is selected or they are a possible end point of the current connection. Enter, Space, or a click without dragging picks a handle up. Arrow keys then move or resize by one Cell. Enter or a second click confirms, Escape restores the original Cell, and Tab or moving focus out of the canvas confirms. Pressing elsewhere in the canvas puts the top-left corner (move) or the bottom-right corner (resize) in that Cell. While connecting, arrow keys cycle through the possible end points, Enter or a click connects, pressing a node body connects to its opposite handle, Delete or Backspace on a connected end point removes that connection, and Escape, empty space, or leaving the canvas cancels. Results are announced through a hidden role="status" element that the hook adds inside the container. When moving, resizing or connecting is enabled, the container has role="application" so that screen readers pass the arrow keys to it; name it with aria-label. Checked with NVDA and Chrome on Windows; other screen readers are not yet verified.',
   usage:
     "Give the container a definite size. Nodes, or their wrappers, must be direct grid children. A plain <button {...canvas.getNodeProps(id)}> is enough without handles; with handles, use a wrapper so that they are siblings of the button. Pass your handlers, refs, styles, id, disabled and aria-label into the getters so they are composed and the handle names stay correct. A prevented event skips the hook handler. A picked handle has data-gridra-canvas-picked. Connection stroke width is styled with --gridra-connection-line-width.",
   preview: <CanvasPreview />,

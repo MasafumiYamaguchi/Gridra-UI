@@ -195,5 +195,5 @@ show("A new version is available", { duration: Infinity });`,
     </CueProvider>
   ),
   accessibility:
-    'The message has role="status", or role="alert" for the warning and danger tones. The close button is outside the announced text and is described by the message. Toasts are rendered into document.body via portal with inherited theme context.',
+    'The message has role="status", or role="alert" for the warning and danger tones. Because a status that appears together with its text may not be announced, useToastQueue also places the text in a hidden live region for about a second. The close button is outside the announced text and is described by the message. Toasts are rendered into document.body via portal with inherited theme context.',
 };

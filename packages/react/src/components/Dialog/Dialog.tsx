@@ -131,7 +131,8 @@ export function Dialog({
                 className={dialogClassName}
                 style={style}
               >
-                <header className="gridra-dialog__header">
+                {/* headerとfooterは、dialogの中ではページ全体のものとして読み上げられるため使わない。 */}
+                <div className="gridra-dialog__header">
                   <h2 className="gridra-dialog__title" id={titleId}>
                     {title}
                   </h2>
@@ -153,7 +154,7 @@ export function Dialog({
                       <span aria-hidden="true">×</span>
                     </button>
                   ) : null}
-                </header>
+                </div>
                 {/* 外側のFieldのラベルやエラーを、中の入力欄に結び付けない。 */}
                 <div className="gridra-dialog__body">
                   <FieldContext.Provider value={null}>
@@ -161,11 +162,11 @@ export function Dialog({
                   </FieldContext.Provider>
                 </div>
                 {hasActions ? (
-                  <footer className="gridra-dialog__actions">
+                  <div className="gridra-dialog__actions">
                     <FieldContext.Provider value={null}>
                       {renderedActions}
                     </FieldContext.Provider>
-                  </footer>
+                  </div>
                 ) : null}
               </div>
             </div>,

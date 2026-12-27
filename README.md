@@ -120,7 +120,7 @@ Use `useCanvas({ state, onStateChange, grid, interactions })` for spatial editin
 The controlled state contains `nodes` (each with a `cell`), `connections`, `selectedIds`,
 and `selectedConnections`. Spread its getters onto your own container, buttons and handles;
 render `CanvasOverlay` with `overlayProps` inside the same container.
-Give the container a definite size and place nodes directly in its equal-cell grid.
+Give the container an `aria-label` and a definite size, and place nodes directly in its equal-cell grid.
 The hook never renders elements or mutates input state.
 
 See [Headless APIs](./HEADLESS.md) for a node with handles. To upgrade from an earlier version,
