@@ -123,8 +123,8 @@ render `CanvasOverlay` with `overlayProps` inside the same container.
 Give the container a definite size and place nodes directly in its equal-cell grid.
 The hook never renders elements or mutates input state.
 
-The former Root and CanvasArea APIs have been removed. See [migration](./MIGRATION.md)
-for a complete controlled example and replacement mapping.
+See [Headless APIs](./HEADLESS.md) for a node with handles. To upgrade from an earlier version,
+follow the [migration guide](./MIGRATION.md).
 
 ## Development
 
