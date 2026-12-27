@@ -89,7 +89,8 @@ export function hasPopup(page: Page) {
     .filter((element) => element.id !== "root" && element.tagName !== "SCRIPT")
     .some((element) => [element, ...element.querySelectorAll("*")].some((node) => {
       const box = node.getBoundingClientRect();
-      return box.width > 0 && box.height > 0 && getComputedStyle(node).visibility !== "hidden";
+      // 読み上げ専用の1pxの領域は、画面に出ないので数えない。
+      return box.width > 1 && box.height > 1 && getComputedStyle(node).visibility !== "hidden";
     })));
 }
 

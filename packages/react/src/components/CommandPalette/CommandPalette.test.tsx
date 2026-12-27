@@ -33,6 +33,8 @@ describe("CommandPalette", () => {
     const dialog = screen.getByRole("dialog");
     expect(dialog).toBeDefined();
     expect(dialog.getAttribute("aria-modal")).toBe("true");
+    // ページ全体のヘッダーとして読み上げられないようにする。
+    expect(dialog.querySelector("header, footer")).toBeNull();
   });
 
   it("does not crash during server render when controlled open", () => {

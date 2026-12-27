@@ -26,19 +26,29 @@ type LayerProps = Pick<
 >;
 
 describe("Dialog actions", () => {
-  it("renders actions in a footer after the body", () => {
+  it("renders actions after the body", () => {
     render(
       <Dialog actions={<button type="button">Save</button>} defaultOpen title="Title">
         Body
       </Dialog>,
     );
 
-    const footer = document.querySelector("footer.gridra-dialog__actions")!;
+    const footer = document.querySelector(".gridra-dialog__actions")!;
     expect(footer.textContent).toBe("Save");
     expect(footer.previousElementSibling?.className).toBe("gridra-dialog__body");
   });
 
-  it.each([undefined, null, false, true, "", []])("renders no footer for %j", (actions) => {
+  it("does not announce the title and actions as page landmarks", () => {
+    render(
+      <Dialog actions={<button type="button">Save</button>} defaultOpen title="Title">
+        Body
+      </Dialog>,
+    );
+
+    expect(document.querySelector("[role=dialog] :is(header, footer)")).toBeNull();
+  });
+
+  it.each([undefined, null, false, true, "", []])("renders no actions for %j", (actions) => {
     render(
       <Dialog actions={actions} defaultOpen title="Title">
         Body

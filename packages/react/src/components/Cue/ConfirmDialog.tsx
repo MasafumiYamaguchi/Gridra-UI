@@ -127,7 +127,7 @@ export function ConfirmDialog({
               </div>
             ) : null}
           </div>
-          <footer className="gridra-dialog__actions">
+          <div className="gridra-dialog__actions">
             <Button
               {...getCloseProps({ onClick: ignoreRepeatedClick })}
               ref={cancelRef}
@@ -147,7 +147,7 @@ export function ConfirmDialog({
             >
               {options.confirmLabel ?? text.confirm}
             </Button>
-          </footer>
+          </div>
         </div>
       </div>
     </DialogsContext.Provider>,

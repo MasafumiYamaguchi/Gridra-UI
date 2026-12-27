@@ -689,7 +689,7 @@ function Playground({
           </GridLayout>
         </Box>
       ) : (
-        <section {...canvas.getContainerProps({ className: "playground-canvas" })}>
+        <section {...canvas.getContainerProps({ "aria-label": "Node editor", className: "playground-canvas" })}>
           {nodes.map((node) => {
             // 詳細欄に出すプロパティ名はノード種別ごとに決まる。
             let detailKey = "targetName";

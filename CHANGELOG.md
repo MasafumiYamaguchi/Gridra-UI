@@ -53,6 +53,7 @@ There are no aliases for the old names. See
 - Toasts stay for 5 seconds instead of 3, pause while hovered or focused, and have a close
   button.
 - Toasts with the `warning` or `danger` tone are announced immediately.
+- The canvas container has `role="application"` when nodes can be moved, resized or connected.
 - Pressing a toast no longer closes open overlays, and Tab reaches it from an open Dialog.
 - Dialog accepts `role="alertdialog"`.
 - Pressing a canvas handle without dragging picks it up, and Escape cancels a drag.
@@ -64,6 +65,8 @@ There are no aliases for the old names. See
 - `autoFocus` inside a Dialog is respected instead of focusing the close button.
 - Closing a Popover or HoverCard with Escape returns focus to its trigger.
 - TreeView can be reached with Tab.
+- NVDA announces toasts that are not warnings or errors.
+- The title area of Dialog and CommandPalette is no longer announced as a page banner.
 - The close button of a Dialog with a description is at the top right again.
 - Toasts are no longer limited to half of the screen width on mobile.
 - The page size control of Pagination has an accessible name.
@@ -71,6 +74,8 @@ There are no aliases for the old names. See
 ### Known limitations
 
 - Several canvas nodes cannot be selected with the keyboard yet.
+- Screen readers were checked only with NVDA and Chrome on Windows. In NVDA's browse mode, an
+  editable canvas is read as one application; press Tab to reach its nodes.
 - Items with the same `id` break keyboard navigation in TreeView and SelectableGrid.
 - Some text colors are below a contrast ratio of 4.5 in some themes, for example the `info`
   Badge in the `forest` theme.

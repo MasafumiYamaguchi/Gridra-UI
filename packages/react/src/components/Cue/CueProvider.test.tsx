@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { StrictMode } from "react";
+import { StrictMode, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LabelsProvider } from "../LabelsProvider";
 import { CueProvider, useToast, type ToastOptions } from "./CueProvider";
@@ -221,6 +221,156 @@ describe("Toast", () => {
 
     expect(screen.getByRole(role).textContent).toBe("Test message");
     expect(toastElement()?.classList.contains(`gridra-toast--${tone}`)).toBe(true);
+  });
+
+  describe("screen reader announcements", () => {
+    // 本文は aria-live="off" なので、読み上げ用の領域だけが見つかる。
+    const regions = () =>
+      [...document.body.querySelectorAll<HTMLElement>('[aria-live="polite"]')];
+
+    it("puts the text into a region that was already there, then clears it", () => {
+      useClock();
+      const { unmount } = render(
+        <StrictMode>
+          <CueProvider>
+            <ToastTrigger />
+          </CueProvider>
+        </StrictMode>,
+      );
+      const [region] = regions();
+
+      expect(regions()).toHaveLength(1);
+      expect(region.textContent).toBe("");
+
+      click(screen.getByRole("button", { name: "Show toast" }));
+
+      expect(screen.getByRole("status").getAttribute("aria-live")).toBe("off");
+
+      advance(100);
+
+      expect(regions()).toEqual([region]);
+      expect(region.textContent).toBe("Test message");
+
+      advance(1000);
+
+      expect(region.textContent).toBe("");
+      expect(screen.getByRole("status").textContent).toBe("Test message");
+
+      unmount();
+
+      expect(regions()).toHaveLength(0);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("announces every queued toast, even with the same text", () => {
+      useClock();
+      render(
+        <CueProvider>
+          <ToastTrigger options={{ duration: 500 }} />
+        </CueProvider>,
+      );
+      const button = screen.getByRole("button", { name: "Show toast" });
+      click(button);
+      click(button);
+      advance(100);
+      const first = regions()[0].firstChild;
+
+      expect(first?.textContent).toBe("Test message");
+
+      advance(400);
+      advance(150);
+
+      expect(regions()[0].textContent).toBe("");
+
+      advance(100);
+
+      expect(regions()[0].textContent).toBe("Test message");
+      expect(regions()[0].firstChild).not.toBe(first);
+    });
+
+    it("leaves alerts to role=alert", () => {
+      useClock();
+      render(
+        <CueProvider>
+          <ToastTrigger options={{ tone: "danger" }} />
+        </CueProvider>,
+      );
+      click(screen.getByRole("button", { name: "Show toast" }));
+      advance(100);
+
+      expect(screen.getByRole("alert").getAttribute("aria-live")).toBeNull();
+      expect(regions()[0].textContent).toBe("");
+    });
+
+    it("announces a message that changes while it is shown", async () => {
+      function Upload() {
+        const [done, setDone] = useState(false);
+        return (
+          <button onClick={() => setDone(true)} type="button">
+            {done ? "Upload finished" : "Uploading"}
+          </button>
+        );
+      }
+      function Trigger() {
+        const { show } = useToast();
+        return (
+          <button onClick={() => show(<Upload />)} type="button">
+            Upload
+          </button>
+        );
+      }
+      useClock();
+      render(
+        <CueProvider>
+          <Trigger />
+        </CueProvider>,
+      );
+      click(screen.getByRole("button", { name: "Upload" }));
+      advance(100);
+
+      expect(regions()[0].textContent).toBe("Uploading");
+
+      // MutationObserverはタイマーではなく、microtaskで知らせる。
+      await act(async () => click(screen.getByRole("button", { name: "Uploading" })));
+      advance(100);
+
+      expect(regions()[0].textContent).toBe("Upload finished");
+    });
+
+    it("separates blocks, uses names of images and skips hidden parts", () => {
+      useClock();
+      function Rich() {
+        const { show } = useToast();
+        return (
+          <button
+            onClick={() =>
+              show(
+                <>
+                  <span aria-hidden="true">*</span>
+                  <span hidden>Not shown</span>
+                  <span style={{ display: "none" }}>Not shown</span>
+                  <img alt="Done" />
+                  <p>Saved</p>
+                  <p>3 files</p>
+                </>,
+              )
+            }
+            type="button"
+          >
+            Rich
+          </button>
+        );
+      }
+      render(
+        <CueProvider>
+          <Rich />
+        </CueProvider>,
+      );
+      click(screen.getByRole("button", { name: "Rich" }));
+      advance(100);
+
+      expect(regions()[0].textContent).toBe("Done Saved 3 files");
+    });
   });
 
   it("passes className to toast element", () => {

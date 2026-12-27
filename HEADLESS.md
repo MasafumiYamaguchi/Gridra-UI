@@ -70,10 +70,12 @@ image loading or failure recovery.
 Toast exposes `useToastQueue`, `ToastContext` and `useToast`; custom providers can
 render notifications without Gridra CSS. Spread `getToastProps` on the frame
 (it pauses the timer while hovered or focused and keeps the frame usable above
-overlays), `getMessageProps` on the announced text and `getCloseProps` on the close
+overlays), `getMessageProps` (including its `ref`) on the announced text and `getCloseProps` on the close
 button, and key the frame by `currentToast.id`. The styled provider supplies its
 150 ms exit transition, while the queue's default exit duration is zero. Toast's
 `className` option is passed through as consumer metadata without selecting a design.
+The hook announces `role="status"` messages through a hidden live region that it adds to
+`document.body`, because a status that appears together with its text may not be read.
 
 Confirm dialogs expose `useDialogQueue`, `DialogsContext` and `useDialogs`. Render
 every entry of `currentDialogs`, pass its `id` to `useDialog({ id })` and report the
@@ -104,6 +106,11 @@ return (
   </div>
 );
 ```
+
+When moving, resizing or connecting is enabled, the container gets
+`role="application"` so that screen readers pass the arrow keys to the handles.
+Name it with `aria-label` or `aria-labelledby`, and keep other content such as
+long text outside it. Pass your own `role` to replace it.
 
 The hook adds a hidden `role="status"` element inside the container for
 announcements. Pass `labels` to translate handle names and messages; this hook

@@ -212,7 +212,7 @@ export function CommandPalette({
             className={dialogClassName}
             style={style}
           >
-            <header className="gridra-command-palette__header">
+            <div className="gridra-command-palette__header">
               <h2 className="gridra-command-palette__title" id={titleId}>
                 {titleContent}
               </h2>
@@ -226,7 +226,7 @@ export function CommandPalette({
                   <span aria-hidden="true">×</span>
                 </button>
               ) : null}
-            </header>
+            </div>
             <div className="gridra-command-palette__search">
               <input
                 {...getInputProps({ placeholder: placeholder ?? text.placeholder })}

@@ -18,6 +18,7 @@ import type { MergedRef, MergeProps } from "../internal/getterProps.js";
 import { mergeRefs } from "../internal/mergeRefs.js";
 import { getToneRole } from "../internal/toneRole.js";
 import { setReturnTarget } from "../internal/focus.js";
+import { useAnnouncer } from "../internal/useAnnouncer.js";
 import { useFrontRegion } from "../internal/useOverlayLayer.js";
 import { useSyncState } from "../internal/useSyncState.js";
 import { useTimer } from "../internal/useTimer.js";
@@ -47,6 +48,10 @@ const DEFAULT_DURATION = 5000;
 // setTimeoutはこれより長い時間を扱えず、すぐに実行してしまう。
 const MAX_TIMEOUT = 2 ** 31 - 1;
 
+// 本文と読み上げ用の文が画面の情報に並ぶ時間を短くするため、伝え終えたら消す。
+const ANNOUNCE_DELAY = 100;
+const ANNOUNCE_CLEAR_DELAY = 1000;
+
 let nextId = 0;
 
 interface ToastState {
@@ -56,6 +61,31 @@ interface ToastState {
 }
 
 const EMPTY_STATE: ToastState = { toast: null, exiting: false, paused: false };
+
+const isHidden = (element: Element) => {
+  const { display, visibility } = getComputedStyle(element);
+  return display === "none" || visibility === "hidden";
+};
+
+/** 読み上げる文を取り出す。画面に出ていない部分は除き、段落どうしがつながらないよう間を空ける。 */
+function getAnnouncement(element: Element): string {
+  const parts: string[] = [];
+  const visit = (node: Node) => {
+    if (node instanceof Element) {
+      if (node !== element && (node.getAttribute("aria-hidden") === "true" || isHidden(node))) return;
+      const label = node.getAttribute("aria-label") ?? node.getAttribute("alt");
+      if (label !== null && node !== element) {
+        parts.push(label);
+        return;
+      }
+      node.childNodes.forEach(visit);
+    } else if (node.nodeType === Node.TEXT_NODE) {
+      parts.push(node.textContent ?? "");
+    }
+  };
+  visit(element);
+  return parts.join(" ").replace(/\s+/g, " ").trim();
+}
 
 // Provider配下の任意の子孫から、Toast表示関数だけを参照できるようにする。
 // 値を供給する Provider (react の CueProvider や独自 Provider) は別パッケージに
@@ -82,10 +112,13 @@ export function useToastQueue({
     useSyncState(EMPTY_STATE);
   const displayTimer = useTimer();
   const exitTimer = useTimer();
+  const announceTimer = useTimer();
+  const announce = useAnnouncer("body", "live");
   // 待機キューは再描画の対象ではないためrefで保持する。
   const queueRef = useRef<QueuedToast[]>([]);
   const remainingRef = useRef(0);
   const toastRef = useRef<HTMLElement | null>(null);
+  const messageRef = useRef<HTMLElement | null>(null);
   // マウスとフォーカスの片方だけが離れても、もう片方が残っていれば止めたままにする。
   const hoveredRef = useRef(false);
   const focusedRef = useRef(false);
@@ -173,6 +206,37 @@ export function useToastQueue({
       }
     };
   }, [toastId]);
+
+  // role="status"は、文と一緒に現れると読み上げられないことがある。
+  // 先に置いてある領域へ文を入れて伝える。role="alert"は現れた時に読み上げられる。
+  useEffect(() => {
+    const element = messageRef.current;
+    if (!toastId || !element) {
+      return;
+    }
+
+    let announced = "";
+    const schedule = () => {
+      announceTimer.start(() => {
+        const text = getAnnouncement(element);
+        if (text !== announced) {
+          announced = text;
+          announce(text);
+        }
+        announceTimer.start(() => announce(""), ANNOUNCE_CLEAR_DELAY);
+      }, ANNOUNCE_DELAY);
+    };
+    schedule();
+    // 表示中に本文が変わった時も伝える。
+    const observer = new MutationObserver(schedule);
+    observer.observe(element, { characterData: true, childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      announceTimer.clear();
+      announce("");
+    };
+  }, [toastId, announce, announceTimer]);
 
   useFrontRegion(toastRef, currentToast !== null);
 
@@ -262,13 +326,25 @@ export function useToastQueue({
 
   /** 読み上げる本文に付ける。閉じるボタンの名前まで読まれないよう、枠とは分ける。 */
   const getMessageProps = (
-    props: HTMLAttributes<HTMLElement> = {},
+    props: HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> } = {},
   ): MergeProps<HTMLAttributes<HTMLElement>, {
     role: NonNullable<HTMLAttributes<HTMLElement>["role"]>;
-  }> => ({
-    ...props,
-    role: props.role ?? getToneRole(currentToast?.options.tone ?? "neutral"),
-  });
+    "aria-live": HTMLAttributes<HTMLElement>["aria-live"];
+    ref: MergedRef<HTMLElement>;
+  }> => {
+    const role = props.role ?? getToneRole(currentToast?.options.tone ?? "neutral");
+    // 利用側がaria-liveを指定した時は、読み上げを任せる。
+    const announced = role === "status" && props["aria-live"] === undefined;
+    return {
+      ...props,
+      role,
+      // statusは別の領域で伝えるため、二重に読み上げないようにする。
+      "aria-live": announced ? "off" : props["aria-live"],
+      ref: mergeRefs(props.ref, (element: HTMLElement | null) => {
+        messageRef.current = announced ? element : null;
+      }),
+    };
+  };
 
   const getCloseProps = (
     props: ButtonHTMLAttributes<HTMLButtonElement> = {},
