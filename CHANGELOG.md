@@ -4,7 +4,7 @@ All notable changes to `@gridra-ui/core`, `@gridra-ui/headless`, `@gridra-ui/rea
 `@gridra-ui/theme`. The four packages share one version number.
 For step-by-step instructions, see the [migration guide](./MIGRATION.md).
 
-## 0.4.0 (unreleased)
+## 0.4.0 (2026-12-28)
 
 The whole API was redesigned so that the same idea has the same name in every component.
 There are no aliases for the old names. See
